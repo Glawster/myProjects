@@ -2,7 +2,7 @@
 
 ## Status
 
-InProgress
+Completed
 
 ## Outcome
 
@@ -68,7 +68,7 @@ inconsistent managed outcomes across update paths.
   A valid provenance marker alone must not cause a write; unmarked or
   duplicate-marker files are still corrected. Optional runtime deployment and
   stylesheet ownership remain governed by existing policies.
-- Pending: 0.11a3 CI and isolated consumer acceptance. No live sync has run.
+- Consumer acceptance: [isolated sdist/wheel review](../../reviews/2026-12-22-installedConsumerAcceptance.md). No live sync has run.
 
 ## Change history
 

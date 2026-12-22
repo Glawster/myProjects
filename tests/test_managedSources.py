@@ -84,6 +84,13 @@ def testInstalledWheelGuidanceParity(tmp_path):
                     "## Interface: 16001\n## Title: Example\n"
                 )
             (project / "README.md").write_text("# Example\n\nRun pytest.\n")
+            # Existing consumers own their application, setup instructions and
+            # planning content even when managed guidance is refreshed.
+            (project / ".github").mkdir()
+            (project / ".github/additional-instructions.md").write_text(
+                "# Consumer instructions\n\nUse temporary fixtures; run pytest.\n"
+            )
+            (project / "consumer.lua").write_text("-- consumer-owned application\n")
             if not role:
                 (project / "myStyles.css").write_text("/* custom theme */\n")
 
@@ -102,6 +109,8 @@ from organiseMyProjects.runtimeDeployment import runtimeFiles
 installed = Path(sys.argv[1])
 project = Path(sys.argv[2])
 role = sys.argv[3]
+# Isolate CLI logging as well as project writes in the subprocess.
+patch.object(Path, "home", return_value=project.parent / "home").start()
 assert Path(manageProject.__file__).is_relative_to(installed)
 assert all(source.is_relative_to(installed) for source, _ in sourcesForRole(role))
 sync = manageProject._loadSyncModule()
@@ -156,6 +165,8 @@ with (
     remote.update(expected)
     sync.main()
     assert put.call_count == len(expected)
+assert (project / ".github/additional-instructions.md").read_text() == "# Consumer instructions\\n\\nUse temporary fixtures; run pytest.\\n"
+assert (project / "consumer.lua").read_text() == "-- consumer-owned application\\n"
 snapshot = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in project.rglob("*") if p.is_file()}
 manageProject.main(["update", "--project", str(project), "--confirm"])
 assert snapshot == {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in project.rglob("*") if p.is_file()}

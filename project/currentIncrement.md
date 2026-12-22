@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a3 — managed-content parity acceptance (continuing 0.11a2)
+0.11a4 — consumer acceptance and configuration reliability
 
 ## Status
 
@@ -66,41 +66,22 @@ instructions before adoption; do not copy them into shared templates.
 
 ## Verification and next action
 
-Baseline GitHub Actions run 224 on 0.11a1: 733 tests passed, one Lua dependency
-skip, Black passed, Ruff F402 failed, OMPR linter and readiness check did not run.
-Re-run validation with the corrected code and actual dependencies; keep local
-and CI evidence distinct. For REQ-031 build and install a wheel in isolation,
-compare its managed guidance with source deployment, and exercise check and
-role-specific sync fixtures. Add coverage for remaining managed categories
-and acceptance gaps before marking REQ-031 Completed.
+REQ-031 package and sync implementation passed 0.11a3 CI
+[run 226](https://github.com/Glawster/organiseMyProjects/actions/runs/51044505770).
+0.11a4 validation: 740 tests passed with no skips using the OMPR Conda Python
+and the existing WoW Lua interpreter; Black, Ruff, OMPR linter (77 files),
+markup, readiness (zero failures/warnings) and Git whitespace checks passed.
+The wheel subprocess now also isolates logging from the developer home.
 
-Local validation of 0.11a2 (2026-12-22, Python 3.12): 736 tests passed,
-one skipped (Lua is unavailable locally); Black and Ruff passed, OMPR linter
-passed 77 files, markup passed, readiness check reported zero failures and
-warnings, and Git whitespace check passed. The initial wheel test builds directly
-from the checkout, installs outside it, verifies guidance and
-sync inventory for regular and WoW roles, and checks idempotence and readiness.
-GitHub Actions [run 225](https://github.com/Glawster/organiseMyProjects/actions/runs/51032004075)
-then passed all 737 tests (including Lua), Black, Ruff, OMPR lint and readiness
-with zero failures and warnings.
+REQ-031 is Completed: 0.11a3 CI run 226 passed and all seven requested
+consumer snapshots passed installed update/check, dry-run safety, repeat update,
+source parity and ownership review. See
+[consumer acceptance](reviews/2026-12-22-installedConsumerAcceptance.md).
 
-0.11a3 aligns remote sync with local update's substantive-content comparison:
-different valid provenance markers alone do not trigger a write. Expanded
-acceptance builds a wheel from the sdist and exercises installed migrate,
-dry-run update, confirmed update, check and actual sync logic with a simulated
-GitHub boundary. It compares deployed guidance for regular and WoW projects,
-verifies optional local runtime and stylesheet ownership, and repeats update
-and sync to verify idempotence. Remote guidance sync remains instruction-only
-unless runtime is explicitly requested; migrate remains context-only.
-
-Local 0.11a3 validation: 739 tests passed, one skipped (Lua unavailable locally),
-Black, Ruff, OMPR lint (77 files) and markup passed. Await CI and isolated
-consumer acceptance before closing REQ-031. Broader role-aware onboarding,
-environment and check/reminder improvements remain with REQ-019, 020, 032,
-034 and 036.
-
-Continue REQ-031 until source/installed and local/remote outcomes agree, then
-proceed to configuration and onboarding. Final release requires pytest without
+Next delivery order: REQ-032, REQ-019, REQ-034, REQ-036, REQ-020.
+Keep future configuration findings distinct from accepted managed-guidance parity.
+Develop in `/tmp/ompr-011-development` on release/0.11; the original checkout
+has unrelated local edits and is deliberately preserved. Final release requires pytest without
 dependency skips, Black, Ruff, OMPR lint and markup, readiness check, clean diff,
 isolated package acceptance, applicable consumer verification, release notes,
 final version and an annotated tag on main.
