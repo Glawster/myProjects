@@ -679,3 +679,16 @@ Both update and sync preserve a valid existing provenance marker when
 substantive content is unchanged; missing or duplicated markers are corrected.
 Remote sync does not refresh optional runtime unless explicitly requested and
 does not deploy local scaffold configuration or stylesheets.
+
+## Managed interpreter constraints
+
+Environment merging adopts a single existing Python dependency at the managed
+Conda dependency indentation. A project-owned entry outside the managed block
+wins over an older managed default; otherwise the existing managed entry is
+retained. Only an environment without a Python entry receives `python>=3.10`.
+Exact pins, wildcard pins, ranges and inline comments are preserved verbatim,
+including on repeat updates. This also preserves intentional wider policies;
+update does not choose an interpreter for the project. Review compatibility
+with package metadata separately. Nested pip dependencies are not interpreter
+pins. Conflicting multiple entries require manual reconciliation and fail
+before the environment file is written.

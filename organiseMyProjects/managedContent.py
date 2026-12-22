@@ -339,10 +339,53 @@ def _managedYamlDuplicatesRemove(
     return "".join(kept)
 
 
+def _managedPythonPinPreserve(existing: str, blockInner: str) -> str:
+    """Prefer an explicit project interpreter over the shared default.
+
+    Inspect only the dependency indentation managed by this block, excluding
+    nested pip requirements and unrelated YAML values. An unmanaged pin wins
+    over an older managed default; otherwise retain the pin already adopted.
+    """
+    pythonItem = re.compile(r"^(\s*)-\s+(python(?:\s*$|[<>=!~].*))$")
+    template = next(
+        (
+            match
+            for line in blockInner.splitlines()
+            if (match := pythonItem.match(line))
+        ),
+        None,
+    )
+    if template is None:
+        return blockInner
+    inside = False
+    projectPins = []
+    managedPins = []
+    for line in existing.splitlines():
+        if MANAGED_BLOCK_BEGIN in line:
+            inside = True
+        elif MANAGED_BLOCK_END in line:
+            inside = False
+        elif (match := pythonItem.match(line)) and match.group(1) == template.group(1):
+            (managedPins if inside else projectPins).append(match.group(2))
+    pins = set(projectPins or managedPins)
+    if len(pins) > 1:
+        raise ValueError(
+            "multiple Python constraints: reconcile the environment pins before update"
+        )
+    if not pins:
+        return blockInner
+    pin = next(iter(pins))
+    return "\n".join(
+        template.group(1) + "- " + pin if pythonItem.match(line) else line
+        for line in blockInner.splitlines()
+    )
+
+
 def managedBlockMergeText(
     existing: str, blockInner: str, commentPrefix: str, *, jsonStyle: bool = False
 ) -> str:
     """Replace or insert a managed block and adopt matching settings."""
+    blockInner = _managedPythonPinPreserve(existing, blockInner)
     block = managedBlockRender(blockInner, commentPrefix)
     beginLine = f"{commentPrefix} {MANAGED_BLOCK_BEGIN}"
     endLine = f"{commentPrefix} {MANAGED_BLOCK_END}"

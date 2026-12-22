@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a4 — consumer acceptance and configuration reliability
+0.11a5 — interpreter constraint preservation
 
 ## Status
 
@@ -78,7 +78,13 @@ consumer snapshots passed installed update/check, dry-run safety, repeat update,
 source parity and ownership review. See
 [consumer acceptance](reviews/2026-12-22-installedConsumerAcceptance.md).
 
-Next delivery order: REQ-032, REQ-019, REQ-034, REQ-036, REQ-020.
+REQ-032 is Completed. Environment merging retains explicit interpreter pins,
+including ones outside an older managed block, preserves comments and nested pip
+items, rejects ambiguous multiple pins, and repeats without writes. Boundary and
+update-path regression tests pass. 0.11a5 validation: 753 tests passed without
+skips; Black, Ruff, lint, markup, readiness and whitespace checks passed.
+
+Next delivery order: REQ-019, REQ-034, REQ-036, REQ-020.
 Keep future configuration findings distinct from accepted managed-guidance parity.
 Develop in `/tmp/ompr-011-development` on release/0.11; the original checkout
 has unrelated local edits and is deliberately preserved. Final release requires pytest without

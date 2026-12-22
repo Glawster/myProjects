@@ -1,3 +1,5 @@
+import pytest
+
 from organiseMyProjects.managedContent import managedBlockMergeText
 
 
@@ -176,3 +178,57 @@ def testManagedBlockAdoptsVersionedDevRequirements():
     assert merged.count("black") == 1
     assert merged.count("pytest") == 1
     assert "mypy" in merged
+
+
+@pytest.mark.parametrize(
+    "pin",
+    [
+        "python=3.12",
+        "python=3.12.*",
+        "python>=3.12,<3.14",
+        "python==3.13.2",
+        "python>=3.10",
+    ],
+)
+@pytest.mark.parametrize("inManagedBlock", [False, True])
+def testEnvironmentPythonPinPreserved(pin, inManagedBlock):
+    dependency = "  - " + pin + "\n"
+    if inManagedBlock:
+        dependency = "  # OMP-MANAGED-BEGIN\n" + dependency + "  # OMP-MANAGED-END\n"
+    existing = (
+        "dependencies:\n" + dependency + "  - pip\n  - pip:\n      - python-package\n"
+    )
+    merged = managedBlockMergeText(existing, "  - python>=3.10", "#")
+    assert merged.count("  - " + pin + "\n") == 1
+    assert "python-package" in merged
+    assert managedBlockMergeText(merged, "  - python>=3.10", "#") == merged
+
+
+def testProjectPythonPinOverridesPreviousManagedDefault():
+    existing = "dependencies:\n  - python=3.12 # project policy\n  # OMP-MANAGED-BEGIN\n  - python>=3.10\n  # OMP-MANAGED-END\n"
+    merged = managedBlockMergeText(existing, "  - python>=3.10", "#")
+    assert "python=3.12 # project policy" in merged
+    assert "python>=3.10" not in merged
+
+
+def testAmbiguousPythonPinsAreRejected():
+    with pytest.raises(ValueError, match="multiple Python constraints"):
+        managedBlockMergeText(
+            "dependencies:\n  - python=3.12\n  - python=3.13\n", "  - python>=3.10", "#"
+        )
+
+
+def testUpdatePreservesInterpreterAndProjectDependencies(tmp_path):
+    from organiseMyProjects.manageProject import updateProject
+
+    environment = tmp_path / "environment.yml"
+    environment.write_text("name: custom\ndependencies:\n  - python=3.12\n  - ffmpeg\n")
+    original = environment.read_bytes()
+    updateProject(tmp_path, dryRun=True)
+    assert environment.read_bytes() == original
+    updateProject(tmp_path)
+    assert "python=3.12" in environment.read_text()
+    assert "ffmpeg" in environment.read_text()
+    first = environment.read_bytes(), environment.stat().st_mtime_ns
+    updateProject(tmp_path)
+    assert (environment.read_bytes(), environment.stat().st_mtime_ns) == first
