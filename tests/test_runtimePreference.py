@@ -378,8 +378,16 @@ def testDefaultWheelRunsWithDeclaredInstalledToolkit(tmp_path):
         ).decode()
         assert "Requires-Dist: organiseMyProjects" in metadata
     script = """
-import pathlib, runpy, sys
+import builtins, pathlib, runpy, sys
 sys.path.insert(0, sys.argv[1])
+# Reproduce the Python 3.10 no-dependencies runtime boundary on every Python:
+# a logging consumer must not eagerly import either project TOML reader.
+originalImport = builtins.__import__
+def dependencyImport(name, *args, **kwargs):
+    if name in {"tomllib", "tomli"}:
+        raise ModuleNotFoundError(name)
+    return originalImport(name, *args, **kwargs)
+builtins.__import__ = dependencyImport
 import organiseMyProjects.logUtils as logs
 original = logs.setApplication
 logDirectory = pathlib.Path(sys.argv[2])

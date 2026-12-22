@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a6 — configuration, onboarding and documentation reliability
+0.11a7 — isolated runtime import correction
 
 ## Status
 
@@ -38,7 +38,14 @@ installed cleanly with no broken requirements and passed repeated acceptance
 against all seven consumer snapshots. The new configuration/documentation
 modules have 99% combined line coverage (100% and 99% respectively); Python
 3.10's conditional TOML import is not exercised by local Python 3.13.
-Await 0.11a6 CI after push.
+0.11a6 CI run 229 passed 814 tests but exposed one isolated runtime test failure
+on Python 3.10: importing logging helpers eagerly loaded the toolkit's TOML
+reader even in a deliberate no-dependencies installation. 0.11a7 defers TOML
+imports until configuration is read and forces both readers unavailable in the
+runtime regression on every interpreter. The local 0.11a7 suite passes 815 tests without skips; the rebuilt wheel passes
+all seven consumer repeat-update/check snapshots and dependency validation.
+Black, Ruff, OMPR lint, markup, readiness and whitespace checks pass. Await
+0.11a7 CI before handoff.
 
 Black 25.1.0 matches the existing hook and is now pinned in development metadata.
 Two pre-existing files needed formatting alignment with that declared version.
@@ -62,6 +69,6 @@ No live sync, production deployment, main merge or release tagging is authorised
 
 ## Next
 
-Inspect 0.11a6 CI after push. Remaining 0.11 work follows the earlier delivery plan: linter/Bash/multi-language tooling
+Inspect 0.11a7 CI after push. Remaining 0.11 work follows the earlier delivery plan: linter/Bash/multi-language tooling
 (018, 033, 037–039), governance (017, 035, 040, 041), and UI interaction (027).
 REQ-025 remains deferred to 0.12. Final release and tags require user approval.

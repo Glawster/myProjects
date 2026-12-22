@@ -3,14 +3,16 @@
 import re
 from pathlib import Path
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.10 has no standard TOML reader.
-    import tomli as tomllib
-
 
 def configRead(root: Path) -> dict:
     """Read PEP 621 and tool configuration, surfacing malformed TOML."""
+    # Logging-only consumers do not need project tooling's TOML reader. Keep
+    # this boundary lazy so importing runtime helpers works without tool extras.
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python 3.10 has no standard TOML reader.
+        import tomli as tomllib
+
     path = root / "pyproject.toml"
     return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
