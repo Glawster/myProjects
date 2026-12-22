@@ -67,8 +67,11 @@ Rules:
 - The identifier is permanent and never reused.
 - `requirementName` is a concise camelCase name.
 - The filename and identifier do not change when lifecycle status changes.
-- Repository-specific prefixes may be used in external tools but are not part
-  of the OMP filename.
+  A non-conforming filename may be corrected without changing its number;
+  record the correction in the requirement change history.
+- Repository-specific prefixes may be used in external tools but never in
+  requirement filenames, headings or index Req IDs. Refer to requirements
+  in prose as `REQ-nnn`, for example `REQ-031`.
 - Individual requirements are named Markdown files, not directory indexes.
 
 ## Prompt naming

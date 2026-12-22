@@ -16,3 +16,6 @@ recursive-include organiseMyProjects/ui *.py
 recursive-include organiseMyProjects/qt *.py
 include documentation/tuiStyling.md
 include documentation/runtimeDeployment.md
+include .github/CLAUDE.md
+include documentation/linter.md
+include syncAgentInstructions.py

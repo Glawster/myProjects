@@ -46,6 +46,7 @@ agentSessions = "organiseMyProjects.agentSessions:entryRun"
 styleMockup = "organiseMyProjects.styleMockup:main"
 
 [tool.setuptools]
+py-modules = ["syncAgentInstructions"]
 include-package-data = true
 
 [tool.setuptools.packages.find]

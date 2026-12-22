@@ -18,8 +18,8 @@ of one project. The portfolio should aggregate repository-level status, not
 merge all requirements into one giant Kanban board. The command must work
 the same whether launched from `~`, `~/Source` or any other directory.
 
-This feature is planned for OMPR **0.11**, after the 0.10 close-out of
-REQ-002 and REQ-024. It is a key milestone on the path to 1.0.
+This feature is planned for OMPR **0.12**, following the 0.11 consolidation of
+managed deployment and shared standards. It is a key milestone on the path to 1.0.
 
 ## Scope
 
@@ -102,7 +102,7 @@ REQ-002 and REQ-024. It is a key milestone on the path to 1.0.
 
 - Builds on REQ-021 (`myBoard`), REQ-024 (branch/version context) and
   [ADR-004](../../adr/004-githubPortfolioDiscovery.md).
-- Planned for 0.11 after 0.10 closes; no dependency on REQ-002 runtime code
+- Planned for 0.12 after 0.11 consolidation; no dependency on REQ-002 runtime code
   beyond normal OMPR installation.
 - Keep `myProjects` as the app name, separate from `myBoard` and from
   the `ompr` runtime package name.
@@ -121,3 +121,5 @@ REQ-002 and REQ-024. It is a key milestone on the path to 1.0.
 - 2026-10-25: adopted authenticated GitHub inventory and bounded local roots.
 - 2026-11-06: refined into the `myProjects` CLI/Textual design for 0.11
   and identified the planned transition toward 1.0.
+
+- 2026-12-22: retargeted to 0.12 in the agreed consolidation plan; acceptance criteria unchanged.

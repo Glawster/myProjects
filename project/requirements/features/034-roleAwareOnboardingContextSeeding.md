@@ -26,6 +26,8 @@ required separate migration steps.
   without overwriting project-owned content.
 - Keep onboarding idempotent across repeated migrate/update runs.
 
+- Preserve project-specific verification, hosting, layout and documented legacy-identifier exceptions; link REQ-041 rather than performing piecemeal schema renames.
+
 ## Out of scope
 
 - New role definitions unrelated to onboarding correctness.
@@ -41,6 +43,8 @@ required separate migration steps.
    files.
 3. Given onboarding reruns after initial seeding, when migrate/update run
    again, then role and seeded-context state remain stable and idempotent.
+
+4. Given documented project-specific hosting, verification or legacy schema exceptions, onboarding preserves those project-owned instructions.
 
 ## Dependencies and decisions
 

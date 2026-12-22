@@ -28,6 +28,12 @@ from organiseMyProjects.managedContent import (
     managedContentBody,
     managedContentBuild,
 )
+from organiseMyProjects.managedSources import (
+    ADDON_ONLY,
+    MANAGED_SOURCES,
+    sourceApplies,
+    sourcePath,
+)
 from organiseMyProjects.runtimeDeployment import runtimeFiles
 from organiseMyProjects.runtimePreference import (
     PREFERENCE_PATH,
@@ -46,78 +52,12 @@ from organiseMyProjects.version import VERSION
 
 SYNC_SPECS = [
     {
-        "sourceFile": Path(__file__).resolve().parent
-        / "documentation"
-        / "runtimeDeployment.md",
-        "targetPath": "documentation/runtimeDeployment.md",
-        "commitMessage": "sync: update deployed runtime and migration guide",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent
-        / ".github"
-        / "agent-instructions.md",
-        "targetPath": ".github/agent-instructions.md",
-        "commitMessage": "sync: update agent-instructions.md from organiseMyProjects template",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent
-        / ".github"
-        / "copilot-instructions.md",
-        "targetPath": ".github/copilot-instructions.md",
-        "commitMessage": "sync: update Copilot compatibility instructions",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent / ".github" / "CLAUDE.md",
-        "targetPath": "CLAUDE.md",
-        "commitMessage": "sync: update Claude Code instructions pointer",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent / ".github" / "AGENTS.md",
-        "targetPath": "AGENTS.md",
-        "commitMessage": "sync: update AGENTS.md from organiseMyProjects template",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent
-        / "documentation"
-        / "repositoryLayout.md",
-        "targetPath": "documentation/repositoryLayout.md",
-        "commitMessage": "sync: update repository layout definition",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent
-        / "documentation"
-        / "requirementsManagement.md",
-        "targetPath": "documentation/requirementsManagement.md",
-        "commitMessage": "sync: update requirements management guide",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent
-        / "documentation"
-        / "howToRelease.md",
-        "targetPath": "documentation/howToRelease.md",
-        "commitMessage": "sync: update release process guide",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent
-        / "documentation"
-        / "testingProcess.md",
-        "targetPath": "documentation/testingProcess.md",
-        "commitMessage": "sync: update testing process guide",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent
-        / "documentation"
-        / "agentImplementationWorkflow.md",
-        "targetPath": "documentation/agentImplementationWorkflow.md",
-        "commitMessage": "sync: update agent implementation workflow guide",
-    },
-    {
-        "sourceFile": Path(__file__).resolve().parent / "documentation" / "wowAddon.md",
-        "targetPath": "documentation/wowAddon.md",
-        "commitMessage": "sync: update WoW addon standard",
-        # Only repositories with this role receive the file.
-        "role": "wow-addon",
-    },
+        "sourceFile": sourcePath(source),
+        "targetPath": target,
+        "commitMessage": f"sync: update {target}",
+        **({"role": "wow-addon"} if target == ADDON_ONLY else {}),
+    }
+    for source, target in MANAGED_SOURCES
 ]
 API_BASE = "https://api.github.com"
 REPO_OWNER = "Glawster"
@@ -890,12 +830,16 @@ def main() -> None:
             try:
                 repoRole = getRepoRole(repo, headers)
             except requests.RequestException as exc:
-                logger.warning(f"could not detect role of {repo}: {exc}")
-                repoRole = ""
+                # Do not guess a role: that could send Python-only guidance
+                # to a WoW addon or omit required addon guidance.
+                logger.error(f"could not detect role of {repo}: {exc}")
+                counts["failed"] += 1
+                repoResults[repo].append("failed")
+                continue
             if repoRole:
                 logger.value("role", repoRole)
         for payload in sourcePayloads:
-            if payload["role"] and payload["role"] != repoRole:
+            if not sourceApplies(payload["targetPath"], repoRole):
                 continue
             result = syncRepo(
                 repo,

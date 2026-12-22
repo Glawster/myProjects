@@ -25,6 +25,8 @@ apply to consumer repositories.
 - Ensure managed deployment selects the correct release-guide variant for
   consumers.
 
+- Verify alpha allocation against existing local and remote branches and tags; integrate production hotfixes into the active release without modifying production for conflict resolution. Document operational and scheduler migration steps for changed CLI flags (REQ-039).
+
 ## Out of scope
 
 - Changing consumer-specific local release exceptions documented in each
@@ -42,6 +44,9 @@ apply to consumer repositories.
 3. Given check validates managed documentation, when a repository is current,
    then no mismatch is reported due to intentionally project-neutral guide
    content.
+
+4. Given an active release and production hotfix, guidance defines safe integration into the release and checks unused alpha versions against branches and tags.
+5. Given an operational CLI change, the release guide requires documenting scheduler migration and staging verification.
 
 ## Dependencies and decisions
 

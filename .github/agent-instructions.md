@@ -58,7 +58,7 @@ If any other repository guidance contradicts this file, this file takes preceden
 
 ### Code Quality
 
-- Python formatted with black\
+- Python formatted with Black using four-space indentation\
 - Bash uses set -euo pipefail\
 - Use type hints\
 - Use docstrings for public functions/classes
@@ -269,7 +269,7 @@ owns.
 The only exceptions are:
 
 - Classes use PascalCase and constants use UPPER_CASE_WITH_UNDERSCORES.
-- Public CLI flags use hyphens, such as `--dry-run`. Give any argparse option that
+- Public CLI flags use hyphens, such as `--confirm`. Give any argparse option that
   would generate a snake_case attribute an explicit camelCase `dest`.
 - A name keeps its spelling when an external package, protocol or format already
   defines it and depends on that exact spelling, such as `__init__`, sqlite3's
@@ -389,16 +389,14 @@ OMPR means organiseMyProjects; OMP means organiseMyPhotos. Canonical runtime
 sources stay in `organiseMyProjects/`; do not create a sibling runtime package
 in that repository. OMPR tooling imports `organiseMyProjects.logUtils`.
 
-Consumer applications use the managed `ompr/` package deployed by create/update
-or explicitly selected runtime sync:
-
-    from ompr.logUtils import getLogger, setApplication
-
-Reserve consumer `ompr/` for OMPR runtime helpers. Keep business logic and UI in
-the application package. Include the runtime package and shell resources in
-application distributions. Existing applications must migrate their imports
-and verify an isolated installation before removing OMPR from runtime
-requirements; ordinary updates report this work rather than changing their code.
+Consumer applications use the installed `organiseMyProjects` package by default.
+Local `ompr/` runtime deployment is opt-in through `--runtime`; the choice is
+recorded as `localRuntime` in `project/project.yaml`. Only opted-in consumers
+import from `ompr.logUtils` and include the local runtime in their distribution.
+Use `--no-runtime` to remove managed copies safely after migration checks.
+Keep business logic and UI in the application package. Verify changed imports
+and isolated installation before removing a toolkit dependency; ordinary updates
+report this work rather than changing consumer code.
 
 ## CLI Design Standards
 
@@ -447,7 +445,7 @@ application action [options]
 
 Commands should be self-discovering.
 
-Users should be be able to navigate the command hierarchy using `--help` at every level.
+Users should be able to navigate the command hierarchy using `--help` at every level.
 
 Examples:
 
@@ -526,14 +524,14 @@ disable
 
 All CLI applications should:
 
-- Use `argparse`
+- Use the language's appropriate argument parser (Python: `argparse`)
 - Validate all input paths before use
 - Provide clear `--help` output
 - Exit with status code `0` on success and non-zero on failure
 - Initialise logging from the application entry point
 - Print a clear completion summary where appropriate
-- Support `--confirm` for operations that modify data
-- Default to safe (dry-run) behaviour where destructive operations are possible
+- Support `--confirm` or `-y` for operations that modify data
+- Default to safe preview behaviour for mutating workflows; read-only commands need no confirmation
 
 ## Environment & Dependency Policy
 
@@ -548,7 +546,8 @@ All CLI applications should:
 ### Python Environment Standard
 
 - Use Conda as the preferred Python environment manager.
-- Every Python application should provide an `environment.yml`.
+- Every Python application should provide a project-specific camelCase
+  `<projectName>Environment.yml`; preserve documented legacy exceptions.
 - Declare package dependencies in `pyproject.toml`.
 - Use the Conda environment to install the project in editable mode.
 - Document Conda installation before `venv` alternatives.
@@ -557,20 +556,20 @@ All CLI applications should:
 
 ### Logging Pattern (logUtils)
 
-Consumer applications use centralised logging from deployed `ompr.logUtils`;
-OMPR tooling uses its canonical `organiseMyProjects.logUtils`.
+Consumer applications and OMPR tooling use centralised logging from
+`organiseMyProjects.logUtils` by default. Opted-in local runtime consumers use
+`ompr.logUtils` instead; adapt the following defaults to that explicit choice.
 Do not include "..." manually in log messages. logUtils owns prefixes/suffixes.
 
 #### Application context
 
-Each project sets its application context once in the root entry point:
-
-    <projectName>/main.py
+Each project sets its application context once in its role-appropriate package
+entry point (for example `<projectName>/__main__.py` or a declared CLI module).
 
 Use the project folder name unless there is a deliberate reason to override it:
 
     from pathlib import Path
-    from ompr.logUtils import getLogger, setApplication
+    from organiseMyProjects.logUtils import getLogger, setApplication
 
     thisApplication = Path(__file__).parent.name
     setApplication(thisApplication)
@@ -585,11 +584,11 @@ After `setApplication()` has run, do not pass `name` or `logDir` to `getLogger()
 
 #### Helper modules
 
-Helper modules must not import `thisApplication` from `main.py` and must not redefine it.
+Helper modules must not import `thisApplication` from the entry point and must not redefine it.
 
 Use this pattern everywhere outside the entry point:
 
-    from ompr.logUtils import getLogger
+    from organiseMyProjects.logUtils import getLogger
 
     logger = getLogger()
 
@@ -601,7 +600,7 @@ Initialise the application context before importing modules that rely on logging
 
 ``` python
 from pathlib import Path
-from ompr.logUtils import getLogger, line, runStart, setApplication
+from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
 
 thisApplication = Path(__file__).parent.name
 setApplication(thisApplication)
@@ -643,7 +642,7 @@ def main() -> None:
 Use this in helper modules (do not use `setApplication()` in helper modules):
 
 ``` python
-from ompr.logUtils import getLogger
+from organiseMyProjects.logUtils import getLogger
 
 logger = getLogger()
 ```
@@ -676,7 +675,7 @@ The public `line()` helper is an explicit exception to module-level domainAction
 naming. Only entry points establish application context; helpers reuse it.
 
 ```python
-from ompr import logUtils
+from organiseMyProjects import logUtils
 
 logUtils.setApplication("example")
 logger = logUtils.getLogger(includeConsole=True)
@@ -772,7 +771,7 @@ External dependencies must fail fast. Never silently replace `logUtils`:
 ``` python
 # Do not do this
 try:
-    from ompr.logUtils import getLogger, setApplication
+    from organiseMyProjects.logUtils import getLogger, setApplication
 except Exception:
     import logging
 ```
@@ -780,7 +779,7 @@ except Exception:
 Use this instead:
 
 ``` python
-from ompr.logUtils import getLogger
+from organiseMyProjects.logUtils import getLogger
 ```
 
 If `setApplication()` has not been called before `getLogger()` is used without an explicit name, the program must raise a `RuntimeError`. This is intentional.
@@ -790,18 +789,25 @@ Do not call `logging.basicConfig()` in application modules.
 #### `drawBox()` for prominent log entries
 
 ``` python
-from ompr.logUtils import drawBox
+from organiseMyProjects.logUtils import drawBox
 
 drawBox("Sync complete\n3 updated, 0 failed", logger=logger)
 ```
 
 #### Bash Logging (logUtils.sh)
 
-Bash scripts must source `logUtils.sh` from the `organiseMyProjects` package.
+Bash scripts use the canonical `logUtils.sh`. The example below applies to a
+project with the local runtime explicitly enabled. Standalone scripts need a
+configured installed-package interpreter or an explicit helper path; never
+silently fall back to a substitute logger.
 
 ##### Sourcing and initialisation
 
 ``` bash
+if [[ -z "${applicationRoot:-}" || ! -r "${applicationRoot}/ompr/logUtils.sh" ]]; then
+    printf "%s\n" "missing OMPR local runtime: configure applicationRoot" >&2
+    exit 1
+fi
 source "${applicationRoot}/ompr/logUtils.sh"
 setApplication "myScript"
 ```

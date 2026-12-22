@@ -17,6 +17,7 @@ from organiseMyProjects.managedContent import (
     managedContentBody,
     managedContentBuild,
 )
+from organiseMyProjects.managedSources import sourcesForRole
 from organiseMyProjects.requirementLayout import layoutMigrate, legacyIndexFind
 from organiseMyProjects.requirementNaming import requirementNamesCorrect
 from organiseMyProjects.requirementsPromptIndex import promptIndexEnsure
@@ -597,70 +598,8 @@ PROJECT_CONTEXT_TEMPLATES = [
     (Path("project") / "adr" / "adrIndex.md", ADR_INDEX_CONTENT),
     (Path("project") / "adr" / "templates" / "adr.md", ADR_TEMPLATE_CONTENT),
 ]
-MANAGED_COPY_TEMPLATES = [
-    (
-        TEMPLATE_DIR.parent / "documentation" / "runtimeDeployment.md",
-        Path("documentation") / "runtimeDeployment.md",
-    ),
-    (TEMPLATE_DIR.parent / ".github" / "AGENTS.md", Path("AGENTS.md")),
-    (TEMPLATE_DIR.parent / "projectGuidelines.md", Path("projectGuidelines.md")),
-    (
-        TEMPLATE_DIR.parent / ".github" / "agent-instructions.md",
-        Path(".github") / "agent-instructions.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / ".github" / "copilot-instructions.md",
-        Path(".github") / "copilot-instructions.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / ".github" / "CLAUDE.md",
-        Path("CLAUDE.md"),
-    ),
-    (
-        TEMPLATE_DIR.parent / "documentation" / "repositoryLayout.md",
-        Path("documentation") / "repositoryLayout.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / "documentation" / "requirementsManagement.md",
-        Path("documentation") / "requirementsManagement.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / "documentation" / "testingProcess.md",
-        Path("documentation") / "testingProcess.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / "documentation" / "howToRelease.md",
-        Path("documentation") / "howToRelease.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / "documentation" / "agentImplementationWorkflow.md",
-        Path("documentation") / "agentImplementationWorkflow.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / "documentation" / "tuiStyling.md",
-        Path("documentation") / "tuiStyling.md",
-    ),
-    (
-        TEMPLATE_DIR.parent / "documentation" / "linter.md",
-        Path("documentation") / "linter.md",
-    ),
-]
-# WoW addons get the language-neutral managed guides plus the addon standard;
-# the Python TUI styling and GUI-naming linter guides do not apply to Lua.
-ADDON_EXCLUDED_MANAGED = {
-    Path("documentation") / "tuiStyling.md",
-    Path("documentation") / "linter.md",
-}
-ADDON_MANAGED_COPY_TEMPLATES = [
-    (src, dest)
-    for src, dest in MANAGED_COPY_TEMPLATES
-    if dest not in ADDON_EXCLUDED_MANAGED
-] + [
-    (
-        TEMPLATE_DIR.parent / "documentation" / "wowAddon.md",
-        Path("documentation") / "wowAddon.md",
-    ),
-]
+MANAGED_COPY_TEMPLATES = sourcesForRole()
+ADDON_MANAGED_COPY_TEMPLATES = sourcesForRole("wow-addon")
 # Projects use the installed OMP linter; recognised unmodified copies from
 # earlier releases are removed during update (requirement 010).
 OBSOLETE_LINTER_PATHS = (
@@ -727,7 +666,6 @@ FILE_OWNERSHIP = {
     "documentation/tuiStyling.md": POLICY_MANAGED_OVERWRITE,
     "AGENTS.md": POLICY_MANAGED_OVERWRITE,
     "CLAUDE.md": POLICY_MANAGED_OVERWRITE,
-    "projectGuidelines.md": POLICY_MANAGED_OVERWRITE,
     ".github/agent-instructions.md": POLICY_MANAGED_OVERWRITE,
     ".github/copilot-instructions.md": POLICY_MANAGED_OVERWRITE,
     "documentation/repositoryLayout.md": POLICY_MANAGED_OVERWRITE,
@@ -890,7 +828,7 @@ def _projectIsCanonicalOmp(basePath: Path) -> bool:
 
 
 def _loadSyncModule():
-    """Load syncAgentInstructions.py from the repository root path."""
+    """Load the sync module from the checkout or installed distribution."""
     modulePath = Path(__file__).resolve().parent.parent / "syncAgentInstructions.py"
     if not modulePath.exists():
         raise RuntimeError(f"sync utility not found at {modulePath}")
@@ -998,101 +936,10 @@ def createProject(
             ADR_TEMPLATE_CONTENT
         )
 
-    # Copy the guidelines file
-    srcGuidelines = TEMPLATE_DIR.parent / "projectGuidelines.md"
-    if srcGuidelines.exists():
-        logger.action("copying project guidelines")
-        if not dryRun:
-            (basePath / "projectGuidelines.md").write_text(
-                _managedContentBuild(srcGuidelines.read_text())
-            )
+    # Use the same guidance inventory as update and remote sync.
+    for source, target in MANAGED_COPY_TEMPLATES:
+        _managedCopyUpdate(source, basePath / target, dryRun)
 
-    # Copy the agent instructions file
-    srcAgentGuidelines = TEMPLATE_DIR.parent / ".github" / "agent-instructions.md"
-    if srcAgentGuidelines.exists():
-        logger.action("copying agent guidelines")
-        if not dryRun:
-            (basePath / ".github" / "agent-instructions.md").write_text(
-                _managedContentBuild(srcAgentGuidelines.read_text())
-            )
-
-    srcCopilot = TEMPLATE_DIR.parent / ".github" / "copilot-instructions.md"
-    if srcCopilot.exists():
-        logger.action("copying copilot shim")
-        if not dryRun:
-            (basePath / ".github" / "copilot-instructions.md").write_text(
-                _managedContentBuild(srcCopilot.read_text())
-            )
-
-    srcClaude = TEMPLATE_DIR.parent / ".github" / "CLAUDE.md"
-    if srcClaude.exists():
-        logger.action("copying claude shim")
-        if not dryRun:
-            (basePath / "CLAUDE.md").write_text(
-                _managedContentBuild(srcClaude.read_text())
-            )
-
-    # Copy the Codex agent instructions file
-    srcAgentInstructions = TEMPLATE_DIR.parent / ".github" / "AGENTS.md"
-    if srcAgentInstructions.exists():
-        logger.action("copying agent instructions")
-        if not dryRun:
-            (basePath / "AGENTS.md").write_text(
-                _managedContentBuild(srcAgentInstructions.read_text())
-            )
-
-    # Copy the repository layout definition
-    srcRepositoryLayout = TEMPLATE_DIR.parent / "documentation" / "repositoryLayout.md"
-    if srcRepositoryLayout.exists():
-        logger.action("copying repository layout")
-        if not dryRun:
-            (basePath / "documentation" / "repositoryLayout.md").write_text(
-                _managedContentBuild(srcRepositoryLayout.read_text())
-            )
-
-    # Copy the requirements management guide
-    srcRequirementsManagement = (
-        TEMPLATE_DIR.parent / "documentation" / "requirementsManagement.md"
-    )
-    if srcRequirementsManagement.exists():
-        logger.action("copying requirements management guide")
-        if not dryRun:
-            (basePath / "documentation" / "requirementsManagement.md").write_text(
-                _managedContentBuild(srcRequirementsManagement.read_text())
-            )
-
-    srcTestingProcess = TEMPLATE_DIR.parent / "documentation" / "testingProcess.md"
-    if srcTestingProcess.exists():
-        logger.action("copying testing process guide")
-        if not dryRun:
-            (basePath / "documentation" / "testingProcess.md").write_text(
-                _managedContentBuild(srcTestingProcess.read_text())
-            )
-
-    srcAgentWorkflow = (
-        TEMPLATE_DIR.parent / "documentation" / "agentImplementationWorkflow.md"
-    )
-    if srcAgentWorkflow.exists():
-        logger.action("copying agent implementation workflow guide")
-        if not dryRun:
-            (basePath / "documentation" / "agentImplementationWorkflow.md").write_text(
-                _managedContentBuild(srcAgentWorkflow.read_text())
-            )
-
-    # Copy the release process guide
-    srcHowToRelease = TEMPLATE_DIR.parent / "documentation" / "howToRelease.md"
-    if srcHowToRelease.exists():
-        logger.action("copying release process guide")
-        if not dryRun:
-            (basePath / "documentation" / "howToRelease.md").write_text(
-                _managedContentBuild(srcHowToRelease.read_text())
-            )
-
-    runtimeGuide = TEMPLATE_DIR.parent / "documentation" / "runtimeDeployment.md"
-    if runtimeGuide.exists():
-        _managedCopyUpdate(
-            runtimeGuide, basePath / "documentation" / "runtimeDeployment.md", dryRun
-        )
     runtimeReconcile(basePath, localRuntime, dryRun=dryRun, logger=logger)
 
     # Copy template modules into the new project
@@ -1129,16 +976,6 @@ def createProject(
         (basePath / ".vscode").mkdir(exist_ok=True)
         (basePath / ".vscode" / "settings.json").write_text(VSCODE_SETTINGS_CONTENT)
 
-    stylingGuide = TEMPLATE_DIR.parent / "documentation" / "tuiStyling.md"
-    if stylingGuide.exists():
-        _managedCopyUpdate(
-            stylingGuide, basePath / "documentation" / "tuiStyling.md", dryRun
-        )
-    linterGuide = TEMPLATE_DIR.parent / "documentation" / "linter.md"
-    if linterGuide.exists() and basePath.exists():
-        _managedCopyUpdate(
-            linterGuide, basePath / "documentation" / "linter.md", dryRun
-        )
     _sharedStylesDeploy(basePath, dryRun)
     _onboardingScaffoldEnsure(basePath, dryRun)
 
@@ -1529,9 +1366,8 @@ def updateProject(
         )
 
     for src, destRel in MANAGED_COPY_TEMPLATES:
-        if src.exists():
-            ownershipPolicy(destRel)
-            _managedCopyUpdate(src, basePath / destRel, dryRun)
+        ownershipPolicy(destRel)
+        _managedCopyUpdate(src, basePath / destRel, dryRun)
 
     # OMP 0.5 migrations are deliberately limited to deterministic legacy
     # names. Existing destinations are never overwritten.
@@ -1601,9 +1437,8 @@ def _wowAddonUpdate(basePath: Path, dryRun: bool = False) -> None:
         )
 
     for src, destRel in ADDON_MANAGED_COPY_TEMPLATES:
-        if src.exists():
-            ownershipPolicy(destRel)
-            _managedCopyUpdate(src, basePath / destRel, dryRun)
+        ownershipPolicy(destRel)
+        _managedCopyUpdate(src, basePath / destRel, dryRun)
 
     # Project-owned addon files are seeded when missing, never overwritten.
     fields = wowAddon.tocFieldsRead(toc) if toc is not None else {}

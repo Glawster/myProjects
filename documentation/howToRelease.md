@@ -8,7 +8,6 @@ This guide defines a safe, repeatable release workflow for this repository.
 ## Versioning Policy
 
 - Released versions are immutable once published.
-- Existing tags `0.3` and `0.4` are retained as historical release tags.
 - Standard release tags use `vX.Y`.
 - Patch tags `vX.Y.Z` are allowed when needed for exceptional hotfix releases.
 - Development versions use the next intended release number with an alpha
@@ -39,10 +38,9 @@ This guide defines a safe, repeatable release workflow for this repository.
 - `main` represents the latest released production state.
 - Active development continues on release branches such as `release/1.4`,
   with feature branches integrated there for the same target release.
-- Immediately after creating any new development branch, update `version.py`
-  as the first change, before implementation work. For OMP this is
-  `organiseMyProjects/version.py`; use the equivalent authoritative version
-  source in projects with a different layout.
+- Immediately after creating any new development branch, update the authoritative version
+  source as the first change, before implementation work. Use the source
+  defined by the repository's project-specific instructions.
 - For the first branch targeting the next release, set the version to `1.4a1`
   when `main` is `1.3`. For subsequent development branches targeting `1.4`,
   use the next unused alpha number, such as `1.4a2`; do not reset to `a1`.
@@ -77,19 +75,19 @@ Subsequent development starts at `1.5a1` (or `1.4.1a1` for a hotfix).
 1. Integrate all work intended for the release into its release branch.
    Replace its alpha version (for example `1.4a2`) with the final version
    (`1.4`), update the release notes, and confirm CI is green.
-2. Run local validation inside the project's Conda environment:
+2. Run applicable local validation in the project's documented environment;
+   for Python this includes:
    - `pytest -rs`, confirming no tests were skipped for a missing dependency
    - `runLinter .`, which must exit `0`
    - `runLinter --markup`
    - If markup issues are reported, run `runLinter --markup --fix` and then
      rerun `runLinter --markup`.
-3. Confirm the project's authoritative version source (for OMP,
-   `organiseMyProjects/version.py`), package metadata, CLI/log version output,
+3. Confirm the project's authoritative version source, package metadata, CLI/log version output,
    release notes and documentation all identify the intended final release.
 4. Merge the release branch into `main` through a pull request.
 5. Pull latest `main` locally with `git pull --ff-only`.
 6. Tag the released branch's final commit on `main` with an annotated Git
-   tag matching the final version in `version.py`. The tag permanently
+   tag matching the final authoritative version. The tag permanently
    identifies the released code:
    - `git tag -a v1.4 -m "Release v1.4"`
 7. Push the tag:
@@ -106,6 +104,11 @@ Subsequent development starts at `1.5a1` (or `1.4.1a1` for a hotfix).
    checklist, and merge into `main` with a pull request.
 4. Tag the released `main` commit with an annotated `v1.4.1` tag.
 5. Cherry-pick or merge the fix into active release branches as needed.
+   Resolve integration conflicts on the active release branch, preserving its
+   higher development version; never modify production just to resolve a
+   development integration conflict.
+6. Record operational migration steps, including changed command flags and
+   scheduler/service invocations, and verify staging acceptance separately.
 
 ## Temporary Tag-Rule Rollback Checklist
 

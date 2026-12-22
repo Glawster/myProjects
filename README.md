@@ -29,6 +29,7 @@ The living guides are:
 - [Agent Implementation Workflow](documentation/agentImplementationWorkflow.md)
 - [AI Agent Portability Design](documentation/agentPortabilityDesign.md)
 - [Linter Guide](documentation/linter.md)
+- [WoW Addon Standard](documentation/wowAddon.md)
 - [GUI Naming Linter Help](organiseMyProjects/HELP.md)
 - [Master Agent Instructions](.github/agent-instructions.md)
 - [Repository Agent Notes](.github/additional-instructions.md)
@@ -90,9 +91,9 @@ and
 [requirement 004](project/requirements/features/004-requirementDocumentationLayout.md)
 for the governing 0.6 behaviour.
 
-## OMP 0.9
+## OMP 0.10 and earlier
 
-The current release adds the `myBoard` requirement board and the
+Version 0.9 introduced the `myBoard` requirement board and the
 `agentSessions` command, and makes `runLinter` report and exit like pytest.
 See the [release notes](documentation/releaseNotes.md), the
 [requirement board guide](documentation/myBoard.md) and the

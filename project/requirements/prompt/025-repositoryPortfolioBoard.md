@@ -5,7 +5,7 @@
 Implement [REQ-025](../features/025-repositoryPortfolioBoard.md) as the
 portfolio-level `myProjects` command, following
 [ADR-004](../../adr/004-githubPortfolioDiscovery.md) and the existing
-`myBoard` conventions. Target OMPR 0.11, not 0.10.
+`myBoard` conventions. Target OMPR 0.12, after the 0.11 consolidation.
 
 ## Architecture
 

@@ -776,11 +776,11 @@ def _yamlValue(path: Path, wanted: str) -> str | None:
     """
     try:
         with path.open("r", encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                if ":" not in line:
+            for yamlLine in fh:
+                if ":" not in yamlLine:
                     continue
 
-                key, value = line.split(":", 1)
+                key, value = yamlLine.split(":", 1)
 
                 if key.strip() == wanted:
                     value = value.strip()

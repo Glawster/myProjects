@@ -85,6 +85,8 @@ For list/table editing interfaces, the default interaction model must include, w
 - Textual-specific implementations may use Textual bindings, `DataTable`, `Select`, modals or widgets, but the canonical guide must describe behaviour rather than require one framework API.
 - Core/business logic must remain separate from UI implementation.
 
+- Use Title Case for headings and field labels while preserving acronyms and proper nouns; use sentence case for body text, declarations, questions and validation messages. Never transform user input. Document project-specific exceptions and verify keyboard focus contrast (PR #89).
+
 ## Out of scope
 
 - Automatically rewriting existing UI code to comply with the standard.

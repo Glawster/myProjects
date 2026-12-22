@@ -655,3 +655,22 @@ points (`ENT-001` through `ENT-004`) and repository-specific verification guidan
 are resolved at the containing Git work-tree root, discovered using Git. When the
 roots differ, diagnostics show both paths. Outside Git, or when Git is unavailable,
 repository checks fall back to the selected project directory.
+
+## Managed guidance resources
+
+The canonical guidance is maintained in `.github/` and `documentation/`.
+`organiseMyProjects/managedSources.py` declares the source and consumer path
+for each managed guide and the WoW addon exclusions. Create and update use
+that inventory, and remote sync applies the same role selection.
+
+Source distributions include canonical files; the wheel build copies them to
+the package's private resource directory. Installed commands read resources
+from the package rather than loose files in site-packages. An incomplete
+inventory fails with an actionable resource path. Remote sync is included as
+an installed module. Optional local runtime and project-owned stylesheet
+policies remain separate from unconditional managed guidance.
+
+The installed-wheel regression test builds and installs the distribution in
+an isolated temporary directory, compares source and installed deployments for
+regular and WoW repositories, checks remote inventory parity, and verifies
+readiness and update idempotence.

@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11 — Backlog planning (`0.11a1`)
+0.11a2 — consolidation baseline and managed-content parity
 
 ## Status
 
@@ -10,81 +10,82 @@ InProgress
 
 ## Outcome
 
-Define and sequence the 0.11 delivery backlog after 0.10 closeout, with the
-branch now at version `0.11a1` and requirement records ready for implementation.
+Deliver 0.11 as a reliable, multi-language project framework incorporating
+consumer-project feedback before distributing new managed standards.
 
-## Objective
+## Active scope
 
-Start 0.11 with a prioritised, implementation-ready backlog focused on
-repository portfolio UX, list-editing standards, managed-content parity, and
-runtime/onboarding consistency refinements identified during alignment review.
+- Fix the baseline Ruff F402 shadowing error and provision Lua in CI and the
+  development environment.
+- Register REQ-038–041, include REQ-017–020 in the release plan, and reconcile
+  contradictory master and OMPR-specific guidance.
+- Begin [REQ-031](requirements/features/031-installedManagedContentParity.md):
+  unify source/installed guidance inventory and package resources, remove stale
+  template references, and verify role-aware local and remote deployment.
+- Keep all work on the agreed `release/0.11` branch; do not change production or
+  deploy to live consumer repositories during this increment.
 
-## Planned 0.11 backlog
+## Prioritised delivery plan
 
-- [025](requirements/features/025-repositoryPortfolioBoard.md): repository
-  portfolio board (`myProjects`) above per-repository requirement boards.
-- [027](requirements/features/027-listEditingInteractionStandard.md): list/table
-  editing interaction standard and enforceable checks.
-- [031](requirements/features/031-installedManagedContentParity.md): installed
-  wheel managed-content parity across update/check and sync/update paths.
-- [032](requirements/features/032-environmentPythonPinPreservation.md): preserve
-  stricter project Python pins during managed environment merge.
-- [033](requirements/features/033-obsoleteLinterCopyEnforcement.md): enforce
-  convergence away from obsolete local linter wrappers/copies.
-- [034](requirements/features/034-roleAwareOnboardingContextSeeding.md): align
-  migrate/update role detection and onboarding context seeding.
-- [035](requirements/features/035-projectNeutralReleaseGuidance.md): deploy
-  project-neutral managed release guidance for consumer repositories.
-- [036](requirements/features/036-checkAlignedSetupReminders.md): align update
-  setup reminders with `DOC-003` check conditions.
-- [037](requirements/features/037-standaloneBashLogUtilsSourcing.md): define
-  reliable standalone Bash `logUtils.sh` sourcing and fail-fast behaviour.
+| Order | Work | Requirements |
+| --- | --- | --- |
+| 1 | Clean baseline and scope reconciliation | Baseline; 038–041 capture |
+| 2 | Managed guidance inventory and installed wheel | 031 |
+| 3 | Role-aware onboarding, environments and consistent checks | 019, 020, 032, 034, 036 |
+| 4 | Linter fixes, standalone Bash logging and multi-language tooling | 018, 033, 037, 038, 039 |
+| 5 | Requirements, release, security and persisted identifier governance | 017, 035, 040, 041 |
+| 6 | List editing standard and shared keyboard focus contrast | 027; draft PR #89 |
+| 7 | Consumer-project acceptance and release preparation | All agreed 0.11 scope |
 
-## Ordering proposal
+REQ-025 (myProjects) moves to 0.12 to keep 0.11 focused on reliability;
+its existing ToDo status and acceptance criteria remain unchanged.
 
-1. [031](requirements/features/031-installedManagedContentParity.md)
-2. [033](requirements/features/033-obsoleteLinterCopyEnforcement.md)
-3. [034](requirements/features/034-roleAwareOnboardingContextSeeding.md)
-4. [032](requirements/features/032-environmentPythonPinPreservation.md)
-5. [036](requirements/features/036-checkAlignedSetupReminders.md)
-6. [035](requirements/features/035-projectNeutralReleaseGuidance.md)
-7. [037](requirements/features/037-standaloneBashLogUtilsSourcing.md)
-8. [025](requirements/features/025-repositoryPortfolioBoard.md)
-9. [027](requirements/features/027-listEditingInteractionStandard.md)
+Allocate distinct alpha versions after checking local/remote branches and tags.
+Complete each requirement only when its specification, index and evidence agree.
 
-## Notes
+## Consumer acceptance matrix
 
-Backlog items 031-036 are derived from the OMPR 0.10 alignment review in
-`organiseMyConda/project/reviews/2026-11-25-ompr010Alignment.md`.
+| Project | Representative acceptance |
+| --- | --- |
+| organiseMyProjects | Self-conformance, installed wheel and managed inventory |
+| organiseMyConda | Python pin preservation, onboarding, installed update/check |
+| organiseMyVideo | Dry-run safety, companion media/metadata alignment, temporary-path tests |
+| organiseMediaStudio (mediaStudio) | Headless shared media services, project-specific Conda environment, version metadata and isolated installation |
+| organiseMyPhotos | Suite impact and media-service compatibility |
+| mailAgent | Textual styling, list editing, external overrides and test configuration |
+| hwfcWebsite | PHP/HTML convergence, CLI safety, schema and security acceptance |
+| NIWFF website | Language-aware formatting, release guidance and project-specific hosting |
+| linuxMigration | Bash logging from unrelated directories, external dependencies and scripts |
+| WoW addon projects | Lua compilation, role-specific guidance and absence of Python scaffolding |
 
-## HWFC consumer-project feedback (2026-12-11)
+Use isolated fixtures/checkouts. For each applicable consumer, preview update,
+review managed changes, apply, check, run project verification, repeat update
+and confirm idempotence and preservation of project-owned content. Do not run
+tests against real media stores or production data. Review consumer-specific
+instructions before adoption; do not copy them into shared templates.
 
-Source: [hwfcWebsite release/0.7](https://github.com/Glawster/hwfcWebsite/tree/release/0.7), particularly its project-specific instructions and current increment. Shared agent instructions already match 0.11a1; do not copy consumer-specific configuration back into the master.
+## Verification and next action
 
-Extend the 0.11 backlog with the following acceptance work:
+Baseline GitHub Actions run 224 on 0.11a1: 733 tests passed, one Lua dependency
+skip, Black passed, Ruff F402 failed, OMPR linter and readiness check did not run.
+Re-run validation with the corrected code and actual dependencies; keep local
+and CI evidence distinct. For REQ-031 build and install a wheel in isolation,
+compare its managed guidance with source deployment, and exercise check and
+role-specific sync fixtures. Add coverage for remaining managed categories
+and acceptance gaps before marking REQ-031 Completed.
 
-- REQ-035: verify alpha allocation against branches and tags; document integrating production hotfixes into the active release branch without modifying production to resolve conflicts. Record operational migration steps, including scheduled commands affected by CLI flag changes.
-- REQ-034: preserve project-specific verification, hosting and layout guidance during onboarding; allow narrowly scoped legacy naming exceptions for persisted schemas and identifiers, with a linked migration requirement and no piecemeal breaking renames.
-- Shared standards follow-up: apply dry-run-by-default and `--confirm` / `-y` to mutating CLI commands regardless of implementation language; test refusal of obsolete flags and document scheduler changes. Distinguish read-only commands.
-- Shared requirements and testing follow-up: reconcile superseded scope and dependencies, distinguish baseline failures from regressions, record automated versus staging acceptance separately, and explicitly gate sensitive changes on security/privacy verification (including exclusion of credential or token-bearing messages from diagnostic copies).
+Local validation of 0.11a2 (2026-12-22, Python 3.12): 736 tests passed,
+one skipped (Lua is unavailable locally); Black and Ruff passed, OMPR linter
+passed 77 files, markup passed, readiness check reported zero failures and
+warnings, and Git whitespace check passed. The new wheel test builds from
+the source distribution, installs outside the checkout, verifies guidance and
+sync inventory for regular and WoW roles, and checks idempotence and readiness.
+CI and the actual consumer acceptance matrix remain outstanding. Optional
+runtime/theme ownership and broader migrate/check parity need review before
+REQ-031 is closed.
 
-These are planned improvements, not evidence of implementation or passing tests. Preserve the existing 0.11 ordering and evaluate the shared-standard follow-ups alongside managed-content parity before publishing updated consumer guidance.
-
-### PHP and HTML formatting — additional HWFC feedback
-
-Source: [HWFC 0.6.1 release commit](https://github.com/Glawster/hwfcWebsite/commit/a310d5610bdb63c8f6b6c2d307b97cec7b97a976). The formatting implementation is on the production release history, not yet present in the reviewed 0.7 instructions.
-
-Add a language-aware formatting work item to 0.11, alongside REQ-031 managed-content parity and REQ-035 release guidance:
-
-- For PHP projects, provide managed or opt-in PHP CS Fixer configuration: PSR-12, migration rules matching the declared PHP target (PHP 8.1 in HWFC), short arrays, ordered/unused imports, single quotes, multiline trailing commas and blank-line cleanup; risky fixers disabled. Retain PSR-12's four-space indentation; verify mixed PHP/HTML convergence. Exclude dependencies/generated directories and ignore the fixer cache.
-- For HTML and HTML embedded in PHP, provide js-beautify configuration: four-space indentation, PHP templating enabled, no automatic line wrapping, at most one preserved blank line, final newline, no extra liners. HWFC pins js-beautify 2.0.3; verify tool versions before standardising.
-- Install language-specific pre-commit hooks, HTML beautifier before PHP CS Fixer, using staged paths and preserving existing project hooks. Detect applicable languages; do not add PHP/Node dependencies to Python-only projects. Provide actionable missing-tool guidance and report-only checks; preserve project-specific overrides.
-- Release checks must run applicable formatters over all tracked source and pass without changes, in addition to PHP syntax checks and existing Python checks where relevant. Verify formatter convergence (second pass unchanged), mixed PHP/HTML rendering and whitespace-sensitive content; prefer semantic DOM assertions or whitespace-tolerant markup tests where whitespace is immaterial.
-- Keep bulk formatting separate from functional changes; document commit SHAs in project-owned `.git-blame-ignore-revs` and explain local Git configuration. Never deploy HWFC-specific SHAs to other repositories.
-- Test create/migrate/update/check and installed-wheel managed-content parity for the new configurations and hooks, including idempotence and preservation of unmanaged settings.
-
-Related UI learning: consider a shared typography convention for headings and field labels (Title Case, preserving acronyms and proper nouns), with sentence case for body text, questions, declarations and validation messages; never transform user-entered values. Keep project-specific exceptions explicit.
-
-### Common indentation standard
-
-User decision (2026-12-11): retain four spaces per indentation level for Python, PHP and HTML, with no indentation tabs. This supersedes the earlier three-space proposal. Keep Black and existing Python formatting tooling; no Python formatter replacement or bulk indentation migration is required. Use PSR-12 indentation for PHP and indent_size=4 for HTML, including embedded PHP templates. Verify formatter convergence and preserve language-specific continuation rules. The language-aware managed formatting work remains in scope.
+Continue REQ-031 until source/installed and local/remote outcomes agree, then
+proceed to configuration and onboarding. Final release requires pytest without
+dependency skips, Black, Ruff, OMPR lint and markup, readiness check, clean diff,
+isolated package acceptance, applicable consumer verification, release notes,
+final version and an annotated tag on main.
