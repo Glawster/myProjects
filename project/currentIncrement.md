@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a2 — consolidation baseline and managed-content parity
+0.11a3 — managed-content parity acceptance (continuing 0.11a2)
 
 ## Status
 
@@ -77,12 +77,27 @@ and acceptance gaps before marking REQ-031 Completed.
 Local validation of 0.11a2 (2026-12-22, Python 3.12): 736 tests passed,
 one skipped (Lua is unavailable locally); Black and Ruff passed, OMPR linter
 passed 77 files, markup passed, readiness check reported zero failures and
-warnings, and Git whitespace check passed. The new wheel test builds from
-the source distribution, installs outside the checkout, verifies guidance and
+warnings, and Git whitespace check passed. The initial wheel test builds directly
+from the checkout, installs outside it, verifies guidance and
 sync inventory for regular and WoW roles, and checks idempotence and readiness.
-CI and the actual consumer acceptance matrix remain outstanding. Optional
-runtime/theme ownership and broader migrate/check parity need review before
-REQ-031 is closed.
+GitHub Actions [run 225](https://github.com/Glawster/organiseMyProjects/actions/runs/51032004075)
+then passed all 737 tests (including Lua), Black, Ruff, OMPR lint and readiness
+with zero failures and warnings.
+
+0.11a3 aligns remote sync with local update's substantive-content comparison:
+different valid provenance markers alone do not trigger a write. Expanded
+acceptance builds a wheel from the sdist and exercises installed migrate,
+dry-run update, confirmed update, check and actual sync logic with a simulated
+GitHub boundary. It compares deployed guidance for regular and WoW projects,
+verifies optional local runtime and stylesheet ownership, and repeats update
+and sync to verify idempotence. Remote guidance sync remains instruction-only
+unless runtime is explicitly requested; migrate remains context-only.
+
+Local 0.11a3 validation: 739 tests passed, one skipped (Lua unavailable locally),
+Black, Ruff, OMPR lint (77 files) and markup passed. Await CI and isolated
+consumer acceptance before closing REQ-031. Broader role-aware onboarding,
+environment and check/reminder improvements remain with REQ-019, 020, 032,
+034 and 036.
 
 Continue REQ-031 until source/installed and local/remote outcomes agree, then
 proceed to configuration and onboarding. Final release requires pytest without

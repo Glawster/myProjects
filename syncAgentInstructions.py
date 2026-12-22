@@ -439,7 +439,14 @@ def syncRepo(
             remoteContent = base64.b64decode(remoteData["content"]).decode("utf-8")
             sha = remoteData["sha"]
 
-            if remoteContent == targetContent:
+            # Match local update: a different operation or release marker alone
+            # is not a substantive change. Duplicate/missing markers still
+            # need correction when deploying managed content.
+            remoteBody, remoteMarkers = managedContentBody(remoteContent)
+            targetBody, targetMarkers = managedContentBody(targetContent)
+            if remoteContent == targetContent or (
+                remoteMarkers == targetMarkers == 1 and remoteBody == targetBody
+            ):
                 if foundOnBranch:
                     logger.info("sync branch already up to date and ready to merge")
                     return "ready"

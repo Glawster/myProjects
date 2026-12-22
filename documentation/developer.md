@@ -670,7 +670,12 @@ inventory fails with an actionable resource path. Remote sync is included as
 an installed module. Optional local runtime and project-owned stylesheet
 policies remain separate from unconditional managed guidance.
 
-The installed-wheel regression test builds and installs the distribution in
-an isolated temporary directory, compares source and installed deployments for
-regular and WoW repositories, checks remote inventory parity, and verifies
-readiness and update idempotence.
+The installed-wheel regression test builds the wheel from a source distribution
+and installs it in an isolated temporary directory. It compares source and
+installed deployments for regular and WoW repositories, exercises the remote
+sync implementation against a simulated GitHub boundary and verifies readiness,
+dry-run safety, project-owned stylesheet preservation and idempotence.
+Both update and sync preserve a valid existing provenance marker when
+substantive content is unchanged; missing or duplicated markers are corrected.
+Remote sync does not refresh optional runtime unless explicitly requested and
+does not deploy local scaffold configuration or stylesheets.

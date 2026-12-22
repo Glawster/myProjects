@@ -405,6 +405,39 @@ class TestSyncRepo:
             )
         assert result == "skipped"
 
+    @pytest.mark.parametrize(
+        "markerCount,expected", [(0, "updated"), (1, "skipped"), (2, "updated")]
+    )
+    def testManagedMarkerParity(self, markerCount, expected):
+        """Refresh missing or duplicate markers, but not provenance alone."""
+        body = "# Shared guidance\n"
+        marker = (
+            "<!-- deployed from Glawster/organiseMyProjects release 0.5 "
+            "-- do not edit directly -->\n"
+        )
+        remoteData = {
+            "sha": "abc",
+            "content": base64.b64encode(
+                (marker * markerCount + body).encode()
+            ).decode(),
+        }
+        with (
+            patch.object(sci, "getRemoteFile", return_value=remoteData),
+            patch.object(sci, "putRemoteFile") as put,
+        ):
+            result = sci.syncRepo(
+                "owner/repo",
+                "AGENTS.md",
+                sci.buildTargetContent(body),
+                "sync: update instructions",
+                False,
+                {},
+                self._makeLogger(),
+                False,
+            )
+        assert result == expected
+        assert put.call_count == (1 if expected == "updated" else 0)
+
     def testReadyWhenSyncBranchContentMatches(self):
         """A matching existing sync branch should remain eligible to merge."""
         targetContent = "hello world"

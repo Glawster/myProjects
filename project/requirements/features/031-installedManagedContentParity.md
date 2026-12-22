@@ -60,8 +60,19 @@ inconsistent managed outcomes across update paths.
 - Add/update tests that validate managed deployment parity between source and
   installed-wheel execution paths.
 - Verify update/check consistency and sync/update file-list parity.
+- 0.11a2: GitHub Actions run 225 passed all 737 tests, including Lua,
+  formatting, lint and readiness.
+- 0.11a3: sdist-to-wheel acceptance compares actual installed and source
+  deployment, exercises preview and update/check, and runs the installed
+  remote-sync implementation with a simulated GitHub boundary for both roles.
+  A valid provenance marker alone must not cause a write; unmarked or
+  duplicate-marker files are still corrected. Optional runtime deployment and
+  stylesheet ownership remain governed by existing policies.
+- Pending: 0.11a3 CI and isolated consumer acceptance. No live sync has run.
 
 ## Change history
 
 - 2026-11-25: created from OMPR 0.10 alignment review findings recorded in
   `organiseMyConda/project/reviews/2026-11-25-ompr010Alignment.md`.
+- 2026-12-22: unified guidance inventory and packaged resources in 0.11a2;
+  aligned remote update idempotence and expanded wheel acceptance in 0.11a3.
