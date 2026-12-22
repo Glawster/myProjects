@@ -43,7 +43,7 @@ _ASSIGNMENT_RE = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_.-]*)\s*=")
 _JSON_PROPERTY_RE = re.compile(r'^\s*"([^"]+)"\s*:')
 _HOOK_ID_RE = re.compile(r"(?m)^\s*- id:\s*(\S+)\s*$")
 _YAML_ITEM_START_RE = re.compile(r"^(\s*)- ")
-_YAML_PACKAGE_RE = re.compile(r"^\s*-\s+([A-Za-z0-9_.-]+)(?:\s*$|[<>=!~[])")
+_YAML_PACKAGE_RE = re.compile(r"^\s*-\s+[\"']?([A-Za-z0-9_.-]+)(?:\s*$|[<>=!~[])")
 _REQUIREMENT_NAME_RE = re.compile(r"^([A-Za-z0-9_.-]+)")
 
 
@@ -346,7 +346,7 @@ def _managedPythonPinPreserve(existing: str, blockInner: str) -> str:
     nested pip requirements and unrelated YAML values. An unmanaged pin wins
     over an older managed default; otherwise retain the pin already adopted.
     """
-    pythonItem = re.compile(r"^(\s*)-\s+(python(?:\s*$|[<>=!~].*))$")
+    pythonItem = re.compile(r"^([ \t]*)-\s+([\"']?python(?:\s*$|[<>=!~\"'].*))$")
     template = next(
         (
             match
@@ -357,6 +357,18 @@ def _managedPythonPinPreserve(existing: str, blockInner: str) -> str:
     )
     if template is None:
         return blockInner
+    # Conda accepts different sequence indentation. Keep the existing dependency
+    # level rather than mixing a two-space default into a four-space list.
+    section = re.search(r"(?ms)^dependencies:[^\n]*\n(.*?)(?=^\S|\Z)", existing)
+    if section:
+        indents = re.findall(r"(?m)^([ \t]*)-\s", section[1])
+        if indents:
+            indent = min(indents, key=len)
+            originalIndent = template.group(1)
+            blockInner = "\n".join(
+                indent + line[len(originalIndent) :] for line in blockInner.splitlines()
+            )
+            template = pythonItem.match(indent + "- " + template.group(2))
     inside = False
     projectPins = []
     managedPins = []

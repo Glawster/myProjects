@@ -21,7 +21,7 @@ def testExistingRepositoryUpdateThenCheck(tmp_path, monkeypatch, marker):
     assert not report.failures, report.findings
     # Actual project test commands require the owner's input, explicitly explained
     # by update; no invented command is inserted merely to silence this warning.
-    assert {finding.ruleId for finding in report.warnings} <= {"DOC-003"}
+    assert {finding.ruleId for finding in report.warnings} <= {"DOC-003", "DOC-008"}
     assert "## Status\n\nIdle" in (tmp_path / "project/currentIncrement.md").read_text()
 
 

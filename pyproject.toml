@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "requests",
+    "tomli>=2; python_version < '3.11'",
     "pyte>=0.8.2,<0.9",
     "pywin32; sys_platform == 'win32'",
 ]
@@ -21,7 +22,7 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = [
-    "black",
+    "black==25.1.0",
     "build",
     "setuptools>=68",
     "wheel",

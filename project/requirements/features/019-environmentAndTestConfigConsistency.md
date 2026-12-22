@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -85,8 +85,8 @@ Requirement 014 recorded the related open question that update still manages
 
 - Resolves the open question recorded in requirement 014.
 - Builds on requirement 008 scaffold consistency for existing projects.
-- May need an ADR if the choice between `pytest.ini` and `pyproject.toml`
-  changes managed-file ownership in ADR-001.
+- [ADR-001](../../adr/001-fileOwnershipPolicies.md) records the pytest authority,
+  environment selection and missing-Black-target ownership refinement.
 
 ## Verification
 

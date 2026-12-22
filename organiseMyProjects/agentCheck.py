@@ -14,7 +14,12 @@ from pathlib import Path
 from typing import Optional
 
 from organiseMyProjects import wowAddon
+from organiseMyProjects.documentationCheck import (
+    commandsDocumented,
+    documentationFindings,
+)
 from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
+from organiseMyProjects.projectConfig import configurationFindings
 from organiseMyProjects.requirementLayout import (
     pathGenerated,
     requirementFilenameSuggest,
@@ -117,7 +122,19 @@ class AgentCheckValidator:
         """Run all validation rule families."""
         self._checkEntryPoints()
         self._checkManagedConventions()
+        if not wowAddon.isWowAddon(self.rootPath):
+            for rule, failure, message, path in configurationFindings(self.rootPath):
+                self.report.add(
+                    rule,
+                    Severity.FAILURE if failure else Severity.WARNING,
+                    message,
+                    path,
+                )
         self._checkDocumentation()
+        for rule, message, path in documentationFindings(
+            self.rootPath, self.repositoryRoot
+        ):
+            self.report.add(rule, Severity.WARNING, message, path)
         self._checkCurrentIncrement()
         self._checkRequirementsAndAdrs()
         return self.report
@@ -304,30 +321,8 @@ class AgentCheckValidator:
                 continue
             self._validateMarkdownFile(mdFile)
 
-        # Check build/verification commands discoverability
-        addInstructions = self.repositoryRoot / ".github" / "additional-instructions.md"
-        devDocs = [readme]
-        if addInstructions.exists():
-            devDocs.append(addInstructions)
-        devGuide = self.rootPath / "documentation" / "developer.md"
-        if devGuide.exists():
-            devDocs.append(devGuide)
-
-        hasTestCommand = False
-        testCommands = ("pytest", "python -m unittest", "pytest tests")
-        if wowAddon.isWowAddon(self.rootPath):
-            # Lua addons are checked by their lint hooks, not a Python runner.
-            testCommands += ("pre-commit run", "luacheck")
-        for f in devDocs:
-            try:
-                txt = f.read_text(encoding="utf-8")
-                if any(cmd in txt for cmd in testCommands):
-                    hasTestCommand = True
-                    break
-            except OSError:
-                pass
-
-        if not hasTestCommand:
+        # Update uses the same predicate, so reminders track this finding.
+        if not commandsDocumented(self.rootPath, self.repositoryRoot):
             self.report.add(
                 "DOC-003",
                 Severity.WARNING,

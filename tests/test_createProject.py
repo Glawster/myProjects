@@ -650,7 +650,8 @@ class TestUpdateProject:
 
         text = (projectPath / "dev-requirements.txt").read_text()
         assert text.count("black") == 1
-        assert text.count("pytest") == 1
+        assert text.splitlines().count("pytest") == 1
+        assert text.splitlines().count("pytest-cov") == 1
         assert text.count("pre-commit") == 1
         assert text.count("ruff") == 1
         assert "mypy" in text
@@ -1198,7 +1199,9 @@ class TestPackagedCliUpdate:
         assert not (projectPath / "main.py").exists()
         assert not (projectPath / "src").exists()
         assert_no_gui_scaffolds(projectPath)
-        assert (projectPath / "pyproject.toml").read_text() == originalPyproject
+        assert (projectPath / "pyproject.toml").read_text() == (
+            originalPyproject + '\n[tool.black]\ntarget-version = ["py310"]\n'
+        )
         assert not (projectPath / "omp").exists()
         assert (
             "python_files = test_[a-z]*.py" in (projectPath / "pytest.ini").read_text()

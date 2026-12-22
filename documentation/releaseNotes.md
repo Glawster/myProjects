@@ -1,5 +1,19 @@
 # Release notes
 
+## 0.11 development
+
+- Installed wheels contain the same role-aware managed guidance as source
+  deployments and remote sync. Update and sync avoid provenance-only rewrites.
+- Environment merges preserve explicit Python pins and sequence style. Update
+  selects the project-specific environment while retaining sole legacy files.
+- New Python scaffolds use one pytest authority, include pytest-cov, and pin
+  Black consistently with pre-commit. Readiness checks report configuration
+  disagreement; update offers only a missing Black target.
+- Migrate and update share role-aware, missing-only project context seeding.
+  Setup reminders use the same condition as DOC-003.
+- Readiness checks report missing Documentation navigation and unfinished
+  project instructions, with documented managed-guide index/exclusion support.
+
 ## 0.10 — 2026-11-22
 
 - Final release incorporating the validated 0.10 development builds, including

@@ -1,5 +1,6 @@
 import argparse
 import importlib.util
+import json
 import re
 import shutil
 import stat as statModule
@@ -8,6 +9,7 @@ import sys
 from pathlib import Path
 
 from organiseMyProjects import wowAddon
+from organiseMyProjects.documentationCheck import commandsDocumented
 from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
 from organiseMyProjects.managedContent import (
     POLICY_MANAGED_BLOCK_MERGE,
@@ -18,6 +20,11 @@ from organiseMyProjects.managedContent import (
     managedContentBuild,
 )
 from organiseMyProjects.managedSources import sourcesForRole
+from organiseMyProjects.projectConfig import (
+    blackTargetEnsure,
+    configRead,
+    environmentPath,
+)
 from organiseMyProjects.requirementLayout import layoutMigrate, legacyIndexFind
 from organiseMyProjects.requirementNaming import requirementNamesCorrect
 from organiseMyProjects.requirementsPromptIndex import promptIndexEnsure
@@ -66,8 +73,9 @@ REQUIREMENTS_CONTENT = (
 )
 DEV_REQUIREMENTS_CONTENT = (
     "# OMP-MANAGED-BEGIN\n"
-    "black\n"
+    "black==25.1.0\n"
     "pytest\n"
+    "pytest-cov\n"
     "pre-commit\n"
     "ruff\n"
     "# OMP-MANAGED-END\n"
@@ -75,7 +83,7 @@ DEV_REQUIREMENTS_CONTENT = (
 REQUIREMENTS_MANAGED_BLOCK = (
     "# Production dependencies belong to the project. OMP does not add any."
 )
-DEV_REQUIREMENTS_MANAGED_BLOCK = "black\npytest\npre-commit\nruff"
+DEV_REQUIREMENTS_MANAGED_BLOCK = "black==25.1.0\npytest\npytest-cov\npre-commit\nruff"
 PACKAGE_MAIN_CONTENT = """from pathlib import Path
 
 from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
@@ -255,7 +263,7 @@ requires-python = ">=3.10"
 dependencies = {dependencies}
 
 [project.optional-dependencies]
-dev = ["black", "pre-commit", "pytest", "ruff"]
+dev = ["black==25.1.0", "pre-commit", "pytest", "pytest-cov", "ruff"]
 {scripts}
 [tool.setuptools]
 packages = [{packageList}]
@@ -271,11 +279,6 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_[a-z]*.py"]
-python_functions = ["test*"]
-python_classes = ["Test*"]
 """
 
 
@@ -371,7 +374,7 @@ def _onboardingReadmeBuild(basePath: Path) -> str:
     """Build a language-neutral introduction using only deployed guide links."""
     links = [
         f"- [{path.stem}]({path.as_posix()})"
-        for source, path in MANAGED_COPY_TEMPLATES
+        for source, path in sourcesForRole(_projectRoleDetect(basePath))
         if path.parts[0] == "documentation" and source.exists()
     ]
     return (
@@ -379,7 +382,8 @@ def _onboardingReadmeBuild(basePath: Path) -> str:
         "Add a description of this project and its setup instructions.\n\n"
         "## Documentation\n\n"
         + "\n".join(links)
-        + "\n- [Project instructions](.github/additional-instructions.md)\n"
+        + "\n- [Architecture](documentation/architecture.md)\n"
+        + "- [Project instructions](.github/additional-instructions.md)\n"
         "- [Current increment](project/currentIncrement.md)\n"
     )
 
@@ -393,12 +397,17 @@ def _onboardingScaffoldEnsure(basePath: Path, dryRun: bool) -> None:
     ):
         ownershipPolicy(relative)
         _createTextFileIfMissing(basePath / relative, content, dryRun)
-    logger.info(
-        "project action required: document your actual setup and test commands in "
-        "the root readme or .github/additional-instructions.md if not already "
-        "documented; "
-        "update preserves this project-owned content"
-    )
+    # Reuse check's repository boundary and command predicate. The owner only
+    # needs a reminder while DOC-003 would still be reported.
+    from organiseMyProjects.agentCheck import AgentCheckValidator
+
+    repositoryRoot = AgentCheckValidator(basePath).repositoryRoot
+    if not commandsDocumented(basePath, repositoryRoot):
+        logger.info(
+            "project action required: document your actual setup and test commands in "
+            "the root readme or .github/additional-instructions.md; "
+            "update preserves this project-owned content"
+        )
 
 
 PROJECT_YAML_CONTENT = """name: "project"
@@ -542,6 +551,8 @@ Use `from {runtimeModule}.logUtils import getLogger, setApplication` in applicat
 - [Requirements Management](documentation/requirementsManagement.md)
 - [Testing Process](documentation/testingProcess.md)
 - [Agent Workflow](documentation/agentImplementationWorkflow.md)
+- [Shared TUI Styling](documentation/tuiStyling.md)
+- [Linter Guide](documentation/linter.md)
 - [Master Agent Instructions](.github/agent-instructions.md)
 """
 
@@ -764,11 +775,13 @@ def _projectRoleDetect(basePath: Path) -> str:
     # Inspect packaging metadata without importing or executing project-owned
     # configuration. Console entry points make the package a packaged CLI.
     pyproject = basePath / "pyproject.toml"
+    pyprojectContent = ""
     if pyproject.exists():
         try:
             content = pyproject.read_text(encoding="utf-8")
         except OSError:
             content = ""
+        pyprojectContent = content
         if "[project.scripts]" in content or "[project.gui-scripts]" in content:
             return "packaged-cli"
 
@@ -790,16 +803,16 @@ def _projectRoleDetect(basePath: Path) -> str:
         if "console_scripts" in content:
             return "packaged-cli"
 
-        # A setup.py file is itself an unambiguous legacy Python-package
-        # marker, including repositories whose package lives at the root.
-        return "library"
+    if (basePath / basePath.name / "__main__.py").is_file():
+        return "standalone-application"
 
-    if (basePath / "src").exists():
+    # A setup.py file also identifies legacy packages, even with a flat layout.
+    if setupPy.exists() or (basePath / "src").exists():
         return "library"
 
     # A PEP 621 project without an entry point is an importable package even
     # when it uses a flat package layout rather than src/.
-    if pyproject.exists() and "[project]" in content:
+    if "[project]" in pyprojectContent:
         return "library"
 
     return "unknown"
@@ -1136,6 +1149,48 @@ def _managedBlockMerge(
             dest.write_text(merged, encoding="utf-8")
 
 
+def _projectContextEnsure(basePath: Path, dryRun: bool) -> None:
+    """Seed the same missing context for migrate and update, without clobbering it."""
+    role = _projectRoleDetect(basePath)
+    toc = wowAddon.addonTocFind(basePath)
+    for destRel, content in PROJECT_CONTEXT_TEMPLATES:
+        # Do not block an existing deterministic legacy-index migration.
+        if legacyIndexFind(basePath, destRel) is not None:
+            continue
+        if destRel == Path("project/project.yaml"):
+            if toc is not None:
+                fields = wowAddon.tocFieldsRead(toc)
+                content = wowAddon.projectYamlContentBuild(
+                    toc.stem,
+                    wowAddon.flavourDetect(fields.get("Interface", "")),
+                    version=fields.get("Version", "0.1.0"),
+                    description=fields.get("Notes", "World of Warcraft addon"),
+                )
+            else:
+                content = PROJECT_YAML_CONTENT.replace(
+                    'name: "project"', "name: " + json.dumps(basePath.name)
+                ).replace('role: "library"', "role: " + json.dumps(role))
+                if role == "unknown":
+                    content = content.replace('runtime: "python3.12"\n', "")
+            path = basePath / destRel
+            if path.is_file():
+                existing = path.read_text(encoding="utf-8")
+                # runtimeReconcile may already have created only localRuntime.
+                # Fill the role once; explicit consumer roles remain authoritative.
+                if re.search(r"(?m)^role\s*:", existing) is None:
+                    roleLine = "role: " + json.dumps(role) + "\n"
+                    _textFileUpdate(
+                        path,
+                        existing
+                        + ("" if not existing or existing.endswith("\n") else "\n")
+                        + roleLine,
+                        dryRun,
+                    )
+                continue
+        ownershipPolicy(destRel)
+        _createTextFileIfMissing(basePath / destRel, content, dryRun)
+
+
 def migrateProject(projectName, dryRun: bool = False):
     """Add missing OMP project-management/context structures without creating application scaffolding or overwriting project-owned files."""
     basePath = Path(projectName)
@@ -1161,21 +1216,8 @@ def migrateProject(projectName, dryRun: bool = False):
         for folder in contextFolders:
             (basePath / folder).mkdir(parents=True, exist_ok=True)
 
-    toc = wowAddon.addonTocFind(basePath)
-    for destRel, content in PROJECT_CONTEXT_TEMPLATES:
-        # A legacy README or folderIndex index is renamed by the layout
-        # migration below; creating the new index first would block that.
-        if legacyIndexFind(basePath, destRel) is not None:
-            continue
-        if toc is not None and destRel == Path("project") / "project.yaml":
-            fields = wowAddon.tocFieldsRead(toc)
-            content = wowAddon.projectYamlContentBuild(
-                toc.stem,
-                wowAddon.flavourDetect(fields.get("Interface", "")),
-                version=fields.get("Version", "0.1.0"),
-                description=fields.get("Notes", "World of Warcraft addon"),
-            )
-        _createTextFileIfMissing(basePath / destRel, content, dryRun)
+    _projectContextEnsure(basePath, dryRun)
+    _onboardingScaffoldEnsure(basePath, dryRun)
 
     _requirementLayoutMaintain(basePath, dryRun)
     logger.done("project context migrated")
@@ -1359,7 +1401,21 @@ def updateProject(
     if not dryRun:
         (basePath / ".github").mkdir(parents=True, exist_ok=True)
 
+    # Keep the existing pytest authority and the selected Conda environment;
+    # update must not introduce a second configuration beside project policy.
+    try:
+        projectConfig = configRead(basePath)
+    except (OSError, ValueError):
+        projectConfig = {}
     for destRel, content, blockInner, commentPrefix in MANAGED_BLOCK_TEMPLATES:
+        if destRel == Path("pytest.ini") and (
+            not (basePath / destRel).exists()
+            and "ini_options" in projectConfig.get("tool", {}).get("pytest", {})
+        ):
+            continue
+        if destRel == Path("environment.yml"):
+            destRel = environmentPath(basePath).relative_to(basePath)
+            content = _environmentContentBuild(basePath.name)
         ownershipPolicy(destRel)
         _managedBlockMerge(
             basePath / destRel, content, blockInner, commentPrefix, dryRun
@@ -1374,7 +1430,9 @@ def updateProject(
     _migrateManagedNames(basePath, dryRun)
     _managedPathRelocate(basePath, dryRun)
 
+    blackTargetEnsure(basePath, dryRun, logger)
     _sharedStylesDeploy(basePath, dryRun)
+    _projectContextEnsure(basePath, dryRun)
     _onboardingScaffoldEnsure(basePath, dryRun)
     _requirementLayoutMaintain(basePath, dryRun)
     if enabled:
@@ -1449,6 +1507,7 @@ def _wowAddonUpdate(basePath: Path, dryRun: bool = False) -> None:
 
     _migrateManagedNames(basePath, dryRun)
     _managedPathRelocate(basePath, dryRun)
+    _projectContextEnsure(basePath, dryRun)
     _onboardingScaffoldEnsure(basePath, dryRun)
     _requirementLayoutMaintain(basePath, dryRun)
 

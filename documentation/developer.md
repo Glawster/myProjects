@@ -692,3 +692,59 @@ update does not choose an interpreter for the project. Review compatibility
 with package metadata separately. Nested pip dependencies are not interpreter
 pins. Conflicting multiple entries require manual reconciliation and fail
 before the environment file is written.
+
+## Environment and test configuration
+
+New Python scaffolds use `pytest.ini` as the only pytest authority. Updating
+an existing pyproject pytest table does not add a competing INI file. Check
+reports both when they coexist; owners reconcile existing values themselves.
+The `pytest-cov` plugin is included in scaffold and managed development tools.
+Scaffold development dependencies pin Black to the same version as its hook.
+Existing project pins are preserved; check reports potential hook disagreement.
+
+Update selects an existing `<projectName>Environment.yml` first, or the sole
+existing `*Environment.yml` for a differently named package/environment. Otherwise
+it retains an existing legacy `environment.yml`; when none exists it creates
+`<projectName>Environment.yml`. Coexisting legacy files are preserved and reported,
+with only the selected environment managed. This resolves REQ-014's open naming
+question without renaming documented legacy environments.
+
+Existing pyproject metadata is retained. Update offers only a missing Black
+`target-version`, derived from a simple `requires-python >=3.x` minimum or the
+shared `py310` default; an explicit target always wins. Inline Black tables
+require owner review. Preview reports additions without writing them.
+
+Configuration diagnostics are static and do not execute consumer code or
+activate environments. `CFG-001` reports invalid TOML, `CFG-002` dual pytest
+configuration, `CFG-003` a missing Black target, `ENV-001` coexisting environments,
+`ENV-002` undeclared editable-install extras, `ENV-003` Python constraints that
+cannot be proven compatible, and `ENV-004` potential Black hook disagreement.
+Simple exact/wildcard Conda pins and numeric inequality ranges are compared as
+intervals; unsupported constraints request review rather than implying safety.
+
+## Role-aware onboarding and documentation readiness
+
+Migrate and update seed the same missing planning context, including architecture,
+roadmap, indexes, templates and current increment. Role inference uses a root
+TOC first, then root/package application entry points and packaging metadata.
+Unrecognised repositories receive `unknown`, not a guessed library role.
+Existing metadata and explicit roles remain project-owned; a missing role can
+be filled after runtime preference creation. Migrate remains context-only;
+update additionally deploys managed guidance and tooling. Both preserve hosting,
+verification, layout and legacy-schema instructions and never execute them.
+
+Update emits the setup/test reminder exactly when DOC-003's shared discovery
+predicate finds no supported command in README, repository additional
+instructions or the project developer guide. Nested projects use the containing
+Git repository's instructions. Lua addon commands are recognised too.
+
+`DOC-006` warns if the README Documentation section does not begin among the
+first three H2 sections and within 80 lines. `DOC-007` names each Markdown guide
+under `documentation/` without a link in that section. Normal and reference links
+are supported, including fragments. Project guides need direct links. Managed
+process guides may instead be listed in a directly linked `*Index.md`; include
+the relative links in that index. An intentional managed-guide exclusion uses
+`<!-- OMPR-DOC-EXCLUDE: documentation/guide.md | explanatory reason -->` within
+the Documentation section. These exceptions cannot hide project-owned guides.
+`DOC-008` warns when additional instructions retain either scaffold placeholder.
+These are static completeness checks and do not assess documentation quality.

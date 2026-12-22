@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -54,8 +54,11 @@ this repository here."). `manageProject --check` reported nothing.
 
 - Builds on the README rules of requirement 004 and the existing DOC checks in
   `agentCheck.py`.
-- Needs a decision on how OMPR-deployed guides are listed; record it in this
-  requirement before implementation.
+- Navigation decision: a Documentation section must begin within 80 lines and
+  the first three H2 sections. Project guides need direct links; managed guides
+  may also be covered by a directly linked `*Index.md` listing them or a section
+  comment `<!-- OMPR-DOC-EXCLUDE: documentation/guide.md | reason -->`.
+  Exclusions require a reason and cannot hide project-owned guides.
 - No architecture decision is expected.
 
 ## Verification

@@ -40,6 +40,13 @@ Chosen option 3.
   layout, UI/Qt templates and project-management records. Update never infers
   a UI or adds `main.py` / `src/globalVars.py` to a packaged CLI or library.
 
+REQ-019 refines the configuration boundary: new Python scaffolds use only
+`pytest.ini`; update preserves a pre-existing pyproject pytest authority and
+reports dual configurations. Existing pyproject metadata remains project-owned;
+update may insert only a missing `[tool.black] target-version`, preserving every
+existing value. A project-specific Conda environment takes precedence over a
+coexisting legacy file; a sole existing legacy environment retains its name.
+
 The mapping lives in `FILE_OWNERSHIP` in `manageProject.py`. Adding a
 deployable file without a policy is an error.
 

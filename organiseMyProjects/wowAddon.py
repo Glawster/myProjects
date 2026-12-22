@@ -247,11 +247,25 @@ CHANGELOG_CONTENT = """# Changelog
 
 def readmeContentBuild(addonName: str, flavour: str = DEFAULT_FLAVOUR) -> str:
     """Return a new addon's README."""
+    from organiseMyProjects.managedSources import sourcesForRole
+
+    links = "\n".join(
+        f"- [{target.stem}]({target.as_posix()})"
+        for _, target in sourcesForRole(ROLE)
+        if target.parts[0] == "documentation"
+    )
     folder = FLAVOURS[flavour]["folder"]
     command = addonName.lower()
     return f"""# {addonName}
 
 Describe what {addonName} does.
+
+## Documentation
+
+{links}
+- [Architecture](documentation/architecture.md)
+- [Current Increment](project/currentIncrement.md)
+- [Changelog](CHANGELOG.md)
 
 ## Commands
 
@@ -282,13 +296,6 @@ pre-commit run --all-files
 
 Then `/reload` in game with Lua errors shown (`/console scriptErrors 1`).
 
-## Documentation
-
-- [WoW addon standard](documentation/wowAddon.md)
-- [Repository Layout](documentation/repositoryLayout.md)
-- [Requirements Management](documentation/requirementsManagement.md)
-- [Current Increment](project/currentIncrement.md)
-- [Changelog](CHANGELOG.md)
 """
 
 

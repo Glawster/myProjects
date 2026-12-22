@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a5 — interpreter constraint preservation
+0.11a6 — configuration, onboarding and documentation reliability
 
 ## Status
 
@@ -10,84 +10,58 @@ InProgress
 
 ## Outcome
 
-Deliver 0.11 as a reliable, multi-language project framework incorporating
-consumer-project feedback before distributing new managed standards.
+Complete the requested reliability sequence on release/0.11: REQ-031, REQ-032,
+REQ-019, REQ-034, REQ-036 and REQ-020. Their records and index are Completed.
+Other 0.11 requirements remain separate backlog obligations.
 
-## Active scope
+## Delivered scope
 
-- Fix the baseline Ruff F402 shadowing error and provision Lua in CI and the
-  development environment.
-- Register REQ-038–041, include REQ-017–020 in the release plan, and reconcile
-  contradictory master and OMPR-specific guidance.
-- Begin [REQ-031](requirements/features/031-installedManagedContentParity.md):
-  unify source/installed guidance inventory and package resources, remove stale
-  template references, and verify role-aware local and remote deployment.
-- Keep all work on the agreed `release/0.11` branch; do not change production or
-  deploy to live consumer repositories during this increment.
+- REQ-031: sdist/wheel and source/local/remote managed guidance parity,
+  accepted against seven isolated consumers after 0.11a3 CI run 226 passed.
+- REQ-032: explicit Python pins, comments and dependency sequence style survive
+  managed merge; conflicting multiple pins fail without rewriting the file.
+- REQ-019: one pytest authority, selected environment, coverage dependencies,
+  matching Black hook/dependency pins and static configuration diagnostics.
+- REQ-034: shared role-aware missing context seeding without replacing explicit
+  roles, hosting, verification, architecture or schema exceptions.
+- REQ-036: setup reminders follow the same predicate as DOC-003.
+- REQ-020: guide navigation and placeholder instruction diagnostics, with
+  documented managed-guide index and reasoned-exclusion semantics.
 
-## Prioritised delivery plan
+## Verification
 
-| Order | Work | Requirements |
-| --- | --- | --- |
-| 1 | Clean baseline and scope reconciliation | Baseline; 038–041 capture |
-| 2 | Managed guidance inventory and installed wheel | 031 |
-| 3 | Role-aware onboarding, environments and consistent checks | 019, 020, 032, 034, 036 |
-| 4 | Linter fixes, standalone Bash logging and multi-language tooling | 018, 033, 037, 038, 039 |
-| 5 | Requirements, release, security and persisted identifier governance | 017, 035, 040, 041 |
-| 6 | List editing standard and shared keyboard focus contrast | 027; draft PR #89 |
-| 7 | Consumer-project acceptance and release preparation | All agreed 0.11 scope |
+0.11a4 passed 740 tests without skips and CI run 227; 0.11a5 passed 753
+without skips and CI run 228. Final 0.11a6 validation passed 815 tests without
+skips, Black 25.1.0, Ruff, OMPR lint (82 files), markup and whitespace checks.
+Readiness reported zero failures and warnings. The sdist-derived final wheel
+installed cleanly with no broken requirements and passed repeated acceptance
+against all seven consumer snapshots. The new configuration/documentation
+modules have 99% combined line coverage (100% and 99% respectively); Python
+3.10's conditional TOML import is not exercised by local Python 3.13.
+Await 0.11a6 CI after push.
 
-REQ-025 (myProjects) moves to 0.12 to keep 0.11 focused on reliability;
-its existing ToDo status and acceptance criteria remain unchanged.
+Black 25.1.0 matches the existing hook and is now pinned in development metadata.
+Two pre-existing files needed formatting alignment with that declared version.
+The installed newer Black in the user's Conda environment was not changed.
+The pinned formatter and real hook agree on a temporary scaffold. Pytest coverage
+runs in the isolated environment. Lua is provided by the existing WoW environment.
 
-Allocate distinct alpha versions after checking local/remote branches and tags.
-Complete each requirement only when its specification, index and evidence agree.
+See [initial consumer acceptance](reviews/2026-12-22-installedConsumerAcceptance.md)
+and [configuration/onboarding acceptance](reviews/2026-12-22-configurationAcceptance.md).
+Consumer application code and production data were not executed or changed.
+New readiness warnings identify consumer-owned follow-up; they are not hidden
+by requirement completion.
 
-## Consumer acceptance matrix
+## Working copy and safety
 
-| Project | Representative acceptance |
-| --- | --- |
-| organiseMyProjects | Self-conformance, installed wheel and managed inventory |
-| organiseMyConda | Python pin preservation, onboarding, installed update/check |
-| organiseMyVideo | Dry-run safety, companion media/metadata alignment, temporary-path tests |
-| organiseMediaStudio (mediaStudio) | Headless shared media services, project-specific Conda environment, version metadata and isolated installation |
-| organiseMyPhotos | Suite impact and media-service compatibility |
-| mailAgent | Textual styling, list editing, external overrides and test configuration |
-| hwfcWebsite | PHP/HTML convergence, CLI safety, schema and security acceptance |
-| NIWFF website | Language-aware formatting, release guidance and project-specific hosting |
-| linuxMigration | Bash logging from unrelated directories, external dependencies and scripts |
-| WoW addon projects | Lua compilation, role-specific guidance and absence of Python scaffolding |
+Development is in `/tmp/ompr-011-development`, on release/0.11. The original
+checkout was seven commits behind and contained unrelated local edits; it is
+preserved. Consumer snapshots use tracked regular files only, excluding symlinks
+and untracked data. All acceptance writes and CLI logs remain under `/tmp`.
+No live sync, production deployment, main merge or release tagging is authorised.
 
-Use isolated fixtures/checkouts. For each applicable consumer, preview update,
-review managed changes, apply, check, run project verification, repeat update
-and confirm idempotence and preservation of project-owned content. Do not run
-tests against real media stores or production data. Review consumer-specific
-instructions before adoption; do not copy them into shared templates.
+## Next
 
-## Verification and next action
-
-REQ-031 package and sync implementation passed 0.11a3 CI
-[run 226](https://github.com/Glawster/organiseMyProjects/actions/runs/51044505770).
-0.11a4 validation: 740 tests passed with no skips using the OMPR Conda Python
-and the existing WoW Lua interpreter; Black, Ruff, OMPR linter (77 files),
-markup, readiness (zero failures/warnings) and Git whitespace checks passed.
-The wheel subprocess now also isolates logging from the developer home.
-
-REQ-031 is Completed: 0.11a3 CI run 226 passed and all seven requested
-consumer snapshots passed installed update/check, dry-run safety, repeat update,
-source parity and ownership review. See
-[consumer acceptance](reviews/2026-12-22-installedConsumerAcceptance.md).
-
-REQ-032 is Completed. Environment merging retains explicit interpreter pins,
-including ones outside an older managed block, preserves comments and nested pip
-items, rejects ambiguous multiple pins, and repeats without writes. Boundary and
-update-path regression tests pass. 0.11a5 validation: 753 tests passed without
-skips; Black, Ruff, lint, markup, readiness and whitespace checks passed.
-
-Next delivery order: REQ-019, REQ-034, REQ-036, REQ-020.
-Keep future configuration findings distinct from accepted managed-guidance parity.
-Develop in `/tmp/ompr-011-development` on release/0.11; the original checkout
-has unrelated local edits and is deliberately preserved. Final release requires pytest without
-dependency skips, Black, Ruff, OMPR lint and markup, readiness check, clean diff,
-isolated package acceptance, applicable consumer verification, release notes,
-final version and an annotated tag on main.
+Inspect 0.11a6 CI after push. Remaining 0.11 work follows the earlier delivery plan: linter/Bash/multi-language tooling
+(018, 033, 037–039), governance (017, 035, 040, 041), and UI interaction (027).
+REQ-025 remains deferred to 0.12. Final release and tags require user approval.

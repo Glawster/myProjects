@@ -232,3 +232,14 @@ def testUpdatePreservesInterpreterAndProjectDependencies(tmp_path):
     first = environment.read_bytes(), environment.stat().st_mtime_ns
     updateProject(tmp_path)
     assert (environment.read_bytes(), environment.stat().st_mtime_ns) == first
+
+
+@pytest.mark.parametrize(
+    "indent,pin", [("    ", "python=3.12"), ("  ", '"python=3.12"')]
+)
+def testEnvironmentSequenceStylePreserved(indent, pin):
+    existing = "dependencies:\n" + indent + "- " + pin + "\n" + indent + "- pip\n"
+    merged = managedBlockMergeText(existing, "  - python>=3.10", "#")
+    assert merged.count(pin) == 1
+    assert "python>=3.10" not in merged
+    assert managedBlockMergeText(merged, "  - python>=3.10", "#") == merged

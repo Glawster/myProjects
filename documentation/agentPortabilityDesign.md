@@ -244,9 +244,19 @@ python tests/agentCheck.py --strict
 | :--- | :--- | :--- | :--- |
 | **`ENT-001`** | **FAILURE** | Agent Entry Point | `AGENTS.md` missing or does not link to `.github/agent-instructions.md`. |
 | **`ENT-002`** | **WARNING** | Vendor Shims | `CLAUDE.md` or `.github/copilot-instructions.md` missing or contains divergent text instead of standard pointer shim. |
-| **`DOC-001`** | **FAILURE** | Documentation Index | `README.md` missing `## Documentation` section or does not link to living files under `documentation/`. |
+| **`DOC-001`** | **FAILURE** | Repository Introduction | Root `README.md` is missing or unreadable. |
 | **`DOC-002`** | **FAILURE** | Link Integrity | Internal Markdown link points to a non-existent file or anchor. |
-| **`DOC-003`** | **FAILURE** | Build/Test Procedures | `.github/additional-instructions.md` does not specify verification commands. |
+| **`DOC-003`** | **WARNING** | Test Command | No supported test command in README, repository instructions or the project developer guide; update uses the same predicate for reminders. |
+| **`DOC-006`** | **WARNING** | Documentation Section | README lacks a Documentation section within its first three H2 sections and 80 lines. |
+| **`DOC-007`** | **WARNING** | Guide Navigation | A Markdown guide is missing from the Documentation section; managed guides may use a linked index or reasoned exclusion. |
+| **`DOC-008`** | **WARNING** | Project Instructions | Additional instructions retain scaffold placeholders. |
+| **`CFG-001`** | **FAILURE** | Configuration Parsing | pyproject TOML is invalid or unreadable. |
+| **`CFG-002`** | **WARNING** | Pytest Authority | Both pytest.ini and pyproject pytest options exist. |
+| **`CFG-003`** | **WARNING** | Black Target | pyproject has no Black target-version. |
+| **`ENV-001`** | **WARNING** | Environment Selection | A legacy environment file coexists with the selected project-specific file. |
+| **`ENV-002`** | **FAILURE** | Editable Extras | The selected environment installs an extra absent from package metadata. |
+| **`ENV-003`** | **WARNING** | Interpreter Policy | Environment constraints cannot be proven compatible with requires-python. |
+| **`ENV-004`** | **WARNING** | Formatter Agreement | Black development constraints may differ from the pinned hook. |
 | **`INC-001`** | **FAILURE** | Current Increment Exists | `project/currentIncrement.md` is missing. |
 | **`INC-002`** | **FAILURE** | Increment Consistency | `currentIncrement.md` is `Active` but references a requirement marked `Completed` or not found in `project/requirements/features/`. |
 | **`INC-003`** | **WARNING** | Increment File Resolution | A path listed under the legacy `Relevant Files & Components` heading does not exist on disk. Retained for compatibility with existing project-owned increment files. |
