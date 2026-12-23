@@ -50,6 +50,19 @@ This guide defines a safe, repeatable release workflow for this repository.
 - When the version source conflicts as a branch is integrated, the release
   branch takes the higher number, so it never goes back to an earlier
   development version.
+- Integrate a branch in two steps, so the release branch has one commit per
+  branch and the history graph still shows each branch joining:
+  1. When the branch is ready, squash its commits into one on top of the
+     release branch (`git fetch origin`, then
+     `git reset --soft $(git merge-base HEAD origin/release/1.4)`, commit with
+     a message naming the version and its work, then
+     `git push --force-with-lease`).
+  2. Merge the pull request with **Create a merge commit**, never **Squash and
+     merge** or **Rebase and merge**, and tag the merge commit.
+
+  A branch built on another open branch is squashed only after that branch
+  has been merged, so its single commit holds only its own work. Squashing
+  rewrites the branch, so do it only on branches no one else is working on.
 - A project that deviates from this model, for example by squash-merging
   each branch straight into `main` with no release branches, records the
   exception in `.github/additional-instructions.md`; the alpha numbering, one

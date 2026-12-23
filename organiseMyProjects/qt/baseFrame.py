@@ -8,33 +8,33 @@ class BaseFrame(QDialog):
         super().__init__(parent)
         self.setWindowTitle(title)
 
-        self.main_layout = QVBoxLayout(self)
-        self.content_layout = QVBoxLayout()
-        self.main_layout.addLayout(self.content_layout)
+        self.mainLayout = QVBoxLayout(self)
+        self.contentLayout = QVBoxLayout()
+        self.mainLayout.addLayout(self.contentLayout)
 
         self.createMainArea()
 
-        self.status_message = StatusMessage(self)
-        self.main_layout.addWidget(self.status_message)
+        self.statusMessage = StatusMessage(self)
+        self.mainLayout.addWidget(self.statusMessage)
 
-        button_layout = QHBoxLayout()
-        self.main_layout.addLayout(button_layout)
+        buttonLayout = QHBoxLayout()
+        self.mainLayout.addLayout(buttonLayout)
 
-        action_button = QPushButton(actionButtonText, self)
-        action_button.clicked.connect(self.onAction)
-        button_layout.addWidget(action_button)
+        actionButton = QPushButton(actionButtonText, self)
+        actionButton.clicked.connect(self.onAction)
+        buttonLayout.addWidget(actionButton)
 
-        close_button = QPushButton("Close", self)
-        close_button.clicked.connect(self.close)
-        button_layout.addWidget(close_button)
+        closeButton = QPushButton("Close", self)
+        closeButton.clicked.connect(self.close)
+        buttonLayout.addWidget(closeButton)
 
     def createMainArea(self):
-        self.content_layout.addWidget(
+        self.contentLayout.addWidget(
             QLabel("Override createMainArea() in your frame.", self)
         )
 
     def onAction(self):
-        self.status_message.showMessage(
+        self.statusMessage.showMessage(
             "Override onAction() in your frame.",
             success=False,
         )

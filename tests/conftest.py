@@ -117,10 +117,10 @@ from PySide6.QtWidgets import QWidget, QPushButton, QLabel
 
 class TestWidget(QWidget):
     def __init__(self):
-        self.save_button = QPushButton()  # Valid snake_case
-        self.title_label = QLabel()  # Valid snake_case
-        self.invalidButton = QPushButton()  # Invalid - not snake_case
-        self._internal_widget = QWidget()  # Valid - private member
+        self.saveButton = QPushButton()  # Valid camelCase
+        self.titleLabel = QLabel()  # Valid camelCase
+        self.invalid_button = QPushButton()  # Invalid - not camelCase
+        self._internalWidget = QWidget()  # Valid - private member
 """
     qtFile.write_text(content)
     return qtFile

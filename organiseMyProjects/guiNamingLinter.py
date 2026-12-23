@@ -183,15 +183,15 @@ def frameworkDetect(fileContent: str) -> str | None:
 ## name
 
 
-def nameIsSnakeCase(name: str) -> bool:
+def nameIsCamelCase(name: str) -> bool:
     """
-    Check if name follows snake_case convention.
+    Check if name follows camelCase convention.
 
-    Allows lowercase letters, numbers, and underscores.
+    Allows letters and numbers, starting with a lowercase letter.
     Can start with underscore for private members.
-    Allows single-character names.
+    Allows single-word and single-character names.
     """
-    return bool(re.match(r"^_?[a-z]([a-z0-9_]*)?$", name))
+    return bool(re.fullmatch(r"_{0,2}[a-z][a-zA-Z0-9]*", name))
 
 
 ## ast
@@ -540,9 +540,9 @@ class GuiNamingVisitor(ast.NodeVisitor):
             self.widgetCheckQtSpacerName(varName, node)
 
         elif self.framework == "qt" and widgetType in QT_WIDGET_TYPES:
-            if not nameIsSnakeCase(varName):
+            if not nameIsCamelCase(varName):
                 self.violations.append(
-                    (varName, f"Qt {widgetType} (snake_case)", node.lineno)
+                    (varName, f"Qt {widgetType} (camelCase)", node.lineno)
                 )
 
     def widgetCheckQtSpacerName(self, varName: str, node) -> None:
@@ -906,9 +906,9 @@ def findingDescribe(name: str, ruleType: str) -> tuple[str, str]:
         hint = ruleType[ruleType.find("(") + 1 : ruleType.rfind(")")]
         return "GUI-004", f"Qt spacer '{name}': {hint}"
 
-    if ruleType.startswith("Qt ") and ruleType.endswith("(snake_case)"):
-        widgetType = ruleType[3 : -len(" (snake_case)")]
-        return "GUI-003", f"Qt {widgetType} variable '{name}' should be snake_case"
+    if ruleType.startswith("Qt ") and ruleType.endswith("(camelCase)"):
+        widgetType = ruleType[3 : -len(" (camelCase)")]
+        return "GUI-003", f"Qt {widgetType} variable '{name}' should be camelCase"
 
     return "LINT-000", f"{ruleType}: {_findingQuote(name)}"
 

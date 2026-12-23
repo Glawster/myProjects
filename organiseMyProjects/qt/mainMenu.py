@@ -11,9 +11,9 @@ class MainMenu(QWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel("Main Menu", self))
 
-        exit_button = QPushButton("Exit", self)
-        exit_button.clicked.connect(self.close)
-        layout.addWidget(exit_button)
+        exitButton = QPushButton("Exit", self)
+        exitButton.clicked.connect(self.close)
+        layout.addWidget(exitButton)
 
 
 def mainMenu():

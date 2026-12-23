@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a7 — isolated runtime import correction
+0.11a8 — camelCase Qt widget names and installed-package guidance
 
 ## Status
 
@@ -27,6 +27,10 @@ Other 0.11 requirements remain separate backlog obligations.
 - REQ-036: setup reminders follow the same predicate as DOC-003.
 - REQ-020: guide navigation and placeholder instruction diagnostics, with
   documented managed-guide index and reasoned-exclusion semantics.
+- 0.11a8: `GUI-003` requires camelCase Qt widget names and the Qt templates
+  follow it; guidance makes the pip-installed package the default and asks for a
+  stated reason as well as `--runtime` for a local `ompr/` copy; requirements 042
+  and 043 are added to the backlog.
 
 ## Verification
 
@@ -69,6 +73,6 @@ No live sync, production deployment, main merge or release tagging is authorised
 
 ## Next
 
-Inspect 0.11a7 CI after push. Remaining 0.11 work follows the earlier delivery plan: linter/Bash/multi-language tooling
+Inspect 0.11a8 CI after push. Remaining 0.11 work follows the earlier delivery plan: linter/Bash/multi-language tooling
 (018, 033, 037–039), governance (017, 035, 040, 041), and UI interaction (027).
 REQ-025 remains deferred to 0.12. Final release and tags require user approval.

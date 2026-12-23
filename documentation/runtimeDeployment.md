@@ -34,7 +34,9 @@ packaging when switching modes.
 ## Default applications
 
 New default scaffolds contain no `ompr/`, import installed canonical helpers,
-and declare `organiseMyProjects` as a production dependency:
+and declare `organiseMyProjects` as a production dependency. Install that
+package into the Conda environment with pip. Do not add a local `ompr/` copy
+unless `.github/additional-instructions.md` states why this project needs one:
 
 ```python
 from organiseMyProjects.logUtils import getLogger, setApplication

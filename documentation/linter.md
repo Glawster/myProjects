@@ -62,6 +62,10 @@ and `on_*` event/message handlers are accepted. This includes methods such as
 `on_click`, and `on_input_changed`. Arbitrary snake_case project methods remain
 invalid.
 
+Qt widget and layout variables use camelCase like every other project name, for
+example `saveButton` or `_mainLayout`; anything else, such as `save_button`, is
+reported as `GUI-003`. Tkinter widgets keep their type-prefix rules.
+
 ## Logging case exceptions
 
 `logger.info` and `logger.warning` messages remain lowercase, and
