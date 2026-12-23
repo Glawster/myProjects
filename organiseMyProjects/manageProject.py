@@ -73,7 +73,7 @@ REQUIREMENTS_CONTENT = (
 )
 DEV_REQUIREMENTS_CONTENT = (
     "# OMP-MANAGED-BEGIN\n"
-    "black==25.1.0\n"
+    "black==26.10.1\n"
     "pytest\n"
     "pytest-cov\n"
     "pre-commit\n"
@@ -83,7 +83,7 @@ DEV_REQUIREMENTS_CONTENT = (
 REQUIREMENTS_MANAGED_BLOCK = (
     "# Production dependencies belong to the project. OMP does not add any."
 )
-DEV_REQUIREMENTS_MANAGED_BLOCK = "black==25.1.0\npytest\npytest-cov\npre-commit\nruff"
+DEV_REQUIREMENTS_MANAGED_BLOCK = "black==26.10.1\npytest\npytest-cov\npre-commit\nruff"
 PACKAGE_MAIN_CONTENT = """from pathlib import Path
 
 from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
@@ -149,7 +149,7 @@ PRECOMMIT_CONTENT = """default_language_version:
 
 repos:
   - repo: https://github.com/psf/black
-    rev: 25.1.0
+    rev: 26.10.1
     hooks:
       - id: black
 
@@ -263,7 +263,7 @@ requires-python = ">=3.10"
 dependencies = {dependencies}
 
 [project.optional-dependencies]
-dev = ["black==25.1.0", "pre-commit", "pytest", "pytest-cov", "ruff"]
+dev = ["black==26.10.1", "pre-commit", "pytest", "pytest-cov", "ruff"]
 {scripts}
 [tool.setuptools]
 packages = [{packageList}]

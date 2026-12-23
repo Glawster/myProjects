@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a8 — camelCase Qt widget names and installed-package guidance
+0.11a9 — Black 26.10.1 across hook, pins and scaffolds
 
 ## Status
 
@@ -31,6 +31,8 @@ Other 0.11 requirements remain separate backlog obligations.
   follow it; guidance makes the pip-installed package the default and asks for a
   stated reason as well as `--runtime` for a local `ompr/` copy; requirements 042
   and 043 are added to the backlog.
+- 0.11a9: the Black hook, development pin and scaffolds move together from
+  25.1.0 to 26.10.1, the newest release that still supports Python 3.10.
 
 ## Verification
 
@@ -51,7 +53,8 @@ all seven consumer repeat-update/check snapshots and dependency validation.
 Black, Ruff, OMPR lint, markup, readiness and whitespace checks pass. Await
 0.11a7 CI before handoff.
 
-Black 25.1.0 matches the existing hook and is now pinned in development metadata.
+Black 25.1.0 matched the existing hook and was pinned in development metadata
+until 0.11a9 moved both to 26.10.1.
 Two pre-existing files needed formatting alignment with that declared version.
 The installed newer Black in the user's Conda environment was not changed.
 The pinned formatter and real hook agree on a temporary scaffold. Pytest coverage
@@ -73,6 +76,6 @@ No live sync, production deployment, main merge or release tagging is authorised
 
 ## Next
 
-Inspect 0.11a8 CI after push. Remaining 0.11 work follows the earlier delivery plan: linter/Bash/multi-language tooling
+Inspect 0.11a9 CI after push. Remaining 0.11 work follows the earlier delivery plan: linter/Bash/multi-language tooling
 (018, 033, 037–039), governance (017, 035, 040, 041), and UI interaction (027).
 REQ-025 remains deferred to 0.12. Final release and tags require user approval.
