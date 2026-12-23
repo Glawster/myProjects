@@ -390,9 +390,16 @@ sources stay in `organiseMyProjects/`; do not create a sibling runtime package
 in that repository. OMPR tooling imports `organiseMyProjects.logUtils`.
 
 Consumer applications use the installed `organiseMyProjects` package by default.
-Local `ompr/` runtime deployment is opt-in through `--runtime`; the choice is
-recorded as `localRuntime` in `project/project.yaml`. Only opted-in consumers
-import from `ompr.logUtils` and include the local runtime in their distribution.
+Install OMPR into the application's Conda environment with pip, and import the
+installed package:
+
+    from organiseMyProjects.logUtils import getLogger, setApplication
+
+A local `ompr/` copy needs both of these: `.github/additional-instructions.md`
+states why that project needs one, and it is deployed through the `--runtime`
+opt-in, which is recorded as `localRuntime` in `project/project.yaml`. Only
+opted-in consumers import from `ompr.logUtils` and include the local runtime in
+their distribution.
 Use `--no-runtime` to remove managed copies safely after migration checks.
 Keep business logic and UI in the application package. Verify changed imports
 and isolated installation before removing a toolkit dependency; ordinary updates
@@ -538,6 +545,8 @@ All CLI applications should:
 - Target Python 3.10+\
 - Use `pyproject.toml` as the authoritative packaged-Python dependency definition\
 - Use a project-specific camelCase Conda environment file and editable install\
+- Install OMPR (`organiseMyProjects`) into that Conda environment with pip, declared in `pyproject.toml`\
+- Do not vendor a local `ompr/` runtime unless `.github/additional-instructions.md` states why that project needs a local copy and it is deployed through `--runtime`\
 - Do not make `requirements.txt` the primary dependency mechanism for new packaged projects\
 - Do not auto-install dependencies at runtime\
 - Fail fast if external tools are missing\
@@ -796,12 +805,27 @@ drawBox("Sync complete\n3 updated, 0 failed", logger=logger)
 
 #### Bash Logging (logUtils.sh)
 
-Bash scripts use the canonical `logUtils.sh`. The example below applies to a
-project with the local runtime explicitly enabled. Standalone scripts need a
+Bash scripts must source the canonical `logUtils.sh` from the OMPR package
+installed in the Conda environment. Use the local `ompr/logUtils.sh` only in a
+project that meets both conditions for a local copy in
+[Shared Runtime Modules](#shared-runtime-modules). Standalone scripts need a
 configured installed-package interpreter or an explicit helper path; never
 silently fall back to a substitute logger.
 
 ##### Sourcing and initialisation
+
+With the installed package (the default):
+
+``` bash
+if ! runtimeRoot="$(python -c 'from importlib.resources import files; print(files("organiseMyProjects"))')"; then
+    printf "%s\n" "missing OMPR: install organiseMyProjects in the active environment" >&2
+    exit 1
+fi
+source "${runtimeRoot}/logUtils.sh"
+setApplication "myScript"
+```
+
+With an approved local runtime:
 
 ``` bash
 if [[ -z "${applicationRoot:-}" || ! -r "${applicationRoot}/ompr/logUtils.sh" ]]; then

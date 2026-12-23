@@ -8,10 +8,10 @@ class FrameTemplate(BaseFrame):
         super().__init__(parent, title="Frame Template", actionButtonText="Run")
 
     def createMainArea(self):
-        self.content_layout.addWidget(QLabel("Main Area Content", self))
+        self.contentLayout.addWidget(QLabel("Main Area Content", self))
 
     def onAction(self):
-        self.status_message.showMessage("Add your action handler here.")
+        self.statusMessage.showMessage("Add your action handler here.")
 
 
 def main():

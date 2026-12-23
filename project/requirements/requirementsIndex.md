@@ -1,6 +1,6 @@
 # Requirements
 
-Next available number: 042
+Next available number: 044
 
 ## Requirement index
 
@@ -47,3 +47,5 @@ Next available number: 042
 | 039 | [CLI safety and consistency](features/039-cliSafetyAndConsistency.md) | Standardise preview, confirmation and operational CLI migration across languages. | ToDo | [Prompt](prompt/039-cliSafetyAndConsistency.md) | Pending |
 | 040 | [Verification and security standards](features/040-verificationAndSecurity.md) | Distinguish baseline failures, regressions and staging evidence; verify security and privacy. | ToDo | [Prompt](prompt/040-verificationAndSecurity.md) | Pending |
 | 041 | [Legacy identifier migration](features/041-legacyIdentifierMigration.md) | Preserve legacy persisted identifiers through scoped exceptions and verified migration. | ToDo | [Prompt](prompt/041-legacyIdentifierMigration.md) | Pending |
+| 042 | [UI write mode enabled by default](features/042-uiWriteEnabledByDefault.md) | In TUI and Qt UI workflows, allow standard write operations without requiring a global CLI `--confirm` flag, while preserving destructive-action safeguards and non-UI CLI behaviour. | ToDo | [Prompt](prompt/042-uiWriteEnabledByDefault.md) | Not required |
+| 043 | [Interactive entry point run separators](features/043-interactiveEntryPointSeparators.md) | Let the naming linter accept terminal and Qt application entry points without run separators while keeping them required for command-line runs. | ToDo | [Prompt](prompt/043-interactiveEntryPointSeparators.md) | Not required |

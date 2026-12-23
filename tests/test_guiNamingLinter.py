@@ -20,7 +20,7 @@ from organiseMyProjects.guiNamingLinter import (
     frameworkDetect,
     lintFile,
     lintGuiNaming,
-    nameIsSnakeCase,
+    nameIsCamelCase,
 )
 
 
@@ -464,45 +464,45 @@ class TestFrameworkDetection:
         assert frameworkDetect(content) is None
 
 
-class TestSnakeCase:
-    """Test cases for snake_case validation."""
+class TestCamelCase:
+    """Test cases for camelCase validation."""
 
     @pytest.mark.parametrize(
-        "valid_name",
+        "validName",
         [
-            "save_button",
-            "title_label",
-            "username_input",
-            "_internal_widget",
-            "_private_member",
+            "saveButton",
+            "titleLabel",
+            "btnSave",  # prefix style
+            "layout",  # single word
+            "_internalWidget",
+            "__privateWidget",
             "button2",
-            "test_widget_2",
             "x",  # Single character
-            "i",  # Single character
             "_x",  # Private single character
         ],
     )
-    def testValidSnakeCase(self, valid_name):
-        """Test that valid snake_case names pass validation."""
-        assert nameIsSnakeCase(valid_name), f"{valid_name} should be valid snake_case"
+    def testValidCamelCase(self, validName):
+        """Test that valid camelCase names pass validation."""
+        assert nameIsCamelCase(validName), f"{validName} should be valid camelCase"
 
     @pytest.mark.parametrize(
-        "invalid_name",
+        "invalidName",
         [
-            "saveButton",  # camelCase
+            "save_button",  # snake_case
+            "_internal_widget",  # private snake_case
             "SaveButton",  # PascalCase
-            "btnSave",  # prefix style
             "CONSTANT",  # all caps
             "save-button",  # hyphens
             "2button",  # starts with number
+            "saveButton\n",  # trailing newline
             "",  # empty string
         ],
     )
-    def testInvalidSnakeCase(self, invalid_name):
-        """Test that invalid snake_case names fail validation."""
-        assert not nameIsSnakeCase(
-            invalid_name
-        ), f"{invalid_name} should not be valid snake_case"
+    def testInvalidCamelCase(self, invalidName):
+        """Test that invalid camelCase names fail validation."""
+        assert not nameIsCamelCase(
+            invalidName
+        ), f"{invalidName} should not be valid camelCase"
 
 
 class TestQtWidgets:
@@ -524,26 +524,26 @@ class TestQtNamingValidation:
         """Test that valid Qt naming passes."""
         violations = fileCheck(str(mockQtFile))
 
-        # Should have one violation for invalidButton (not snake_case)
+        # Should have one violation for invalid_button (not camelCase)
         assert len(violations) == 1
-        assert "invalidButton" in str(violations[0])
+        assert "invalid_button" in str(violations[0])
 
     def testQtSnakeCaseViolation(self, temp_dir):
-        """Test that camelCase in Qt files is flagged."""
+        """Test that snake_case in Qt files is flagged."""
         qt_file = temp_dir / "test_qt.py"
         content = """
 from PySide6.QtWidgets import QPushButton
 
 class MyWidget:
     def __init__(self):
-        self.saveButton = QPushButton()  # Invalid - not snake_case
+        self.save_button = QPushButton()  # Invalid - not camelCase
 """
         qt_file.write_text(content)
 
         violations = fileCheck(str(qt_file))
 
         assert len(violations) > 0
-        assert any("saveButton" in str(v) for v in violations)
+        assert any("save_button" in str(v) for v in violations)
 
     def testQtPrivateMembersValid(self, temp_dir):
         """Test that Qt private members with leading underscore are valid."""
@@ -553,13 +553,13 @@ from PySide6.QtWidgets import QWidget
 
 class MyWidget:
     def __init__(self):
-        self._internal_widget = QWidget()  # Valid - private snake_case
+        self._internalWidget = QWidget()  # Valid - private camelCase
 """
         qt_file.write_text(content)
 
         violations = fileCheck(str(qt_file))
 
-        # Should have no violations for private members in snake_case
+        # Should have no violations for private members in camelCase
         assert len(violations) == 0
 
     def testQtMultipleWidgets(self, temp_dir):
@@ -570,10 +570,10 @@ from PySide6.QtWidgets import QPushButton, QLabel, QLineEdit
 
 class MyWidget:
     def __init__(self):
-        self.save_button = QPushButton()  # Valid
-        self.title_label = QLabel()  # Valid
-        self.usernameInput = QLineEdit()  # Invalid - camelCase
-        self.btnCancel = QPushButton()  # Invalid - not snake_case
+        self.saveButton = QPushButton()  # Valid
+        self.titleLabel = QLabel()  # Valid
+        self.username_input = QLineEdit()  # Invalid - not camelCase
+        self.CancelButton = QPushButton()  # Invalid - not camelCase
 """
         qt_file.write_text(content)
 
@@ -581,8 +581,8 @@ class MyWidget:
 
         # Should have 2 violations
         assert len(violations) == 2
-        assert any("usernameInput" in str(v) for v in violations)
-        assert any("btnCancel" in str(v) for v in violations)
+        assert any("username_input" in str(v) for v in violations)
+        assert any("CancelButton" in str(v) for v in violations)
 
 
 class TestMixedProjects:
@@ -608,7 +608,7 @@ from PySide6.QtWidgets import QPushButton
 
 class QtWidget:
     def __init__(self):
-        self.save_button = QPushButton()  # Valid Qt
+        self.saveButton = QPushButton()  # Valid Qt
 """
         qt_file.write_text(qt_content)
 
@@ -628,7 +628,7 @@ from PySide6.QtWidgets import QPushButton
 
 class MyWidget:
     def __init__(self):
-        self.save_button = QPushButton()  # Valid Qt, no btn prefix needed
+        self.saveButton = QPushButton()  # Valid Qt, no btn prefix needed
 """
         qt_file.write_text(content)
 
@@ -638,14 +638,14 @@ class MyWidget:
         assert len(violations) == 0
 
     def testQtRulesNotAppliedToTkinter(self, temp_dir):
-        """Test that Qt snake_case rules are not applied to Tkinter files."""
+        """Test that Qt naming rules are not applied to Tkinter files."""
         tk_file = temp_dir / "test_tk.py"
         content = """
 import tkinter as tk
 
 class MyFrame:
     def __init__(self):
-        self.btnSave = tk.Button()  # Valid Tkinter, not snake_case
+        self.btnSave = tk.Button()  # Valid Tkinter
 """
         tk_file.write_text(content)
 

@@ -298,7 +298,10 @@ in the organiseMyProjects repository. OMPR tooling imports canonical helpers
 from that package.
 
 Consumer applications normally use the installed `organiseMyProjects` package.
-Explicit `--runtime` opt-in deploys a managed `ompr/` package and uses:
+Install that package into the Conda environment with pip. A local `ompr/` copy
+is allowed only when `.github/additional-instructions.md` states why that
+project needs one. Explicit `--runtime` opt-in deploys a managed `ompr/` package
+and uses:
 
 ```python
 from ompr.logUtils import getLogger, setApplication
