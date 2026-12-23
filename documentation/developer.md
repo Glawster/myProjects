@@ -492,7 +492,7 @@ The project uses pre-commit hooks to ensure code quality:
 ```yaml
 repos:
   - repo: https://github.com/psf/black
-    rev: 25.1.0
+    rev: 26.10.1
     hooks:
       - id: black
 

@@ -25,7 +25,7 @@ def testScaffoldHasOnePytestAuthorityAndCoverage(tmp_path, monkeypatch):
     config = configRead(project)
     assert "pytest" not in config["tool"]
     assert "pytest-cov" in config["project"]["optional-dependencies"]["dev"]
-    assert "black==25.1.0" in config["project"]["optional-dependencies"]["dev"]
+    assert "black==26.10.1" in config["project"]["optional-dependencies"]["dev"]
     assert not configurationFindings(project)
     updateProject(project)
     assert not (project / "environment.yml").exists()
