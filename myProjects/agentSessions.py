@@ -1,12 +1,17 @@
 """List and resume local agent sessions; session stores are always read-only."""
 
 import argparse
+import contextlib
 import curses
+import io
 import json
 import logging
 import os
 import re
+import shlex
 import shutil
+import signal
+import subprocess
 import sys
 import textwrap
 from datetime import datetime, timedelta
@@ -150,12 +155,19 @@ def main() -> int:
     runStart()
     logger.doing("listing local agent sessions")
     line()
-    tablePrint(rows, full_ids=args.full, recaps=args.recap)
-    if hidden:
-        print(
-            f"\n{hidden} more not shown: older than {days} days or folder missing "
-            "(use --days N or --all)"
-        )
+    listing = io.StringIO()
+    with contextlib.redirect_stdout(listing):
+        tablePrint(rows, full_ids=args.full, recaps=args.recap)
+        if hidden:
+            print(
+                f"\n{hidden} more not shown: older than {days} days or folder missing "
+                "(use --days N or --all)"
+            )
+    # Recaps run to several screens; a plain listing stays in the scrollback.
+    if args.recap and sys.stdout.isatty():
+        textPage(listing.getvalue())
+    else:
+        print(listing.getvalue(), end="")
     line()
     logger.value("sessions", len(rows))
     logger.done("session listing complete")
@@ -233,7 +245,7 @@ Pick from a menu and resume in the session's directory:
     parser.add_argument(
         "--recap",
         action="store_true",
-        help="show each listed session's recorded recap (Claude and Grok)",
+        help="page through each listed session's recorded recap (Claude and Grok)",
     )
     parser.add_argument(
         "--search",
@@ -487,6 +499,29 @@ def tablePrint(
         print(text)
         if recaps:
             print("\n".join(recapLines(row, width)), end="\n\n")
+
+
+def textPage(text: str) -> None:
+    """Show text in $PAGER, less or more, printing it when none can be started."""
+    # F prints text that fits one screen, R keeps styling, X leaves it on screen.
+    environment = {"LESS": "FRX", **os.environ}
+    for choice in (os.environ.get("PAGER", ""), "less", "more"):
+        try:
+            command = shlex.split(choice)
+        except ValueError:
+            continue
+        if not command or shutil.which(command[0]) is None:
+            continue
+        # Ctrl-C belongs to the pager while it is open.
+        previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try:
+            subprocess.run(command, input=text, text=True, env=environment, check=False)
+            return
+        except OSError as error:
+            _warningReport(f"cannot start pager: {command[0]}: {error}")
+        finally:
+            signal.signal(signal.SIGINT, previous)
+    print(text, end="")
 
 
 ## utilities
