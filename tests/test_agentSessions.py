@@ -469,7 +469,10 @@ def testRecapShownPerSession(sessions, tmp_path, monkeypatch, capsys):
         session = SESSION_ID[:-1] + str(number)
         _fixtureWrite(
             tmp_path / f".grok/sessions/{quote(cwd, safe='')}/{session}/summary.json",
-            json.dumps(details),
+            # Grok writes indented documents, not one record per line.
+            json.dumps(
+                {"session_summary": f"Grok title {number}", **details}, indent=2
+            ),
         )
     _fixtureWrite(
         tmp_path / ".codex/sessions/rollout-one.jsonl",
@@ -484,6 +487,7 @@ def testRecapShownPerSession(sessions, tmp_path, monkeypatch, capsys):
     assert "disable recaps" not in output and "quoted" not in output
     assert "    Grok recap\n" in output and "Grok turn" not in output
     assert "    Only the turn\n" in output
+    assert "Grok title 0" in output and "Grok title 1" in output
     assert output.count("(no recap recorded)") == 1
     assert max(len(text) for text in output.splitlines() if "word" in text) <= 80
 
