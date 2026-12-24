@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 _THEME = Path(__file__).with_name("myStyles.css")
 _PROJECT_THEME = Path("styles/projectStyles.css")
@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
         missing = exc.name or ""
         if missing != "textual" and not missing.startswith("textual."):
             raise
-        parser.error("styleMockup needs Textual; install organiseMyProjects[tui]")
+        parser.error("styleMockup needs Textual; install myProjects[tui]")
     print(output)
     return 0
 
@@ -137,7 +137,7 @@ def _mockupAppBuild(output: Path, stylesheet: Path):
             table.add_columns("Repository", "Branch", "Status")
             table.add_rows(
                 [
-                    ("organiseMyProjects", "feature/example", "InProgress"),
+                    ("myProjects", "feature/example", "InProgress"),
                     ("organiseMyPhotos", "main", "Completed"),
                 ]
             )

@@ -4,8 +4,8 @@ import ast
 
 import pytest
 
-from organiseMyProjects.guiNamingLinter import loggingSectionsCheck
-from organiseMyProjects.runLinter import lintTargetsCollect
+from myProjects.guiNamingLinter import loggingSectionsCheck
+from myProjects.runLinter import lintTargetsCollect
 
 
 def _sourceBuild(start="runStart()", headerLine="line()", summaryLine="line()"):

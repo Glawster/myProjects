@@ -1,5 +1,5 @@
 """
-Test configuration and fixtures for organiseMyProjects.
+Test configuration and fixtures for myProjects.
 """
 
 import shutil
@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-import organiseMyProjects.manageProject as manageProjectModule
-from organiseMyProjects.logUtils import getLogger, setApplication
+import myProjects.manageProject as manageProjectModule
+from myProjects.logUtils import getLogger, setApplication
 
 
 @pytest.fixture(autouse=True)
@@ -32,11 +32,11 @@ def configureOmpLogging(tmp_path_factory, monkeypatch):
     fixtureLogDir = logDir
     developerHome = Path.home()
     for name in (
-        "organiseMyProjects.agentCheck",
-        "organiseMyProjects.agentSessions",
-        "organiseMyProjects.manageProject",
-        "organiseMyProjects.myBoard",
-        "organiseMyProjects.runLinter",
+        "myProjects.agentCheck",
+        "myProjects.agentSessions",
+        "myProjects.manageProject",
+        "myProjects.myBoard",
+        "myProjects.runLinter",
         "syncAgentInstructions",
     ):
         module = sys.modules.get(name)

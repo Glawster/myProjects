@@ -15,7 +15,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import syncAgentInstructions as sci
-from organiseMyProjects.managedContent import SYNC_COMMENT
+from myProjects.managedContent import SYNC_COMMENT
 
 
 def testMainInitialisesSharedLoggingContext(monkeypatch):
@@ -76,7 +76,7 @@ class TestBuildTargetContent:
         result = sci.buildTargetContent(
             'VERSION = "0.6"\n', targetPath="tests/runLinter.py"
         )
-        assert result.startswith("# synced from Glawster/organiseMyProjects")
+        assert result.startswith("# synced from Glawster/myProjects")
         assert "<!--" not in result
 
     def testSourceContentPreserved(self):
@@ -219,7 +219,7 @@ class TestGetTargetRepos:
         response.json.return_value = [
             self._repo("zebra"),
             self._repo("Alpha"),
-            self._repo("organiseMyProjects"),
+            self._repo("myProjects"),
             self._repo("archived", archived=True),
             self._repo("forked", fork=True),
             self._repo("external", owner="someoneElse"),
@@ -412,7 +412,7 @@ class TestSyncRepo:
         """Refresh missing or duplicate markers, but not provenance alone."""
         body = "# Shared guidance\n"
         marker = (
-            "<!-- deployed from Glawster/organiseMyProjects release 0.5 "
+            "<!-- deployed from Glawster/myProjects release 0.5 "
             "-- do not edit directly -->\n"
         )
         remoteData = {

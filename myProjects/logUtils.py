@@ -1,7 +1,7 @@
 """Application logging utilities.
 
 Canonical source:
-    Glawster/organiseMyProjects
+    Glawster/myProjects
 
 This file may be a local deployment copy.
 Keep behavioural changes synchronized with the canonical implementation.

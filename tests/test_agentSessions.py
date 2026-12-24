@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.parse import quote
 
@@ -12,14 +13,14 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "agentSessions"
-COMMAND = [sys.executable, "-m", "organiseMyProjects.agentSessions"]
+COMMAND = [sys.executable, "-m", "myProjects.agentSessions"]
 SESSION_ID = "12345678-1234-1234-1234-123456789abc"
 
 
 @pytest.fixture
 def sessions(tmp_path, monkeypatch):
     """Load the command module against an isolated home."""
-    module = importlib.import_module("organiseMyProjects.agentSessions")
+    module = importlib.import_module("myProjects.agentSessions")
     monkeypatch.setattr(module, "HOME", tmp_path)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("COPILOT_HOME", str(tmp_path / ".copilot"))
@@ -356,7 +357,10 @@ def testTitleLayout(sessions, monkeypatch, capsys):
     assert lines[1].endswith("…") and "multi line x" in lines[1]
     assert len(lines[1]) <= 80
     assert sessions._textClip("abcdef", 4) == "abc…"
-    assert sessions._claudeTitle(Path("/nonexistent/session.jsonl")) is None
+    assert sessions._claudeDetails(Path("/nonexistent/session.jsonl")) == (
+        None,
+        None,
+    )
 
 
 def testSearchSelectsMatches(sessions, tmp_path, monkeypatch, capsys):
@@ -387,6 +391,215 @@ def testSearchSelectsMatches(sessions, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", [SCRIPT, "--search", "absent"])
     assert sessions.main() == 0
     assert "No local agent sessions found." in capsys.readouterr().out
+
+
+def testLatestGroupsRecentWorkByRepository(sessions, tmp_path, monkeypatch, capsys):
+    """--latest keeps recent resumable work: one row per agent and repository."""
+    project, documents = tmp_path / "project", tmp_path / "Documents"
+    worktree = tmp_path / "project-fix"
+    for folder in (project / ".git/worktrees/fix", project / "tools", documents):
+        folder.mkdir(parents=True)
+    _fixtureWrite(worktree / ".git", f"gitdir: {project}/.git/worktrees/fix\n")
+    (tmp_path / "formerName").symlink_to(project)
+    now = time.time()
+    index = []
+    for name, days, folder, title in (
+        ("project-root", 3, project, "raid"),
+        ("project-tools", 2, project / "tools", "unrelated"),
+        ("project-link", 4, tmp_path / "formerName", "unrelated"),
+        ("project-worktree", 5, worktree, "unrelated"),
+        ("documents", 1, documents, "unrelated"),
+        ("old", 12, tmp_path, "unrelated"),
+        ("missing", 0, tmp_path / "deleted", "unrelated"),
+    ):
+        path = _fixtureWrite(
+            tmp_path / f".codex/sessions/rollout-{name}.jsonl",
+            json.dumps(
+                {"type": "session_meta", "payload": {"id": name, "cwd": str(folder)}}
+            ),
+        )
+        os.utime(path, (now - days * 86400,) * 2)
+        index.append(json.dumps({"id": name, "thread_name": title}))
+    _fixtureWrite(tmp_path / ".codex/session_index.jsonl", "\n".join(index))
+    claude = _fixtureWrite(
+        tmp_path / f".claude/projects/project/{SESSION_ID}.jsonl",
+        json.dumps({"cwd": str(worktree)}),
+    )
+    os.utime(claude, (now - 6 * 86400,) * 2)
+
+    recent = ["documents", "project-tools", SESSION_ID]
+    for options, expected in (
+        (["--latest"], recent),
+        (["--latest", "--all"], recent),
+        (["--latest", "--days", "30"], [*recent, "old"]),
+        (["--latest", "--days", "1"], []),
+        (["--latest", "--codex"], ["documents", "project-tools"]),
+        (["--latest", "--search", "raid"], ["project-root"]),
+    ):
+        if expected:
+            assert _offered(sessions, monkeypatch, *options) == expected
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", "--full"])
+    assert sessions.main() == 0
+    output = capsys.readouterr().out
+    assert "project/tools" in output and "project (project-fix)" in output
+    assert "2 more not shown: older than 10 days or folder missing" in output
+
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", "--days", "1"])
+    assert sessions.main() == 0
+    output = capsys.readouterr().out
+    assert "No local agent sessions found." in output and "5 more" in output
+
+    for invalid in (
+        ["--latest", "--history"],
+        ["--latest", "--usage"],
+        ["--days", "5"],
+        ["--latest", "--days", "0"],
+        ["--latest", "--days", "99999999999"],
+        ["--latest", "--days", "soon"],
+    ):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, *invalid])
+        with pytest.raises(SystemExit) as stopped:
+            sessions.main()
+        assert stopped.value.code == 2
+
+
+def testRecapOrdersByDateAlone(sessions, tmp_path, monkeypatch, capsys):
+    """--recap interleaves agents and repositories, newest first."""
+    now = time.time()
+    for name, days, folder in (("aa", 1, "one"), ("bb", 3, "one"), ("cc", 2, "two")):
+        (tmp_path / folder).mkdir(exist_ok=True)
+        cwd = json.dumps({"cwd": str(tmp_path / folder)})
+        if name == "bb":
+            path = tmp_path / f".claude/projects/one/{SESSION_ID}.jsonl"
+        else:
+            path = tmp_path / f".codex/sessions/rollout-{name}.jsonl"
+            payload = {"id": name, "cwd": str(tmp_path / folder)}
+            cwd = json.dumps({"type": "session_meta", "payload": payload})
+        os.utime(_fixtureWrite(path, cwd), (now - days * 86400,) * 2)
+
+    def agentsListed(*options):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, *options])
+        assert sessions.main() == 0
+        lines = capsys.readouterr().out.splitlines()
+        return [text.split()[1] for text in lines if text[:1].isdigit()]
+
+    assert agentsListed("--latest") == ["Codex", "Claude", "Codex"]
+    assert agentsListed("--latest", "--recap") == ["Codex", "Codex", "Claude"]
+    assert agentsListed("--all", "--recap") == ["Codex", "Codex", "Claude"]
+
+
+def testRecapIsPagedOnlyAtTerminal(sessions, tmp_path, monkeypatch, capsys):
+    _fixtureWrite(
+        tmp_path / ".codex/sessions/rollout-one.jsonl",
+        json.dumps(
+            {"type": "session_meta", "payload": {"id": "one", "cwd": str(tmp_path)}}
+        ),
+    )
+    paged = tmp_path / "paged"
+    pager = _fixtureWrite(tmp_path / "pager.py", "import sys\n")
+    pager.write_text(
+        "import pathlib, sys\npathlib.Path(sys.argv[1]).write_text(sys.stdin.read())\n"
+    )
+    monkeypatch.setenv("PAGER", f"{sys.executable} {pager} {paged}")
+
+    for options, terminal, expected in (
+        (["--recap"], False, False),
+        (["--latest"], True, False),
+        (["--recap"], True, True),
+    ):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, *options])
+        monkeypatch.setattr(sys.stdout, "isatty", lambda: terminal)
+        assert sessions.main() == 0
+        assert paged.exists() is expected
+        assert ("AGENT" in capsys.readouterr().out) is not expected
+    assert "(no recap recorded)" in paged.read_text()
+
+    # A bad PAGER falls through, and no pager at all still prints the text.
+    monkeypatch.setenv("PAGER", "'unbalanced")
+    monkeypatch.setattr(sessions.shutil, "which", lambda name: None)
+    sessions.textPage("plain text\n")
+    assert capsys.readouterr().out == "plain text\n"
+
+
+def testAllTreatsLinkAsOneLocation(sessions, tmp_path):
+    (tmp_path / "current").mkdir()
+    (tmp_path / "former").symlink_to(tmp_path / "current")
+    rows = []
+    for name, stamp in (("former", 1), ("current", 2)):
+        date = sessions.datetime.fromtimestamp(stamp)
+        folder = str(tmp_path / name)
+        sessions._sessionAppend(rows, "Claude", date, folder, name)
+    assert [r["session_id"] for r in sessions.sessionsLatest(rows)] == ["current"]
+
+
+def testRecapShownPerSession(sessions, tmp_path, monkeypatch, capsys):
+    """--recap prints the newest stored recap, and says when there is none."""
+
+    def recap(text, **changes):
+        record = {"type": "system", "subtype": "away_summary", "content": text}
+        return json.dumps({**record, **changes}, separators=(",", ":"))
+
+    cwd = str(tmp_path)
+    _fixtureWrite(
+        tmp_path / f".claude/projects/work/{SESSION_ID}.jsonl",
+        "\n".join(
+            [
+                json.dumps({"cwd": cwd}),
+                recap("Earlier recap (turn off recaps in /config)"),
+                recap("Newest recap " + "word " * 40 + "(disable recaps in /config)"),
+                recap(None),
+                recap("quoted", subtype="other", nested={"subtype": "away_summary"}),
+                '{"subtype":"away_summary" broken',
+            ]
+        ),
+    )
+    for number, details in enumerate(
+        (
+            {"last_recap": "Grok recap", "last_turn_summary": "Grok turn"},
+            {"last_turn_summary": "Only the turn"},
+        )
+    ):
+        session = SESSION_ID[:-1] + str(number)
+        _fixtureWrite(
+            tmp_path / f".grok/sessions/{quote(cwd, safe='')}/{session}/summary.json",
+            # Grok writes indented documents, not one record per line.
+            json.dumps(
+                {"session_summary": f"Grok title {number}", **details}, indent=2
+            ),
+        )
+    _fixtureWrite(
+        tmp_path / ".codex/sessions/rollout-one.jsonl",
+        json.dumps({"type": "session_meta", "payload": {"id": "codex", "cwd": cwd}}),
+    )
+    monkeypatch.setenv("COLUMNS", "80")
+
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--history", "--recap"])
+    assert sessions.main() == 0
+    output = capsys.readouterr().out
+    assert "    Newest recap word" in output and "Earlier recap" not in output
+    assert "disable recaps" not in output and "quoted" not in output
+    assert "    Grok recap\n" in output and "Grok turn" not in output
+    assert "    Only the turn\n" in output
+    assert "Grok title 0" in output and "Grok title 1" in output
+    assert output.count("(no recap recorded)") == 1
+    assert max(len(text) for text in output.splitlines() if "word" in text) <= 80
+
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest"])
+    assert sessions.main() == 0
+    assert "recap" not in capsys.readouterr().out
+
+    for conflict in ("--resume", "--usage"):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, "--recap", conflict])
+        with pytest.raises(SystemExit) as stopped:
+            sessions.main()
+        assert stopped.value.code == 2
+
+
+@pytest.mark.parametrize("hint", ["disable", "turn off"])
+def testRecapHintRemoved(sessions, hint):
+    content = f"Next (optional) step. ({hint} recaps in /config)"
+    record = json.dumps({"subtype": "away_summary", "content": content})
+    assert sessions._claudeRecap(record) == "Next (optional) step."
 
 
 class FakeScreen:
@@ -559,15 +772,15 @@ def testDirectoryShowsFolderName(sessions):
     """The listing shows only the folder name; the row keeps the full path."""
     row = {
         "agent": "Codex",
-        "directory": "~/Source/organiseMyProjects",
+        "directory": "~/Source/myProjects",
         "session_id": SESSION_ID,
         "date": sessions.datetime.min,
         "title": "",
     }
     lines = sessions.tableLines([row, {**row, "directory": "~"}], terminal_width=120)
-    assert "organiseMyProjects" in lines[1] and "Source" not in lines[1]
+    assert "myProjects" in lines[1] and "Source" not in lines[1]
     assert "  ~  " in lines[2]
-    assert row["directory"] == "~/Source/organiseMyProjects"
+    assert row["directory"] == "~/Source/myProjects"
 
 
 def testAgentFlagsCombine(sessions, tmp_path, monkeypatch, capsys):

@@ -8,13 +8,13 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from organiseMyProjects.runtimeDeployment import (
+from myProjects.runtimeDeployment import (
     runtimeDeploy,
     runtimeFiles,
     runtimeManaged,
     runtimeValidate,
 )
-from organiseMyProjects.wowAddon import isWowAddon
+from myProjects.wowAddon import isWowAddon
 
 PREFERENCE_PATH = Path("project/project.yaml")
 SCAN_SUFFIXES = {
@@ -208,7 +208,7 @@ def runtimeRemovalPlan(root: Path, logger: Any) -> list[Path]:
         blockers = runtimeReferences(root)
         if blockers:
             raise ValueError(
-                "runtime cleanup blocked; migrate imports, shell paths and packaging to installed organiseMyProjects first:\n"
+                "runtime cleanup blocked; migrate imports, shell paths and packaging to installed myProjects first:\n"
                 + "\n".join(blockers)
             )
     return removals

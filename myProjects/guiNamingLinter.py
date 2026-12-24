@@ -17,7 +17,7 @@ import ast
 import os
 import re
 
-from organiseMyProjects.logUtils import line, runStart, setApplication
+from myProjects.logUtils import line, runStart, setApplication
 
 ## constants
 
@@ -41,7 +41,11 @@ FUNCTION_NAME_EXCEPTIONS = {
 # override to satisfy a project convention would break polymorphic dispatch.
 FRAMEWORK_METHOD_EXCEPTIONS = {
     "clear",  # Qt widget override
+    "create_module",  # importlib.abc.Loader
     "emit",  # logging.Handler
+    "exec_module",  # importlib.abc.Loader
+    "find_spec",  # importlib.abc.MetaPathFinder
+    "get_code",  # importlib.abc.InspectLoader, used by python -m
     "process",  # logging.LoggerAdapter
     "_on_list_item__child_clicked",  # Textual ListView click dispatch
 }

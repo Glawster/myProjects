@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from organiseMyProjects.manageProject import createProject, updateProject
-from organiseMyProjects.projectConfig import (
+from myProjects.manageProject import createProject, updateProject
+from myProjects.projectConfig import (
     blackTargetEnsure,
     configRead,
     configurationFindings,
@@ -17,7 +17,7 @@ from organiseMyProjects.projectConfig import (
 
 def testScaffoldHasOnePytestAuthorityAndCoverage(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        "organiseMyProjects.manageProject.subprocess.run",
+        "myProjects.manageProject.subprocess.run",
         lambda *a, **k: subprocess.CompletedProcess(a[0], 0, stdout=""),
     )
     project = tmp_path / "example"
@@ -36,7 +36,7 @@ def testRealScaffoldPytestCoverage(tmp_path, monkeypatch):
     # Restore the real process boundary after creation to avoid pre-commit install.
     with monkeypatch.context() as patch:
         patch.setattr(
-            "organiseMyProjects.manageProject.subprocess.run",
+            "myProjects.manageProject.subprocess.run",
             lambda *a, **k: subprocess.CompletedProcess(a[0], 0, stdout=""),
         )
         createProject(tmp_path / "example")
@@ -97,7 +97,7 @@ def testExistingPyprojectPytestDoesNotGainIni(tmp_path):
 
 
 def testBlackTargetAddsOnlyMissingSetting(tmp_path):
-    from organiseMyProjects.manageProject import logger
+    from myProjects.manageProject import logger
 
     path = tmp_path / "pyproject.toml"
     original = '[project]\nrequires-python=">=3.12"\n[tool.black]\nline-length=88\n[tool.ruff]\n'
@@ -155,7 +155,7 @@ def testPythonConstraintCompatibility(pin, requires, expected):
     ],
 )
 def testMissingInterpreterIsNotInventedByCheck(content):
-    from organiseMyProjects.projectConfig import environmentPythonRead
+    from myProjects.projectConfig import environmentPythonRead
 
     assert environmentPythonRead(content) is None
 
@@ -174,7 +174,7 @@ def testPythonConstraintBoundaryIntersection(pin, requires, expected):
 
 
 def testMalformedMetadataFailsCheckAndIsNeverRewritten(tmp_path):
-    from organiseMyProjects.manageProject import logger
+    from myProjects.manageProject import logger
 
     path = tmp_path / "pyproject.toml"
     path.write_text("[broken\n")
@@ -185,7 +185,7 @@ def testMalformedMetadataFailsCheckAndIsNeverRewritten(tmp_path):
 
 
 def testInlineBlackTableRequiresOwnerReview(tmp_path):
-    from organiseMyProjects.manageProject import logger
+    from myProjects.manageProject import logger
 
     path = tmp_path / "pyproject.toml"
     path.write_text("[tool]\nblack={line-length=88}\n")

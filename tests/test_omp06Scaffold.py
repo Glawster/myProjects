@@ -7,13 +7,13 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from organiseMyProjects.managedContent import DEPLOYMENT_COMMENT
-from organiseMyProjects.manageProject import createProject, updateProject
+from myProjects.managedContent import DEPLOYMENT_COMMENT
+from myProjects.manageProject import createProject, updateProject
 
 
 def testFootballVisionScaffoldUsesRootPackage(temp_dir):
     projectPath = temp_dir / "footballVision"
-    with patch("organiseMyProjects.manageProject.subprocess.run"):
+    with patch("myProjects.manageProject.subprocess.run"):
         createProject(str(projectPath))
 
     assert (projectPath / "footballVision" / "__init__.py").exists()

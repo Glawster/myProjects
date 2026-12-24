@@ -4,8 +4,8 @@ import subprocess
 
 import pytest
 
-from organiseMyProjects.agentCheck import AgentCheckValidator
-from organiseMyProjects.manageProject import main, updateProject
+from myProjects.agentCheck import AgentCheckValidator
+from myProjects.manageProject import main, updateProject
 
 
 @pytest.mark.parametrize("marker", [None, "package.json", "pyproject.toml", "main.py"])

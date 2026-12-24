@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 import syncAgentInstructions as sync
-from organiseMyProjects.managedSources import sourceApplies, sourcesForRole
-from organiseMyProjects.manageProject import migrateProject, updateProject
-from organiseMyProjects.runtimeDeployment import runtimeFiles
+from myProjects.managedSources import sourceApplies, sourcesForRole
+from myProjects.manageProject import migrateProject, updateProject
+from myProjects.runtimeDeployment import runtimeFiles
 
 
 @pytest.mark.parametrize("role", ["", "wow-addon"])
@@ -101,11 +101,11 @@ from pathlib import Path
 import base64
 import sys
 from unittest.mock import patch
-from organiseMyProjects import manageProject
-from organiseMyProjects.agentCheck import AgentCheckValidator
-from organiseMyProjects.managedSources import sourcesForRole, sourceApplies
-from organiseMyProjects.managedContent import managedContentBody
-from organiseMyProjects.runtimeDeployment import runtimeFiles
+from myProjects import manageProject
+from myProjects.agentCheck import AgentCheckValidator
+from myProjects.managedSources import sourcesForRole, sourceApplies
+from myProjects.managedContent import managedContentBody
+from myProjects.runtimeDeployment import runtimeFiles
 installed = Path(sys.argv[1])
 project = Path(sys.argv[2])
 role = sys.argv[3]
