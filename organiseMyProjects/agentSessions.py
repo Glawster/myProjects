@@ -632,7 +632,7 @@ def _grokCollect(rows: list[Session]) -> None:
                     break
 
             summary = session_dir / "summary.json"
-            details = _jsonFirst(summary) if summary.exists() else None
+            details = _jsonDocument(summary) if summary.exists() else None
             _sessionAppend(
                 rows,
                 "Grok",
@@ -642,6 +642,17 @@ def _grokCollect(rows: list[Session]) -> None:
                 _jsonFind(details, ("session_summary",)),
                 _jsonFind(details, ("last_recap", "last_turn_summary")),
             )
+
+
+def _jsonDocument(path: Path) -> Any:
+    """Read a whole-file JSON document, which may span several lines."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except json.JSONDecodeError:
+        getLogger().debug("skipping malformed session document %s", path)
+    except OSError as error:
+        _warningReport(f"cannot read session metadata: {path}: {error}")
+    return None
 
 
 def _jsonFind(obj: Any, names: tuple[str, ...]) -> str | None:
