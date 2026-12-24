@@ -2,6 +2,9 @@
 
 ## 0.11 development
 
+- `agentSessions --latest` shows the last 10 days of work by repository, with one
+  row per agent; `--days N` changes the window. `--recap`
+  adds the recap Claude or Grok recorded for each listed session, shown in a pager.
 - Installed wheels contain the same role-aware managed guidance as source
   deployments and remote sync. Update and sync avoid provenance-only rewrites.
 - Environment merges preserve explicit Python pins and sequence style. Update

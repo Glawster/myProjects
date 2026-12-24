@@ -1,14 +1,20 @@
 """List and resume local agent sessions; session stores are always read-only."""
 
 import argparse
+import contextlib
 import curses
+import io
 import json
 import logging
 import os
 import re
+import shlex
 import shutil
+import signal
+import subprocess
 import sys
-from datetime import datetime
+import textwrap
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterator, TypedDict
 from urllib.parse import unquote
@@ -17,14 +23,21 @@ from organiseMyProjects.logUtils import getLogger, line, runStart, setApplicatio
 from organiseMyProjects.version import VERSION
 
 
-class Session(TypedDict):
-    """One resumable local session and its latest activity."""
+class _SessionRecord(TypedDict):
+    """The details every session store provides."""
 
     agent: str
     date: datetime
     directory: str
     session_id: str
     title: str
+    recap: str
+
+
+class Session(_SessionRecord, total=False):
+    """One resumable local session, with a display label when it has a repository."""
+
+    label: str
 
 
 HOME = Path.home()
@@ -39,6 +52,12 @@ CLAUDE_TITLES = (
 )
 
 
+# Claude records a recap when the user steps away; the newest one is shown.
+CLAUDE_RECAP = '"subtype":"away_summary"'
+# Its closing hint, such as "(disable recaps in /config)", varies by version.
+RECAP_HINT_RE = re.compile(r"\s*\([^()]*recaps in /config\)\s*$")
+
+
 # Each agent's resume syntax and permission policy, verified against CLI help.
 RESUME_COMMANDS = {
     "Claude": ("claude", "--resume", "{id}", "--permission-mode", "auto"),
@@ -46,6 +65,8 @@ RESUME_COMMANDS = {
     "Copilot": ("copilot", "--resume={id}", "--allow-all-tools"),
     "Grok": ("grok", "--resume", "{id}", "--permission-mode", "dontAsk"),
 }
+
+LATEST_DAYS = 10
 
 PICKER_HELP = "↑/↓ move · PgUp/PgDn page · Enter resume · q cancel"
 
@@ -79,11 +100,20 @@ def main() -> int:
         or args.agents
         or args.search is not None
         or args.history
+        or args.latest
+        or args.recap
+        or args.days is not None
         or args.full
     ):
         parser.error(
             "--usage cannot be combined with session listing or resume options"
         )
+    if args.latest and args.history:
+        parser.error("--latest cannot be combined with --history")
+    if args.days is not None and not args.latest:
+        parser.error("--days needs --latest")
+    if args.recap and args.resume:
+        parser.error("--recap cannot be combined with --resume")
     if args.resume and not (sys.stdin.isatty() and sys.stdout.isatty()):
         parser.error("--resume needs an interactive terminal")
     # The picker owns the screen, so console logging would corrupt it.
@@ -102,14 +132,20 @@ def main() -> int:
     rows = sessionsCollect()
     if args.agents:
         rows = sessionsForAgents(rows, args.agents)
-    # Agent options always search every directory.
-    if not (args.all or args.agents):
+    # Agent options and --latest always search every directory.
+    if not (args.all or args.agents or args.latest):
         rows = sessionsForDirectory(rows, Path.cwd())
     if args.search is not None:
         rows = sessionsSearch(rows, args.search)
-    if not args.history:
-        rows = sessionsLatest(rows)
-    rows = sessionsSort(rows)
+    hidden = 0
+    days = args.days or LATEST_DAYS
+    if args.latest:
+        rows, hidden = sessionsRecent(rows, days)
+    else:
+        rows = sessionsSort(rows if args.history else sessionsLatest(rows))
+    if args.recap:
+        # Recaps read as a journal, so the date outranks agent and repository.
+        rows.sort(key=lambda row: row["date"], reverse=True)
     if args.resume:
         if not rows:
             print("No local agent sessions found.")
@@ -122,7 +158,19 @@ def main() -> int:
     runStart()
     logger.doing("listing local agent sessions")
     line()
-    tablePrint(rows, full_ids=args.full)
+    listing = io.StringIO()
+    with contextlib.redirect_stdout(listing):
+        tablePrint(rows, full_ids=args.full, recaps=args.recap)
+        if hidden:
+            print(
+                f"\n{hidden} more not shown: older than {days} days or folder missing "
+                "(use --days N or --all)"
+            )
+    # Recaps run to several screens; a plain listing stays in the scrollback.
+    if args.recap and sys.stdout.isatty():
+        textPage(listing.getvalue())
+    else:
+        print(listing.getvalue(), end="")
     line()
     logger.value("sessions", len(rows))
     logger.done("session listing complete")
@@ -143,6 +191,11 @@ def parserBuild() -> argparse.ArgumentParser:
 List only some agents, from every directory (flags combine):
   agentSessions --claude
   agentSessions --claude --codex --resume
+
+Show recent work, grouped by repository, with one row per agent:
+  agentSessions --latest
+  agentSessions --latest --days 30
+  agentSessions --latest --recap
 
 Find a session by title or directory:
   agentSessions --all --search migrateToRaid
@@ -177,9 +230,25 @@ Pick from a menu and resume in the session's directory:
         help="choose a session from an arrow-key menu and resume it",
     )
     parser.add_argument(
+        "--latest",
+        action="store_true",
+        help="show each agent's newest session per repository, most recent first",
+    )
+    parser.add_argument(
+        "--days",
+        type=daysParse,
+        metavar="N",
+        help=f"how far back --latest looks (default: {LATEST_DAYS})",
+    )
+    parser.add_argument(
         "--history",
         action="store_true",
         help="include older sessions as well as the latest",
+    )
+    parser.add_argument(
+        "--recap",
+        action="store_true",
+        help="page through each listed session's recorded recap (Claude and Grok)",
     )
     parser.add_argument(
         "--search",
@@ -196,6 +265,13 @@ Pick from a menu and resume in the session's directory:
         "--quiet", action="store_true", help="suppress console lifecycle messages"
     )
     return parser
+
+
+def daysParse(text: str) -> int:
+    """Accept a whole number of days that date arithmetic can represent."""
+    if not (text.isascii() and text.isdigit() and 1 <= int(text) <= 36500):
+        raise argparse.ArgumentTypeError("must be a whole number from 1 to 36500")
+    return int(text)
 
 
 def sessionsCollect() -> list[Session]:
@@ -245,17 +321,56 @@ def sessionsSearch(rows: list[Session], text: str) -> list[Session]:
 
 
 def sessionsLatest(rows: list[Session]) -> list[Session]:
-    """Select the most recent session for each agent and working directory."""
-    latest = {}
+    """Select the most recent session for each agent and location.
+
+    A directory and a symlink to it are one location, so a renamed folder that
+    keeps its former name as a link is not listed twice.
+    """
+    latest: dict[tuple[str, str], Session] = {}
 
     for row in rows:
-        key = (row["agent"], row["directory"])
+        key = (row["agent"], _locationResolve(row["directory"]))
 
         old = latest.get(key)
         if old is None or row["date"] > old["date"]:
             latest[key] = row
 
     return list(latest.values())
+
+
+def sessionsRecent(rows: list[Session], days: int) -> tuple[list[Session], int]:
+    """Group recent, resumable sessions by repository and count those left out.
+
+    Each agent keeps its newest session per repository, or per folder outside
+    one. The most recently used repository comes first.
+    """
+    cutoff = datetime.now() - timedelta(days=days)
+    newest: dict[tuple[Path, str], Session] = {}
+    known = set()
+    for row in rows:
+        directory = _pathExpand(row["directory"])
+        location = Path(_locationResolve(row["directory"]))
+        available = row["directory"] != "?" and directory.is_dir()
+        root = _repositoryRoot(location) if available else location
+        key = (root, row["agent"])
+        known.add(key)
+        if not available or row["date"] < cutoff:
+            continue
+        if key not in newest or row["date"] > newest[key]["date"]:
+            newest[key] = {**row, "label": _locationLabel(location, root)}
+
+    groups: dict[Path, list[Session]] = {}
+    for (root, _agent), row in newest.items():
+        groups.setdefault(root, []).append(row)
+    ordered = sorted(
+        (
+            sorted(group, key=lambda row: row["date"], reverse=True)
+            for group in groups.values()
+        ),
+        key=lambda group: group[0]["date"],
+        reverse=True,
+    )
+    return [row for group in ordered for row in group], len(known) - len(newest)
 
 
 def sessionsSort(rows: list[Session]) -> list[Session]:
@@ -320,7 +435,9 @@ def tableLines(
                 "date": row["date"].strftime("%Y-%m-%d %H:%M"),
                 # Only the folder name is shown; the full path stays on the row
                 # so resuming still changes into the right directory.
-                "directory": Path(row["directory"]).name or row["directory"],
+                "directory": row.get("label")
+                or Path(row["directory"]).name
+                or row["directory"],
                 "session_id": sid,
                 "title": " ".join(row["title"].split()),
             }
@@ -358,14 +475,57 @@ def tableLines(
     return lines
 
 
-def tablePrint(rows: list[Session], full_ids: bool = False) -> None:
+def recapLines(row: Session, terminal_width: int, indent: int = 4) -> list[str]:
+    """Wrap one session's recap for display beneath its row."""
+    text = " ".join(row["recap"].split()) or "(no recap recorded)"
+    margin = " " * indent
+    return textwrap.wrap(
+        text,
+        width=max(40, terminal_width),
+        initial_indent=margin,
+        subsequent_indent=margin,
+    )
+
+
+def tablePrint(
+    rows: list[Session], full_ids: bool = False, recaps: bool = False
+) -> None:
     """Render a terminal-width-aware listing without changing session records."""
     if not rows:
         print("No local agent sessions found.")
         return
 
-    for text in tableLines(sessionsSort(rows), full_ids):
+    header, *lines = tableLines(rows, full_ids)
+    print(header)
+    width = shutil.get_terminal_size(fallback=(120, 24)).columns
+    for row, text in zip(rows, lines, strict=True):
         print(text)
+        if recaps:
+            print("\n".join(recapLines(row, width)), end="\n\n")
+
+
+def textPage(text: str) -> None:
+    """Show text in $PAGER, less or more, printing it when none can be started."""
+    # F prints text that fits one screen and R keeps styling. Without X, less uses
+    # its own screen, so it cannot scroll the lines printed before it out of view.
+    environment = {"LESS": "FR", **os.environ}
+    for choice in (os.environ.get("PAGER", ""), "less", "more"):
+        try:
+            command = shlex.split(choice)
+        except ValueError:
+            continue
+        if not command or shutil.which(command[0]) is None:
+            continue
+        # Ctrl-C belongs to the pager while it is open.
+        previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try:
+            subprocess.run(command, input=text, text=True, env=environment, check=False)
+            return
+        except OSError as error:
+            _warningReport(f"cannot start pager: {command[0]}: {error}")
+        finally:
+            signal.signal(signal.SIGINT, previous)
+    print(text, end="")
 
 
 ## utilities
@@ -391,23 +551,21 @@ def _claudeCollect(rows: list[Session]) -> None:
             None,
         )
 
-        _sessionAppend(
-            rows,
-            "Claude",
-            _fileDate(path),
-            cwd,
-            session_id,
-            _claudeTitle(path),
-        )
+        title, recap = _claudeDetails(path)
+        _sessionAppend(rows, "Claude", _fileDate(path), cwd, session_id, title, recap)
 
 
-def _claudeTitle(path: Path) -> str | None:
-    """Return the best title, decoding only title records from large transcripts."""
+def _claudeDetails(path: Path) -> tuple[str | None, str | None]:
+    """Return the best title and newest recap, decoding only the records needed."""
+    recap = None
     found: dict[str, str] = {}
     markers = {f'"type":"{kind}"': (kind, key) for kind, key in CLAUDE_TITLES}
     try:
         with path.open("r", encoding="utf-8", errors="replace") as stream:
             for record in stream:
+                if CLAUDE_RECAP in record:
+                    recap = _claudeRecap(record) or recap
+                    continue
                 match = next((m for m in markers if m in record), None)
                 if match is None:
                     continue
@@ -421,7 +579,22 @@ def _claudeTitle(path: Path) -> str | None:
                         found[kind] = value
     except OSError as error:
         _warningReport(f"cannot read session title: {path}: {error}")
-    return next((found[kind] for kind, _ in CLAUDE_TITLES if kind in found), None)
+    title = next((found[kind] for kind, _ in CLAUDE_TITLES if kind in found), None)
+    return title, recap
+
+
+def _claudeRecap(record: str) -> str | None:
+    """Return the text of a genuine recap record, without its settings hint."""
+    try:
+        obj = json.loads(record)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(obj, dict) or obj.get("subtype") != "away_summary":
+        return None
+    content = obj.get("content")
+    if not isinstance(content, str):
+        return None
+    return RECAP_HINT_RE.sub("", content).strip() or None
 
 
 def _codexCollect(rows: list[Session]) -> None:
@@ -567,18 +740,27 @@ def _grokCollect(rows: list[Session]) -> None:
                     break
 
             summary = session_dir / "summary.json"
+            details = _jsonDocument(summary) if summary.exists() else None
             _sessionAppend(
                 rows,
                 "Grok",
                 _fileDate(date_source),
                 cwd,
                 session_id,
-                (
-                    _jsonFind(_jsonFirst(summary), ("session_summary",))
-                    if summary.exists()
-                    else None
-                ),
+                _jsonFind(details, ("session_summary",)),
+                _jsonFind(details, ("last_recap", "last_turn_summary")),
             )
+
+
+def _jsonDocument(path: Path) -> Any:
+    """Read a whole-file JSON document, which may span several lines."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except json.JSONDecodeError:
+        getLogger().debug("skipping malformed session document %s", path)
+    except OSError as error:
+        _warningReport(f"cannot read session metadata: {path}: {error}")
+    return None
 
 
 def _jsonFind(obj: Any, names: tuple[str, ...]) -> str | None:
@@ -672,6 +854,27 @@ def _pickerRun(screen: Any, rows: list[Session]) -> int | None:
         index = _pickerMove(index, key, len(rows), visible)
 
 
+def _locationLabel(location: Path, root: Path) -> str:
+    """Name the repository, adding the subfolder or worktree the session used."""
+    if location == HOME.resolve():
+        return "~"
+    if location == root:
+        return root.name or str(root)
+    if location.is_relative_to(root):
+        return f"{root.name}/{location.relative_to(root)}"
+    return f"{root.name} ({location.name})"
+
+
+def _locationResolve(stored: str) -> str:
+    """Return the real directory, or the stored text when it cannot be resolved."""
+    if stored == "?":
+        return stored
+    try:
+        return str(_pathExpand(stored).resolve())
+    except (OSError, ValueError, RuntimeError):
+        return stored
+
+
 def _pathExpand(stored: str) -> Path:
     """Undo display shortening, which is relative to the discovery home."""
     if stored == "~":
@@ -691,6 +894,28 @@ def _pathShorten(path: str | None) -> str:
     return path
 
 
+def _repositoryRoot(directory: Path) -> Path:
+    """Return the repository holding a directory, or the directory itself.
+
+    Linked worktrees belong to their main repository, which their ``.git`` file
+    names. Reading it avoids starting Git once per session.
+    """
+    for folder in (directory, *directory.parents):
+        marker = folder / ".git"
+        if marker.is_dir():
+            return folder
+        try:
+            text = marker.read_text(encoding="utf-8") if marker.is_file() else ""
+        except (OSError, UnicodeError):
+            text = ""
+        if text.startswith("gitdir:"):
+            gitDir = (folder / text.removeprefix("gitdir:").strip()).resolve()
+            if gitDir.parent.name == "worktrees" and gitDir.parents[1].name == ".git":
+                return gitDir.parents[2]
+            return folder
+    return directory
+
+
 def _sessionAppend(
     rows: list[Session],
     agent: str,
@@ -698,6 +923,7 @@ def _sessionAppend(
     directory: str | None,
     session_id: str | None,
     title: str | None = None,
+    recap: str | None = None,
 ) -> None:
     if not isinstance(session_id, str) or not session_id:
         return
@@ -709,6 +935,7 @@ def _sessionAppend(
             "directory": _pathShorten(directory),
             "session_id": session_id,
             "title": title if isinstance(title, str) else "",
+            "recap": recap if isinstance(recap, str) else "",
         }
     )
 

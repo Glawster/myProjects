@@ -256,6 +256,8 @@ from a menu. It never edits session stores. See the
 ```bash
 agentSessions
 agentSessions --all --search raid
+agentSessions --latest   # recent work by repository
+agentSessions --latest --recap    # with each session's recorded recap
 agentSessions --claude
 agentSessions --usage    # account capacity remaining across agents
 agentSessions --resume
