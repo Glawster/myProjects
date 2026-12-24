@@ -9,7 +9,7 @@ import re
 import shutil
 import sys
 import textwrap
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterator, TypedDict
 from urllib.parse import unquote
@@ -18,8 +18,8 @@ from organiseMyProjects.logUtils import getLogger, line, runStart, setApplicatio
 from organiseMyProjects.version import VERSION
 
 
-class Session(TypedDict):
-    """One resumable local session and its latest activity."""
+class _SessionRecord(TypedDict):
+    """The details every session store provides."""
 
     agent: str
     date: datetime
@@ -27,6 +27,12 @@ class Session(TypedDict):
     session_id: str
     title: str
     recap: str
+
+
+class Session(_SessionRecord, total=False):
+    """One resumable local session, with a display label when it has a repository."""
+
+    label: str
 
 
 HOME = Path.home()
@@ -54,6 +60,8 @@ RESUME_COMMANDS = {
     "Copilot": ("copilot", "--resume={id}", "--allow-all-tools"),
     "Grok": ("grok", "--resume", "{id}", "--permission-mode", "dontAsk"),
 }
+
+LATEST_DAYS = 10
 
 PICKER_HELP = "↑/↓ move · PgUp/PgDn page · Enter resume · q cancel"
 
@@ -89,6 +97,7 @@ def main() -> int:
         or args.history
         or args.latest
         or args.recap
+        or args.days is not None
         or args.full
     ):
         parser.error(
@@ -96,6 +105,8 @@ def main() -> int:
         )
     if args.latest and args.history:
         parser.error("--latest cannot be combined with --history")
+    if args.days is not None and not args.latest:
+        parser.error("--days needs --latest")
     if args.recap and args.resume:
         parser.error("--recap cannot be combined with --resume")
     if args.resume and not (sys.stdin.isatty() and sys.stdout.isatty()):
@@ -121,9 +132,12 @@ def main() -> int:
         rows = sessionsForDirectory(rows, Path.cwd())
     if args.search is not None:
         rows = sessionsSearch(rows, args.search)
-    if not args.history:
-        rows = sessionsLatest(rows)
-    rows = sessionsSort(rows)
+    hidden = 0
+    days = args.days or LATEST_DAYS
+    if args.latest:
+        rows, hidden = sessionsRecent(rows, days)
+    else:
+        rows = sessionsSort(rows if args.history else sessionsLatest(rows))
     if args.resume:
         if not rows:
             print("No local agent sessions found.")
@@ -137,6 +151,11 @@ def main() -> int:
     logger.doing("listing local agent sessions")
     line()
     tablePrint(rows, full_ids=args.full, recaps=args.recap)
+    if hidden:
+        print(
+            f"\n{hidden} more not shown: older than {days} days or folder missing "
+            "(use --days N or --all)"
+        )
     line()
     logger.value("sessions", len(rows))
     logger.done("session listing complete")
@@ -158,8 +177,9 @@ List only some agents, from every directory (flags combine):
   agentSessions --claude
   agentSessions --claude --codex --resume
 
-Show each agent's newest session in every location it was used:
+Show recent work, grouped by repository, with one row per agent:
   agentSessions --latest
+  agentSessions --latest --days 30
   agentSessions --latest --recap
 
 Find a session by title or directory:
@@ -197,7 +217,13 @@ Pick from a menu and resume in the session's directory:
     parser.add_argument(
         "--latest",
         action="store_true",
-        help="show each agent's newest session in every location it was used",
+        help="show each agent's newest session per repository, most recent first",
+    )
+    parser.add_argument(
+        "--days",
+        type=daysParse,
+        metavar="N",
+        help=f"how far back --latest looks (default: {LATEST_DAYS})",
     )
     parser.add_argument(
         "--history",
@@ -224,6 +250,13 @@ Pick from a menu and resume in the session's directory:
         "--quiet", action="store_true", help="suppress console lifecycle messages"
     )
     return parser
+
+
+def daysParse(text: str) -> int:
+    """Accept a whole number of days that date arithmetic can represent."""
+    if not (text.isascii() and text.isdigit() and 1 <= int(text) <= 36500):
+        raise argparse.ArgumentTypeError("must be a whole number from 1 to 36500")
+    return int(text)
 
 
 def sessionsCollect() -> list[Session]:
@@ -290,6 +323,41 @@ def sessionsLatest(rows: list[Session]) -> list[Session]:
     return list(latest.values())
 
 
+def sessionsRecent(rows: list[Session], days: int) -> tuple[list[Session], int]:
+    """Group recent, resumable sessions by repository and count those left out.
+
+    Each agent keeps its newest session per repository, or per folder outside
+    one. The most recently used repository comes first.
+    """
+    cutoff = datetime.now() - timedelta(days=days)
+    newest: dict[tuple[Path, str], Session] = {}
+    known = set()
+    for row in rows:
+        directory = _pathExpand(row["directory"])
+        location = Path(_locationResolve(row["directory"]))
+        available = row["directory"] != "?" and directory.is_dir()
+        root = _repositoryRoot(location) if available else location
+        key = (root, row["agent"])
+        known.add(key)
+        if not available or row["date"] < cutoff:
+            continue
+        if key not in newest or row["date"] > newest[key]["date"]:
+            newest[key] = {**row, "label": _locationLabel(location, root)}
+
+    groups: dict[Path, list[Session]] = {}
+    for (root, _agent), row in newest.items():
+        groups.setdefault(root, []).append(row)
+    ordered = sorted(
+        (
+            sorted(group, key=lambda row: row["date"], reverse=True)
+            for group in groups.values()
+        ),
+        key=lambda group: group[0]["date"],
+        reverse=True,
+    )
+    return [row for group in ordered for row in group], len(known) - len(newest)
+
+
 def sessionsSort(rows: list[Session]) -> list[Session]:
     """Group agents alphabetically, then order newest first with stable tie breaks."""
     rows = sorted(rows, key=lambda row: (row["directory"], row["session_id"]))
@@ -352,7 +420,9 @@ def tableLines(
                 "date": row["date"].strftime("%Y-%m-%d %H:%M"),
                 # Only the folder name is shown; the full path stays on the row
                 # so resuming still changes into the right directory.
-                "directory": Path(row["directory"]).name or row["directory"],
+                "directory": row.get("label")
+                or Path(row["directory"]).name
+                or row["directory"],
                 "session_id": sid,
                 "title": " ".join(row["title"].split()),
             }
@@ -410,7 +480,6 @@ def tablePrint(
         print("No local agent sessions found.")
         return
 
-    rows = sessionsSort(rows)
     header, *lines = tableLines(rows, full_ids)
     print(header)
     width = shutil.get_terminal_size(fallback=(120, 24)).columns
@@ -746,6 +815,17 @@ def _pickerRun(screen: Any, rows: list[Session]) -> int | None:
         index = _pickerMove(index, key, len(rows), visible)
 
 
+def _locationLabel(location: Path, root: Path) -> str:
+    """Name the repository, adding the subfolder or worktree the session used."""
+    if location == HOME.resolve():
+        return "~"
+    if location == root:
+        return root.name or str(root)
+    if location.is_relative_to(root):
+        return f"{root.name}/{location.relative_to(root)}"
+    return f"{root.name} ({location.name})"
+
+
 def _locationResolve(stored: str) -> str:
     """Return the real directory, or the stored text when it cannot be resolved."""
     if stored == "?":
@@ -773,6 +853,28 @@ def _pathShorten(path: str | None) -> str:
     if path.startswith(home + os.sep):
         return "~" + path[len(home) :]
     return path
+
+
+def _repositoryRoot(directory: Path) -> Path:
+    """Return the repository holding a directory, or the directory itself.
+
+    Linked worktrees belong to their main repository, which their ``.git`` file
+    names. Reading it avoids starting Git once per session.
+    """
+    for folder in (directory, *directory.parents):
+        marker = folder / ".git"
+        if marker.is_dir():
+            return folder
+        try:
+            text = marker.read_text(encoding="utf-8") if marker.is_file() else ""
+        except (OSError, UnicodeError):
+            text = ""
+        if text.startswith("gitdir:"):
+            gitDir = (folder / text.removeprefix("gitdir:").strip()).resolve()
+            if gitDir.parent.name == "worktrees" and gitDir.parents[1].name == ".git":
+                return gitDir.parents[2]
+            return folder
+    return directory
 
 
 def _sessionAppend(

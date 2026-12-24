@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.parse import quote
 
@@ -392,18 +393,24 @@ def testSearchSelectsMatches(sessions, tmp_path, monkeypatch, capsys):
     assert "No local agent sessions found." in capsys.readouterr().out
 
 
-def testLatestPerAgentAndLocation(sessions, tmp_path, monkeypatch, capsys):
-    """--latest offers one session per agent for every location, links included."""
+def testLatestGroupsRecentWorkByRepository(sessions, tmp_path, monkeypatch, capsys):
+    """--latest keeps recent resumable work: one row per agent and repository."""
     project, documents = tmp_path / "project", tmp_path / "Documents"
-    project.mkdir()
-    documents.mkdir()
+    worktree = tmp_path / "project-fix"
+    for folder in (project / ".git/worktrees/fix", project / "tools", documents):
+        folder.mkdir(parents=True)
+    _fixtureWrite(worktree / ".git", f"gitdir: {project}/.git/worktrees/fix\n")
     (tmp_path / "formerName").symlink_to(project)
+    now = time.time()
     index = []
-    for name, stamp, folder, title in (
-        ("project-old", 100, project, "raid"),
-        ("former-name", 150, tmp_path / "formerName", "unrelated"),
-        ("project-new", 200, project, "unrelated"),
-        ("documents", 300, documents, "unrelated"),
+    for name, days, folder, title in (
+        ("project-root", 3, project, "raid"),
+        ("project-tools", 2, project / "tools", "unrelated"),
+        ("project-link", 4, tmp_path / "formerName", "unrelated"),
+        ("project-worktree", 5, worktree, "unrelated"),
+        ("documents", 1, documents, "unrelated"),
+        ("old", 12, tmp_path, "unrelated"),
+        ("missing", 0, tmp_path / "deleted", "unrelated"),
     ):
         path = _fixtureWrite(
             tmp_path / f".codex/sessions/rollout-{name}.jsonl",
@@ -411,32 +418,60 @@ def testLatestPerAgentAndLocation(sessions, tmp_path, monkeypatch, capsys):
                 {"type": "session_meta", "payload": {"id": name, "cwd": str(folder)}}
             ),
         )
-        os.utime(path, (stamp, stamp))
+        os.utime(path, (now - days * 86400,) * 2)
         index.append(json.dumps({"id": name, "thread_name": title}))
     _fixtureWrite(tmp_path / ".codex/session_index.jsonl", "\n".join(index))
-    _fixtureWrite(
+    claude = _fixtureWrite(
         tmp_path / f".claude/projects/project/{SESSION_ID}.jsonl",
-        json.dumps({"cwd": str(project)}),
+        json.dumps({"cwd": str(worktree)}),
     )
+    os.utime(claude, (now - 6 * 86400,) * 2)
 
+    recent = ["documents", "project-tools", SESSION_ID]
     for options, expected in (
-        (["--latest"], [SESSION_ID, "documents", "project-new"]),
-        (["--latest", "--all"], [SESSION_ID, "documents", "project-new"]),
-        (["--latest", "--codex"], ["documents", "project-new"]),
-        (["--latest", "--search", "raid"], ["project-old"]),
+        (["--latest"], recent),
+        (["--latest", "--all"], recent),
+        (["--latest", "--days", "30"], [*recent, "old"]),
+        (["--latest", "--days", "1"], []),
+        (["--latest", "--codex"], ["documents", "project-tools"]),
+        (["--latest", "--search", "raid"], ["project-root"]),
     ):
-        assert _offered(sessions, monkeypatch, *options) == expected
+        if expected:
+            assert _offered(sessions, monkeypatch, *options) == expected
     monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", "--full"])
     assert sessions.main() == 0
     output = capsys.readouterr().out
-    assert "project-new" in output and "documents" in output
-    assert "project-old" not in output and "former-name" not in output
+    assert "project/tools" in output and "project (project-fix)" in output
+    assert "2 more not shown: older than 10 days or folder missing" in output
 
-    for conflict in ("--history", "--usage"):
-        monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", conflict])
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", "--days", "1"])
+    assert sessions.main() == 0
+    output = capsys.readouterr().out
+    assert "No local agent sessions found." in output and "5 more" in output
+
+    for invalid in (
+        ["--latest", "--history"],
+        ["--latest", "--usage"],
+        ["--days", "5"],
+        ["--latest", "--days", "0"],
+        ["--latest", "--days", "99999999999"],
+        ["--latest", "--days", "soon"],
+    ):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, *invalid])
         with pytest.raises(SystemExit) as stopped:
             sessions.main()
         assert stopped.value.code == 2
+
+
+def testAllTreatsLinkAsOneLocation(sessions, tmp_path):
+    (tmp_path / "current").mkdir()
+    (tmp_path / "former").symlink_to(tmp_path / "current")
+    rows = []
+    for name, stamp in (("former", 1), ("current", 2)):
+        date = sessions.datetime.fromtimestamp(stamp)
+        folder = str(tmp_path / name)
+        sessions._sessionAppend(rows, "Claude", date, folder, name)
+    assert [r["session_id"] for r in sessions.sessionsLatest(rows)] == ["current"]
 
 
 def testRecapShownPerSession(sessions, tmp_path, monkeypatch, capsys):

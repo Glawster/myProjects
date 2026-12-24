@@ -45,7 +45,7 @@ folder and starts the agent there with the session reopened.
 | TITLE | The agent's own description of the session |
 
 Rows are grouped by agent in alphabetical order, newest first within each
-agent. DIRECTORY shows only the folder name; the full path is kept for
+agent; `--latest` groups them by repository instead. DIRECTORY shows only the folder name; the full path is kept for
 resuming. Two different folders with the same name therefore look alike in the
 listing. A `?` means the agent did not record a folder.
 
@@ -62,7 +62,8 @@ only. Each option widens or narrows that:
 | Option | Effect |
 | --- | --- |
 | `--all` | Include sessions from every folder |
-| `--latest` | Show each agent's newest session in every folder it was used in |
+| `--latest` | Show recent work by repository, one row per agent |
+| `--days N` | How many days back `--latest` looks (default 10) |
 | `--recap` | Show each listed session's recap beneath its row |
 | `--history` | Include older sessions, not just the latest per agent and folder |
 | `--search TEXT` | Keep sessions whose title or folder contains TEXT, in any case |
@@ -73,7 +74,8 @@ Options combine. Some common combinations:
 
 ```bash
 agentSessions --all                          # latest session per agent in every folder
-agentSessions --latest                       # newest session per agent and folder, anywhere
+agentSessions --latest                       # the last 10 days of work, by repository
+agentSessions --latest --days 30             # look further back
 agentSessions --latest --recap               # the same, with each session's recap
 agentSessions --history                      # every session in this folder
 agentSessions --all --history                # everything
@@ -86,11 +88,19 @@ The agent options add up: `--claude --grok` shows both agents. They always
 search every folder, so `--all` is not needed with them, and combining the two
 is refused.
 
-`--latest` searches every folder and lists one row per agent and folder, so
-Claude used in a project and in `~/Documents` gives two rows. A folder and a
-symlink to it count as one. It shows the same rows as `--all` alone, but also
-combines with the agent options, `--search` and `--resume`. It is refused with
-`--history`.
+`--latest` answers "what have I been working on?". It searches every folder and
+shows each agent's newest session per repository:
+
+- Subfolders and linked worktrees count as part of their repository and are
+  named after it, as in `myProjects/tests`. A folder outside any repository,
+  such as `~/Documents`, stands alone.
+- Rows for one repository stay together, with the most recently used first.
+- Sessions older than 10 days, or whose folder is missing (deleted, or on an
+  unmounted drive), are left out. A closing line counts them. Use `--days N` to
+  look further back, or `--all` to list everything.
+
+It combines with the agent options, `--search`, `--recap` and `--resume`, but not
+with `--history`.
 
 `--recap` prints the newest recap the agent itself recorded: Claude's away recap,
 or Grok's last recap or last-turn summary. It can be older than the session's last
@@ -154,7 +164,7 @@ separate path and URL permissions still apply.
 | --- | --- |
 | 0 | Listing shown, session resumed, menu cancelled, or nothing to show |
 | 1 | A session could not be resumed, or the output was closed early (for example by `\| head`) |
-| 2 | Invalid options, `--all` with an agent option, `--latest` with `--history`, `--recap` with `--resume`, or `--resume` without a terminal |
+| 2 | Invalid options, `--all` with an agent option, `--latest` with `--history`, `--recap` with `--resume`, `--days` without `--latest`, or `--resume` without a terminal |
 
 `No local agent sessions found.` means nothing matched; try `--all` or fewer
 filters. `--quiet` hides the start and finish messages and `--verbose` adds

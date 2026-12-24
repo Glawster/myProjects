@@ -51,7 +51,7 @@ utilities or managed guidance.
 9. Each row shows the agent's stored title (Codex thread name, Claude rename/AI title or opening prompt, Grok summary, Copilot name), blank when absent and clipped to the terminal width.
 10. --search TEXT keeps rows whose title or directory contains TEXT case-insensitively, applied within the directory scope and before latest selection; the --resume menu follows the filtered listing.
 11. --resume shows the selected listing as an arrow-key menu; Enter runs the agent's own resume command in the session's working directory, q/Esc cancels with status 0, a missing directory or agent command fails with status 1 and a non-interactive terminal fails with status 2.
-12. --latest keeps each agent's newest session for every location, treating a directory and its symlinks as one; it combines with agent filters, --search and --resume, and fails with status 2 alongside --history or --usage.
+12. --latest shows each agent's newest session per repository (or folder outside one), grouped by repository with the most recently used first. It omits and counts sessions older than --days (default 10) or whose folder is missing. It combines with agent filters, --search and --resume, and fails with status 2 alongside --history or --usage.
 13. --recap prints the newest recap Claude or Grok recorded beneath each listed session, says when none is recorded, and fails with status 2 alongside --resume or --usage.
 
 ## Dependencies and decisions
@@ -83,6 +83,6 @@ utilities or managed guidance.
 - 2026-10-26: the DIRECTORY column shows only the folder name; added
   --claude, --codex, --copilot and --grok filters, which imply --all; removed
   --id in favour of --resume, all at the owner's request (0.9a6).
-- 2026-12-24: added --latest, one row per agent and location, at the owner's
-  request (0.11a10).
+- 2026-12-24: added --latest, one row per agent and repository over 10 days by
+  default, at the owner's request (0.11a10).
 - 2026-12-24: added --recap at the owner's request (0.11a10).
