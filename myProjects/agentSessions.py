@@ -111,7 +111,7 @@ def main() -> int:
     if args.search is not None:
         rows = sessionsSearch(rows, args.search)
     if not args.history:
-        rows = sessionsLatest(rows, perDirectory=not args.latest)
+        rows = sessionsLatest(rows)
     rows = sessionsSort(rows)
     if args.resume:
         if not rows:
@@ -147,7 +147,7 @@ List only some agents, from every directory (flags combine):
   agentSessions --claude
   agentSessions --claude --codex --resume
 
-Show only the newest session each agent has, from any directory:
+Show each agent's newest session in every location it was used:
   agentSessions --latest
 
 Find a session by title or directory:
@@ -185,7 +185,7 @@ Pick from a menu and resume in the session's directory:
     parser.add_argument(
         "--latest",
         action="store_true",
-        help="show only each agent's newest session, from any directory",
+        help="show each agent's newest session in every location it was used",
     )
     parser.add_argument(
         "--history",
@@ -255,12 +255,16 @@ def sessionsSearch(rows: list[Session], text: str) -> list[Session]:
     ]
 
 
-def sessionsLatest(rows: list[Session], perDirectory: bool = True) -> list[Session]:
-    """Select each agent's most recent session, per working directory or overall."""
+def sessionsLatest(rows: list[Session]) -> list[Session]:
+    """Select the most recent session for each agent and location.
+
+    A directory and a symlink to it are one location, so a renamed folder that
+    keeps its former name as a link is not listed twice.
+    """
     latest: dict[tuple[str, str], Session] = {}
 
     for row in rows:
-        key = (row["agent"], row["directory"] if perDirectory else "")
+        key = (row["agent"], _locationResolve(row["directory"]))
 
         old = latest.get(key)
         if old is None or row["date"] > old["date"]:
@@ -681,6 +685,16 @@ def _pickerRun(screen: Any, rows: list[Session]) -> int | None:
         if key in (27, ord("q")):
             return None
         index = _pickerMove(index, key, len(rows), visible)
+
+
+def _locationResolve(stored: str) -> str:
+    """Return the real directory, or the stored text when it cannot be resolved."""
+    if stored == "?":
+        return stored
+    try:
+        return str(_pathExpand(stored).resolve())
+    except (OSError, ValueError, RuntimeError):
+        return stored
 
 
 def _pathExpand(stored: str) -> Path:

@@ -9,8 +9,8 @@
   and the declared dependency. A dependency still written as
   `organiseMyProjects @ git+...` works only when pinned to 0.11a10 or earlier.
   Deployment markers and saved settings under the former name are still read.
-- `agentSessions --latest` shows only the newest session for each agent, from any
-  directory.
+- `agentSessions --latest` shows each agent's newest session in every location it
+  was used. A folder and a symlink to it count as one location.
 - Installed wheels contain the same role-aware managed guidance as source
   deployments and remote sync. Update and sync avoid provenance-only rewrites.
 - Environment merges preserve explicit Python pins and sequence style. Update

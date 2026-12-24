@@ -62,7 +62,7 @@ only. Each option widens or narrows that:
 | Option | Effect |
 | --- | --- |
 | `--all` | Include sessions from every folder |
-| `--latest` | Show only each agent's newest session, whichever folder it ran in |
+| `--latest` | Show each agent's newest session in every folder it was used in |
 | `--history` | Include older sessions, not just the latest per agent and folder |
 | `--search TEXT` | Keep sessions whose title or folder contains TEXT, in any case |
 | `--claude`, `--codex`, `--copilot`, `--grok` | Keep only those agents' sessions, from every folder |
@@ -72,7 +72,7 @@ Options combine. Some common combinations:
 
 ```bash
 agentSessions --all                          # latest session per agent in every folder
-agentSessions --latest                       # newest session per agent, anywhere
+agentSessions --latest                       # newest session per agent and folder, anywhere
 agentSessions --history                      # every session in this folder
 agentSessions --all --history                # everything
 agentSessions --claude                       # Claude sessions in every folder
@@ -84,8 +84,10 @@ The agent options add up: `--claude --grok` shows both agents. They always
 search every folder, so `--all` is not needed with them, and combining the two
 is refused.
 
-`--latest` also searches every folder and lists at most one row per agent. It
-combines with the agent options, `--search` and `--resume`, but not with
+`--latest` searches every folder and lists one row per agent and folder, so
+Claude used in a project and in `~/Documents` gives two rows. A folder and a
+symlink to it count as one. It shows the same rows as `--all` alone, but also
+combines with the agent options, `--search` and `--resume`. It is refused with
 `--history`.
 
 `--search` only looks in the current folder unless you add `--all`, `--latest`
