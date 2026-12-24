@@ -463,6 +463,39 @@ def testLatestGroupsRecentWorkByRepository(sessions, tmp_path, monkeypatch, caps
         assert stopped.value.code == 2
 
 
+def testRecapIsPagedOnlyAtTerminal(sessions, tmp_path, monkeypatch, capsys):
+    _fixtureWrite(
+        tmp_path / ".codex/sessions/rollout-one.jsonl",
+        json.dumps(
+            {"type": "session_meta", "payload": {"id": "one", "cwd": str(tmp_path)}}
+        ),
+    )
+    paged = tmp_path / "paged"
+    pager = _fixtureWrite(tmp_path / "pager.py", "import sys\n")
+    pager.write_text(
+        "import pathlib, sys\npathlib.Path(sys.argv[1]).write_text(sys.stdin.read())\n"
+    )
+    monkeypatch.setenv("PAGER", f"{sys.executable} {pager} {paged}")
+
+    for options, terminal, expected in (
+        (["--recap"], False, False),
+        (["--latest"], True, False),
+        (["--recap"], True, True),
+    ):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, *options])
+        monkeypatch.setattr(sys.stdout, "isatty", lambda: terminal)
+        assert sessions.main() == 0
+        assert paged.exists() is expected
+        assert ("AGENT" in capsys.readouterr().out) is not expected
+    assert "(no recap recorded)" in paged.read_text()
+
+    # A bad PAGER falls through, and no pager at all still prints the text.
+    monkeypatch.setenv("PAGER", "'unbalanced")
+    monkeypatch.setattr(sessions.shutil, "which", lambda name: None)
+    sessions.textPage("plain text\n")
+    assert capsys.readouterr().out == "plain text\n"
+
+
 def testAllTreatsLinkAsOneLocation(sessions, tmp_path):
     (tmp_path / "current").mkdir()
     (tmp_path / "former").symlink_to(tmp_path / "current")

@@ -105,7 +105,10 @@ with `--history`.
 `--recap` prints the newest recap the agent itself recorded: Claude's away recap,
 or Grok's last recap or last-turn summary. It can be older than the session's last
 activity. Codex and Copilot record none, so their rows, and any session without
-one, show `(no recap recorded)`. It works with every listing option but not with
+one, show `(no recap recorded)`. At a terminal the listing opens in `$PAGER`,
+`less` or `more`; output that fits one screen is simply printed by `less`. Press
+`q` to leave it, or set `PAGER=cat` to turn paging off. Piped or redirected
+output is never paged. It works with every listing option but not with
 `--resume`.
 
 `--search` only looks in the current folder unless you add `--all`, `--latest`
