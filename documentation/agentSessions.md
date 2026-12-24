@@ -45,7 +45,8 @@ folder and starts the agent there with the session reopened.
 | TITLE | The agent's own description of the session |
 
 Rows are grouped by agent in alphabetical order, newest first within each
-agent; `--latest` groups them by repository instead. DIRECTORY shows only the folder name; the full path is kept for
+agent; `--latest` groups them by repository instead, and
+`--recap` orders them purely by date, newest first. DIRECTORY shows only the folder name; the full path is kept for
 resuming. Two different folders with the same name therefore look alike in the
 listing. A `?` means the agent did not record a folder.
 

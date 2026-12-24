@@ -143,6 +143,9 @@ def main() -> int:
         rows, hidden = sessionsRecent(rows, days)
     else:
         rows = sessionsSort(rows if args.history else sessionsLatest(rows))
+    if args.recap:
+        # Recaps read as a journal, so the date outranks agent and repository.
+        rows.sort(key=lambda row: row["date"], reverse=True)
     if args.resume:
         if not rows:
             print("No local agent sessions found.")
@@ -503,8 +506,9 @@ def tablePrint(
 
 def textPage(text: str) -> None:
     """Show text in $PAGER, less or more, printing it when none can be started."""
-    # F prints text that fits one screen, R keeps styling, X leaves it on screen.
-    environment = {"LESS": "FRX", **os.environ}
+    # F prints text that fits one screen and R keeps styling. Without X, less uses
+    # its own screen, so it cannot scroll the lines printed before it out of view.
+    environment = {"LESS": "FR", **os.environ}
     for choice in (os.environ.get("PAGER", ""), "less", "more"):
         try:
             command = shlex.split(choice)

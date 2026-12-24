@@ -463,6 +463,31 @@ def testLatestGroupsRecentWorkByRepository(sessions, tmp_path, monkeypatch, caps
         assert stopped.value.code == 2
 
 
+def testRecapOrdersByDateAlone(sessions, tmp_path, monkeypatch, capsys):
+    """--recap interleaves agents and repositories, newest first."""
+    now = time.time()
+    for name, days, folder in (("aa", 1, "one"), ("bb", 3, "one"), ("cc", 2, "two")):
+        (tmp_path / folder).mkdir(exist_ok=True)
+        cwd = json.dumps({"cwd": str(tmp_path / folder)})
+        if name == "bb":
+            path = tmp_path / f".claude/projects/one/{SESSION_ID}.jsonl"
+        else:
+            path = tmp_path / f".codex/sessions/rollout-{name}.jsonl"
+            payload = {"id": name, "cwd": str(tmp_path / folder)}
+            cwd = json.dumps({"type": "session_meta", "payload": payload})
+        os.utime(_fixtureWrite(path, cwd), (now - days * 86400,) * 2)
+
+    def agentsListed(*options):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, *options])
+        assert sessions.main() == 0
+        lines = capsys.readouterr().out.splitlines()
+        return [text.split()[1] for text in lines if text[:1].isdigit()]
+
+    assert agentsListed("--latest") == ["Codex", "Claude", "Codex"]
+    assert agentsListed("--latest", "--recap") == ["Codex", "Codex", "Claude"]
+    assert agentsListed("--all", "--recap") == ["Codex", "Codex", "Claude"]
+
+
 def testRecapIsPagedOnlyAtTerminal(sessions, tmp_path, monkeypatch, capsys):
     _fixtureWrite(
         tmp_path / ".codex/sessions/rollout-one.jsonl",
