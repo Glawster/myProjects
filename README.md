@@ -1,4 +1,7 @@
-# organiseMyProjects
+# myProjects
+
+Formerly organiseMyProjects. Older documents and history keep the former name;
+see the [release notes](documentation/releaseNotes.md) for the migration steps.
 
 A Python toolkit for creating, maintaining and validating Glawster projects with
 a consistent repository structure, packaging model, logging, coding standards
@@ -30,7 +33,7 @@ The living guides are:
 - [AI Agent Portability Design](documentation/agentPortabilityDesign.md)
 - [Linter Guide](documentation/linter.md)
 - [WoW Addon Standard](documentation/wowAddon.md)
-- [GUI Naming Linter Help](organiseMyProjects/HELP.md)
+- [GUI Naming Linter Help](myProjects/HELP.md)
 - [Master Agent Instructions](.github/agent-instructions.md)
 - [Repository Agent Notes](.github/additional-instructions.md)
 - [Architecture Decisions](project/adr/adrIndex.md)
@@ -205,7 +208,7 @@ For 0.6, recognised managed path relocations also include the guides moved from
 `.github/` to `documentation/`. A relocation may remove the obsolete path only
 when OMP ownership is established.
 
-When the target is the canonical `organiseMyProjects` source repository,
+When the target is the canonical `myProjects` source repository,
 `manageProject update` avoids applying downstream scaffold copies over their
 canonical sources.
 
@@ -340,7 +343,7 @@ reruns, generated package importability and packaging/environment metadata.
 - Constants use UPPER_CASE_WITH_UNDERSCORES.
 - `README.md` is reserved for repository root.
 - Use `<folderName>Index.md` when a directory genuinely needs an index.
-- Use the OMP logging utilities from `organiseMyProjects.logUtils` rather
+- Use the OMP logging utilities from `myProjects.logUtils` rather
   than ad-hoc output where application logging is required.
 - Use Black, Ruff, pytest and the OMP linter before release.
 - Requirements live under `project/requirements/features/`.
@@ -353,7 +356,7 @@ reruns, generated package importability and packaging/environment metadata.
 ## Shared application stylesheet
 
 OMP packages a shared Textual stylesheet at
-`organiseMyProjects/myStyles.css`. This is the default visual theme for
+`myProjects/myStyles.css`. This is the default visual theme for
 Glawster TUI applications so individual repositories do not need to maintain
 their own copies.
 
@@ -366,20 +369,20 @@ directly.
 
 ## Shared runtime infrastructure
 
-OMPR means organiseMyProjects; OMP means organiseMyPhotos. Canonical runtime
-helpers live in `organiseMyProjects/`. Default scaffolds use that installed
+OMPR means myProjects; OMP means organiseMyPhotos. Canonical runtime
+helpers live in `myProjects/`. Default scaffolds use that installed
 package and declare it as a dependency. Add `--runtime` to create/update to
 deploy a managed `ompr/` copy instead; `--no-runtime` safely removes managed
 copies after migration checks. The choice is saved as `localRuntime` in
 `project/project.yaml` and defaults to false. Opted-in consumers import
 `from ompr.logUtils import getLogger`; default consumers import
-`from organiseMyProjects.logUtils import getLogger`. See the
+`from myProjects.logUtils import getLogger`. See the
 [deployment and migration guide](documentation/runtimeDeployment.md).
 Call `logUtils.runStart()` once after `setApplication()` and before the header
 to mark a new run with a blank line, `>` plus 80 hyphens plus `<`, and another
 blank line. Bash scripts can call `runStart` and `line` from `logUtils.sh`.
 For a plain console separator, call `logUtils.line()` after
-`from organiseMyProjects import logUtils` (or `from ompr import logUtils`
+`from myProjects import logUtils` (or `from ompr import logUtils`
 with local runtime enabled). It prints 80 hyphens and a newline
 directly to standard output and appends it to today's application log file,
 without using logging or adding prefixes. Call `setApplication()` first. Use the separator after the complete command
@@ -387,7 +390,7 @@ header and before any final summary.
 
 ## Sync agent instructions and managed guidance
 
-`organiseMyProjects` is the canonical source for shared agent guidance and
+`myProjects` is the canonical source for shared agent guidance and
 managed documentation. `syncAgentInstructions.py` distributes those managed
 files to eligible repositories.
 

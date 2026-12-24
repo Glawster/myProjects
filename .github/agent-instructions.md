@@ -1,4 +1,4 @@
-<!-- deployed from Glawster/organiseMyProjects release 0.5 -- do not edit directly -->
+<!-- deployed from Glawster/myProjects release 0.5 -- do not edit directly -->
 # Agent Instructions -- Master Development Guidelines (v2)
 
 ## Table of Contents
@@ -23,7 +23,7 @@
 
 These are master development guidelines for all projects.
 
-Before starting work, make sure the latest OMPR (organiseMyProjects) is installed.
+Before starting work, make sure the latest OMPR (myProjects) is installed.
 If the release in this file's `deployed from` header is older than the installed
 release, run `manageProject update` to preview the newer guidance and
 `manageProject update --confirm` to apply it.
@@ -385,15 +385,16 @@ Rules:
 
 ### Shared Runtime Modules
 
-OMPR means organiseMyProjects; OMP means organiseMyPhotos. Canonical runtime
-sources stay in `organiseMyProjects/`; do not create a sibling runtime package
-in that repository. OMPR tooling imports `organiseMyProjects.logUtils`.
+OMPR means myProjects (formerly organiseMyProjects); OMP means myPhotos
+(formerly organiseMyPhotos). Canonical runtime
+sources stay in `myProjects/`; do not create a sibling runtime package
+in that repository. OMPR tooling imports `myProjects.logUtils`.
 
-Consumer applications use the installed `organiseMyProjects` package by default.
+Consumer applications use the installed `myProjects` package by default.
 Install OMPR into the application's Conda environment with pip, and import the
 installed package:
 
-    from organiseMyProjects.logUtils import getLogger, setApplication
+    from myProjects.logUtils import getLogger, setApplication
 
 A local `ompr/` copy needs both of these: `.github/additional-instructions.md`
 states why that project needs one, and it is deployed through the `--runtime`
@@ -545,7 +546,7 @@ All CLI applications should:
 - Target Python 3.10+\
 - Use `pyproject.toml` as the authoritative packaged-Python dependency definition\
 - Use a project-specific camelCase Conda environment file and editable install\
-- Install OMPR (`organiseMyProjects`) into that Conda environment with pip, declared in `pyproject.toml`\
+- Install OMPR (`myProjects`) into that Conda environment with pip, declared in `pyproject.toml`\
 - Do not vendor a local `ompr/` runtime unless `.github/additional-instructions.md` states why that project needs a local copy and it is deployed through `--runtime`\
 - Do not make `requirements.txt` the primary dependency mechanism for new packaged projects\
 - Do not auto-install dependencies at runtime\
@@ -566,7 +567,7 @@ All CLI applications should:
 ### Logging Pattern (logUtils)
 
 Consumer applications and OMPR tooling use centralised logging from
-`organiseMyProjects.logUtils` by default. Opted-in local runtime consumers use
+`myProjects.logUtils` by default. Opted-in local runtime consumers use
 `ompr.logUtils` instead; adapt the following defaults to that explicit choice.
 Do not include "..." manually in log messages. logUtils owns prefixes/suffixes.
 
@@ -578,7 +579,7 @@ entry point (for example `<projectName>/__main__.py` or a declared CLI module).
 Use the project folder name unless there is a deliberate reason to override it:
 
     from pathlib import Path
-    from organiseMyProjects.logUtils import getLogger, setApplication
+    from myProjects.logUtils import getLogger, setApplication
 
     thisApplication = Path(__file__).parent.name
     setApplication(thisApplication)
@@ -597,7 +598,7 @@ Helper modules must not import `thisApplication` from the entry point and must n
 
 Use this pattern everywhere outside the entry point:
 
-    from organiseMyProjects.logUtils import getLogger
+    from myProjects.logUtils import getLogger
 
     logger = getLogger()
 
@@ -609,7 +610,7 @@ Initialise the application context before importing modules that rely on logging
 
 ``` python
 from pathlib import Path
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.logUtils import getLogger, line, runStart, setApplication
 
 thisApplication = Path(__file__).parent.name
 setApplication(thisApplication)
@@ -651,7 +652,7 @@ def main() -> None:
 Use this in helper modules (do not use `setApplication()` in helper modules):
 
 ``` python
-from organiseMyProjects.logUtils import getLogger
+from myProjects.logUtils import getLogger
 
 logger = getLogger()
 ```
@@ -684,7 +685,7 @@ The public `line()` helper is an explicit exception to module-level domainAction
 naming. Only entry points establish application context; helpers reuse it.
 
 ```python
-from organiseMyProjects import logUtils
+from myProjects import logUtils
 
 logUtils.setApplication("example")
 logger = logUtils.getLogger(includeConsole=True)
@@ -780,7 +781,7 @@ External dependencies must fail fast. Never silently replace `logUtils`:
 ``` python
 # Do not do this
 try:
-    from organiseMyProjects.logUtils import getLogger, setApplication
+    from myProjects.logUtils import getLogger, setApplication
 except Exception:
     import logging
 ```
@@ -788,7 +789,7 @@ except Exception:
 Use this instead:
 
 ``` python
-from organiseMyProjects.logUtils import getLogger
+from myProjects.logUtils import getLogger
 ```
 
 If `setApplication()` has not been called before `getLogger()` is used without an explicit name, the program must raise a `RuntimeError`. This is intentional.
@@ -798,7 +799,7 @@ Do not call `logging.basicConfig()` in application modules.
 #### `drawBox()` for prominent log entries
 
 ``` python
-from organiseMyProjects.logUtils import drawBox
+from myProjects.logUtils import drawBox
 
 drawBox("Sync complete\n3 updated, 0 failed", logger=logger)
 ```
@@ -817,8 +818,8 @@ silently fall back to a substitute logger.
 With the installed package (the default):
 
 ``` bash
-if ! runtimeRoot="$(python -c 'from importlib.resources import files; print(files("organiseMyProjects"))')"; then
-    printf "%s\n" "missing OMPR: install organiseMyProjects in the active environment" >&2
+if ! runtimeRoot="$(python -c 'from importlib.resources import files; print(files("myProjects"))')"; then
+    printf "%s\n" "missing OMPR: install myProjects in the active environment" >&2
     exit 1
 fi
 source "${runtimeRoot}/logUtils.sh"

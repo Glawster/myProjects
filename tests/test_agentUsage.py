@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyProjects import agentUsage as usage
+from myProjects import agentUsage as usage
 
 
 @pytest.mark.parametrize(
@@ -205,7 +205,7 @@ def testUsageCliProductionPath(tmp_path):
         [
             sys.executable,
             "-m",
-            "organiseMyProjects.agentSessions",
+            "myProjects.agentSessions",
             "--usage",
             "--quiet",
         ],
@@ -241,7 +241,7 @@ def testUsageCliProductionPath(tmp_path):
     "option", ["--all", "--claude", "--resume", "--history", "--full", "--search=work"]
 )
 def testUsageRejectsSessionOptions(option, monkeypatch):
-    from organiseMyProjects import agentSessions
+    from myProjects import agentSessions
 
     monkeypatch.setattr(sys, "argv", ["agentSessions", "--usage", option])
     with pytest.raises(SystemExit) as error:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # logUtils.sh — standard logging helper for bash scripts.
 #
-# Part of organiseMyProjects — the canonical shared tooling library.
+# Part of myProjects — the canonical shared tooling library.
 #
 # SOURCE this file; do not execute it directly:
 #   source "${applicationRoot}/ompr/logUtils.sh"

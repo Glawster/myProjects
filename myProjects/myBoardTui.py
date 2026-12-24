@@ -15,7 +15,7 @@ from textual.events import Click
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Button, Footer, Header, Label, ListItem, ListView, Static
 
-from organiseMyProjects.requirementBoard import (
+from myProjects.requirementBoard import (
     COLUMNS,
     Board,
     CheckFinding,

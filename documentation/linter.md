@@ -2,7 +2,7 @@
 
 ## Invocation
 
-The installed `organiseMyProjects` package is the single source of truth for
+The installed `myProjects` package is the single source of truth for
 linting. From any managed project, run:
 
 ```bash
@@ -21,7 +21,7 @@ the root directory and targets, then one line per linted file marked `PASSED`
 or `FAILED`, then each finding on its own line:
 
 ```text
-organiseMyProjects/manageProject.py:375: LOG-CASE-001 logger.info message should be lowercase: '...'
+myProjects/manageProject.py:375: LOG-CASE-001 logger.info message should be lowercase: '...'
 ```
 
 Paths are relative to the directory `runLinter` was run from, so terminals and

@@ -13,14 +13,14 @@ from unittest.mock import patch
 # Add the parent directory to the path so we can import the module
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from organiseMyProjects.managedContent import (
+from myProjects.managedContent import (
     DEPLOYMENT_COMMENT,
     POLICY_MANAGED_BLOCK_MERGE,
     POLICY_MANAGED_OVERWRITE,
     POLICY_PROJECT_OWNED_MISSING_ONLY,
     PYTHON_DEPLOYMENT_COMMENT,
 )
-from organiseMyProjects.manageProject import (
+from myProjects.manageProject import (
     FILE_OWNERSHIP,
     GITIGNORE_CONTENT,
     MAIN_PY_CONTENT,
@@ -39,22 +39,22 @@ from organiseMyProjects.manageProject import (
     createProject,
     updateProject,
 )
-from organiseMyProjects.manageProject import (
+from myProjects.manageProject import (
     _fileCopyIfNewer as _copy_if_newer,
 )
-from organiseMyProjects.manageProject import (
+from myProjects.manageProject import (
     _managedContentBuild as _build_managed_content,
 )
-from organiseMyProjects.manageProject import (
+from myProjects.manageProject import (
     _managedCopyUpdate as _update_managed_copy,
 )
-from organiseMyProjects.manageProject import (
+from myProjects.manageProject import (
     _textFileUpdate as _update_text_file,
 )
-from organiseMyProjects.manageProject import (
+from myProjects.manageProject import (
     main as createProjectMain,
 )
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 
 def assert_no_gui_scaffolds(projectPath: Path):
@@ -70,7 +70,7 @@ class TestCreateProject:
         projectPath = temp_dir / sample_project_name
 
         # Mock subprocess to avoid git/pre-commit dependencies
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         # Verify directory structure
@@ -90,7 +90,7 @@ class TestCreateProject:
         """Test that createProject creates core configuration files."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         # Verify core files exist
@@ -108,7 +108,7 @@ class TestCreateProject:
         """Test that createProject creates files with correct content."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         # Verify file contents
@@ -136,7 +136,7 @@ class TestCreateProject:
         """Test that createProject creates pytest.ini with the correct content."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         assert (projectPath / "pytest.ini").exists()
@@ -146,7 +146,7 @@ class TestCreateProject:
         """Test that createProject creates .vscode/settings.json with the correct content."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         assert (projectPath / ".vscode" / "settings.json").exists()
@@ -158,7 +158,7 @@ class TestCreateProject:
         """Test that only non-UI template files are copied by default."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         # Verify project-owned templates are copied while linters stay packaged.
@@ -183,7 +183,7 @@ class TestCreateProject:
         """Test that tkinter UI templates are copied only when requested."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath), includeUi=True)
 
         uiDir = projectPath / sample_project_name / "ui"
@@ -200,7 +200,7 @@ class TestCreateProject:
         """Test that Qt templates are copied only when requested."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath), includeQt=True)
 
         qtDir = projectPath / sample_project_name / "qt"
@@ -227,7 +227,7 @@ class TestCreateProject:
         """Test that agent guidelines are copied from the .github/ directory."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         agentGuidelines = projectPath / ".github" / "agent-instructions.md"
@@ -247,7 +247,7 @@ class TestCreateProject:
         """Test that Codex agent instructions are copied to the project root."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         agentFile = projectPath / "AGENTS.md"
@@ -259,7 +259,7 @@ class TestCreateProject:
         """Test that the shared repository layout is project documentation."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         layoutFile = projectPath / "documentation" / "repositoryLayout.md"
@@ -272,7 +272,7 @@ class TestCreateProject:
         """Test that the shared requirements guide is project documentation."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         guideFile = projectPath / "documentation" / "requirementsManagement.md"
@@ -290,7 +290,7 @@ class TestCreateProject:
     ):
         """New projects receive the managed workflow and discoverable pointers."""
         projectPath = temp_dir / sample_project_name
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         relativePath = "documentation/agentImplementationWorkflow.md"
@@ -307,7 +307,7 @@ class TestCreateProject:
         """Test that new projects receive the authoritative testing process."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         guideFile = projectPath / "documentation" / "testingProcess.md"
@@ -324,7 +324,7 @@ class TestCreateProject:
         """Test that the shared release guide is project documentation."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         guideFile = projectPath / "documentation" / "howToRelease.md"
@@ -335,7 +335,7 @@ class TestCreateProject:
         """Test that project creation scaffolds architecture, currentIncrement, project.yaml, and roadmap."""
         projectPath = temp_dir / sample_project_name
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         assert (projectPath / "documentation" / "architecture.md").exists()
@@ -416,7 +416,7 @@ class TestUpdateProject:
         projectPath = temp_dir / sample_project_name
         projectPath.mkdir()
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         # Verify only managed/context metadata is added; no test-code scaffold.
@@ -429,14 +429,12 @@ class TestUpdateProject:
 
     def testUpdateCanonicalOmpRepositoryIsNoOp(self, tmp_path):
         """OMP owns templates and must never deploy its scaffolds over itself."""
-        projectPath = tmp_path / "organiseMyProjects"
-        packagePath = projectPath / "organiseMyProjects"
+        projectPath = tmp_path / "myProjects"
+        packagePath = projectPath / "myProjects"
         packagePath.mkdir(parents=True)
         (packagePath / "manageProject.py").write_text("# canonical source\n")
         (projectPath / "syncAgentInstructions.py").write_text("# sync utility\n")
-        (projectPath / "pyproject.toml").write_text(
-            '[project]\nname = "organiseMyProjects"\n'
-        )
+        (projectPath / "pyproject.toml").write_text('[project]\nname = "myProjects"\n')
 
         updateProject(projectPath)
 
@@ -459,7 +457,7 @@ class TestUpdateProject:
         projectPath = temp_dir / sample_project_name
         projectPath.mkdir()
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         assert (projectPath / "pytest.ini").exists()
@@ -470,7 +468,7 @@ class TestUpdateProject:
         projectPath = temp_dir / sample_project_name
         projectPath.mkdir()
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         assert (projectPath / ".vscode" / "settings.json").exists()
@@ -587,7 +585,7 @@ class TestUpdateProject:
         projectPath.mkdir()
         (projectPath / "pytest.ini").write_text("[pytest]\ntestpaths = custom\n")
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         text = (projectPath / "pytest.ini").read_text()
@@ -604,7 +602,7 @@ class TestUpdateProject:
         (projectPath / ".vscode").mkdir()
         (projectPath / ".vscode" / "settings.json").write_text('{"old": true}')
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         text = (projectPath / ".vscode" / "settings.json").read_text()
@@ -666,7 +664,7 @@ class TestUpdateProject:
         customMainMenu = "print('custom ui')\n"
         (projectPath / "ui" / "mainMenu.py").write_text(customMainMenu)
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         assert (projectPath / "ui" / "mainMenu.py").read_text() == customMainMenu
@@ -679,7 +677,7 @@ class TestUpdateProject:
         customMain = "print('custom main')\n"
         (projectPath / "main.py").write_text(customMain)
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         assert (projectPath / "main.py").read_text() == customMain
@@ -704,9 +702,9 @@ class TestUtilityFunctions:
     def testBuildManagedContentCollapsesExistingReleaseMarkers(self):
         """Generated output contains one marker even when its source has several."""
         source = (
-            "<!-- deployed from Glawster/organiseMyProjects release 0.5 "
+            "<!-- deployed from Glawster/myProjects release 0.5 "
             "-- do not edit directly -->\n"
-            "<!-- deployed from Glawster/organiseMyProjects release 0.4 "
+            "<!-- deployed from Glawster/myProjects release 0.4 "
             "-- do not edit directly -->\n"
             "# Agent Instructions\n"
         )
@@ -714,7 +712,7 @@ class TestUtilityFunctions:
         content = _build_managed_content(source)
 
         assert content == DEPLOYMENT_COMMENT + "# Agent Instructions\n"
-        assert content.count("organiseMyProjects release") == 1
+        assert content.count("myProjects release") == 1
 
     def testCopyIfNewerNewFile(self, temp_dir):
         """Test copying when destination doesn't exist."""
@@ -793,7 +791,7 @@ class TestUpdateHelpers:
         dest = temp_dir / "destination.md"
         src.write_text("# Managed guide\n\nStable content.\n")
         oldContent = (
-            "<!-- deployed from Glawster/organiseMyProjects release 0.4 "
+            "<!-- deployed from Glawster/myProjects release 0.4 "
             "-- do not edit directly -->\n# Managed guide\n\nStable content.\n"
         )
         dest.write_text(oldContent)
@@ -810,7 +808,7 @@ class TestUpdateHelpers:
         src.write_text(body)
         oldContent = (
             "#!/usr/bin/env python3\n"
-            "# deployed from Glawster/organiseMyProjects release 0.4 "
+            "# deployed from Glawster/myProjects release 0.4 "
             "-- do not edit directly\n"
             'print("stable")\n'
         )
@@ -826,7 +824,7 @@ class TestUpdateHelpers:
         dest = temp_dir / "destination.md"
         src.write_text("# Managed guide\n\nNew content.\n")
         dest.write_text(
-            "<!-- deployed from Glawster/organiseMyProjects release 0.4 "
+            "<!-- deployed from Glawster/myProjects release 0.4 "
             "-- do not edit directly -->\n# Managed guide\n\nOld content.\n"
         )
 
@@ -840,9 +838,9 @@ class TestUpdateHelpers:
         dest = temp_dir / "destination.md"
         src.write_text("# Managed guide\n")
         dest.write_text(
-            "<!-- deployed from Glawster/organiseMyProjects release 0.5 "
+            "<!-- deployed from Glawster/myProjects release 0.5 "
             "-- do not edit directly -->\n"
-            "<!-- deployed from Glawster/organiseMyProjects release 0.4 "
+            "<!-- deployed from Glawster/myProjects release 0.4 "
             "-- do not edit directly -->\n"
             "# Managed guide\n"
         )
@@ -962,8 +960,8 @@ class TestCliFlags:
 
     def testMainLogsOmpVersion(self):
         """Test that manageProject records the running OMP release."""
-        with patch("organiseMyProjects.manageProject.getLogger") as getLogger:
-            with patch("organiseMyProjects.manageProject.createProject"):
+        with patch("myProjects.manageProject.getLogger") as getLogger:
+            with patch("myProjects.manageProject.createProject"):
                 with patch(
                     "sys.argv",
                     ["manageProject.py", "create", "--project", "demo"],
@@ -973,7 +971,7 @@ class TestCliFlags:
         getLogger.return_value.value.assert_called_once_with("OMP version", VERSION)
 
     def testMainPassesUiAndQtFlagsToCreateProject(self):
-        with patch("organiseMyProjects.manageProject.createProject") as mockCreate:
+        with patch("myProjects.manageProject.createProject") as mockCreate:
             with patch(
                 "sys.argv",
                 [
@@ -997,7 +995,7 @@ class TestCliFlags:
         )
 
     def testMainPassesQtFlagToUpdateProject(self):
-        with patch("organiseMyProjects.manageProject.updateProject") as mockUpdate:
+        with patch("myProjects.manageProject.updateProject") as mockUpdate:
             with patch(
                 "sys.argv",
                 ["manageProject.py", "update", "-qt", "--confirm"],
@@ -1013,8 +1011,8 @@ class TestCliFlags:
         )
 
     def testMainTreatsUpdateWordAsUpdateCommand(self):
-        with patch("organiseMyProjects.manageProject.updateProject") as mockUpdate:
-            with patch("organiseMyProjects.manageProject.createProject") as mockCreate:
+        with patch("myProjects.manageProject.updateProject") as mockUpdate:
+            with patch("myProjects.manageProject.createProject") as mockCreate:
                 with patch(
                     "sys.argv",
                     ["manageProject.py", "update", "--confirm"],
@@ -1031,7 +1029,7 @@ class TestCliFlags:
         )
 
     def testMainTreatsCreateWordAsCreateCommand(self):
-        with patch("organiseMyProjects.manageProject.createProject") as mockCreate:
+        with patch("myProjects.manageProject.createProject") as mockCreate:
             with patch(
                 "sys.argv",
                 ["manageProject.py", "create", "--project", "demo", "--confirm"],
@@ -1047,7 +1045,7 @@ class TestCliFlags:
         )
 
     def testMainPassesLegacyProjectFlagToCreateProject(self):
-        with patch("organiseMyProjects.manageProject.createProject") as mockCreate:
+        with patch("myProjects.manageProject.createProject") as mockCreate:
             with patch(
                 "sys.argv",
                 ["manageProject.py", "create", "--project", "demo", "--confirm"],
@@ -1063,7 +1061,7 @@ class TestCliFlags:
         )
 
     def testCreateProjectEntryPointInjectsCreateCommand(self):
-        with patch("organiseMyProjects.manageProject.createProject") as mockCreate:
+        with patch("myProjects.manageProject.createProject") as mockCreate:
             with patch(
                 "sys.argv",
                 ["createProject", "demo", "--confirm"],
@@ -1079,7 +1077,7 @@ class TestCliFlags:
         )
 
     def testMainPassesLegacyProjectFlagToUpdateProject(self):
-        with patch("organiseMyProjects.manageProject.updateProject") as mockUpdate:
+        with patch("myProjects.manageProject.updateProject") as mockUpdate:
             with patch(
                 "sys.argv",
                 ["manageProject.py", "update", "--project", "demo", "--confirm"],
@@ -1103,7 +1101,7 @@ class TestCliFlags:
         fakeSyncModule = types.SimpleNamespace(main=fakeSyncMain)
 
         with patch(
-            "organiseMyProjects.manageProject._loadSyncModule",
+            "myProjects.manageProject._loadSyncModule",
             return_value=fakeSyncModule,
         ):
             with patch(
@@ -1161,7 +1159,7 @@ class TestOwnershipPolicy:
 
     def testGeneratedMainImportsInstalledRuntimeLogging(self):
         assert (
-            "from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication"
+            "from myProjects.logUtils import getLogger, line, runStart, setApplication"
             in MAIN_PY_CONTENT
         )
         assert 'runStart()\n    logger.doing("main")\n    line()' in MAIN_PY_CONTENT
@@ -1233,9 +1231,9 @@ class TestImportAndPytestEvidence:
         env["HOME"] = str(home)
         env["PYTHONPATH"] = str(Path(__file__).parent.parent)
         script = (
-            "from organiseMyProjects.manageProject import createProject\n"
-            "from organiseMyProjects import runLinter\n"
-            "from organiseMyProjects.guiNamingLinter import lintFile\n"
+            "from myProjects.manageProject import createProject\n"
+            "from myProjects import runLinter\n"
+            "from myProjects.guiNamingLinter import lintFile\n"
             "print('imported')\n"
         )
         result = subprocess.run(
@@ -1253,7 +1251,7 @@ class TestImportAndPytestEvidence:
 
     def testGeneratedPytestIniIsLoadedByPytest(self, temp_dir, sample_project_name):
         projectPath = temp_dir / sample_project_name
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         testsPath = projectPath / "tests"

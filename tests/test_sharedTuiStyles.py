@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyProjects import manageProject
-from organiseMyProjects.managedContent import managedContentBody, managedContentBuild
+from myProjects import manageProject
+from myProjects.managedContent import managedContentBody, managedContentBuild
 
 THEME = Path(manageProject.TEMPLATE_DIR) / "myStyles.css"
 REQUIRES_TEXTUAL = pytest.mark.skipif(

@@ -3,32 +3,31 @@
 import re
 from pathlib import Path
 
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 DEPLOYMENT_COMMENT = (
-    f"<!-- deployed from Glawster/organiseMyProjects release {VERSION} "
+    f"<!-- deployed from Glawster/myProjects release {VERSION} "
     "-- do not edit directly -->\n"
 )
 PYTHON_DEPLOYMENT_COMMENT = (
-    f"# deployed from Glawster/organiseMyProjects release {VERSION} "
+    f"# deployed from Glawster/myProjects release {VERSION} "
     "-- do not edit directly\n"
 )
 SYNC_COMMENT = (
-    f"<!-- synced from Glawster/organiseMyProjects release {VERSION} "
+    f"<!-- synced from Glawster/myProjects release {VERSION} "
     "-- do not edit directly -->\n"
 )
 PYTHON_SYNC_COMMENT = (
-    f"# synced from Glawster/organiseMyProjects release {VERSION} "
-    "-- do not edit directly\n"
+    f"# synced from Glawster/myProjects release {VERSION} " "-- do not edit directly\n"
 )
 
-MARKER_PREFIXES = (
-    "<!-- deployed from Glawster/organiseMyProjects release ",
-    "<!-- synced from Glawster/organiseMyProjects release ",
-    "# deployed from Glawster/organiseMyProjects release ",
-    "# synced from Glawster/organiseMyProjects release ",
-    "/* deployed from Glawster/organiseMyProjects release ",
-    "/* synced from Glawster/organiseMyProjects release ",
+# Files deployed before the 0.11 rename carry the former repository name.
+SOURCE_NAMES = ("myProjects", "organiseMyProjects")
+MARKER_PREFIXES = tuple(
+    f"{opening} {operation} from Glawster/{name} release "
+    for name in SOURCE_NAMES
+    for opening in ("<!--", "#", "/*")
+    for operation in ("deployed", "synced")
 )
 
 MANAGED_BLOCK_BEGIN = "OMP-MANAGED-BEGIN"
@@ -73,7 +72,7 @@ def managedContentBuild(
     if suffix == ".css":
         operation = "synced" if sync else "deployed"
         return (
-            f"/* {operation} from Glawster/organiseMyProjects release {VERSION} "
+            f"/* {operation} from Glawster/myProjects release {VERSION} "
             "-- do not edit directly */\n" + sourceContent
         )
     marker = PYTHON_SYNC_COMMENT if sync else PYTHON_DEPLOYMENT_COMMENT

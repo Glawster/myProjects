@@ -3,8 +3,8 @@
 import subprocess
 from pathlib import Path
 
-from organiseMyProjects.manageProject import updateProject
-from organiseMyProjects.requirementNaming import requirementNamesCorrect
+from myProjects.manageProject import updateProject
+from myProjects.requirementNaming import requirementNamesCorrect
 
 _INDEX = """# Requirements
 

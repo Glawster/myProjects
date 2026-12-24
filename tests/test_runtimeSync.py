@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from organiseMyProjects import runtimeSync as sync
+from myProjects import runtimeSync as sync
 
 
 def testRuntimeDryRun(tmp_path: Path):
@@ -72,7 +72,7 @@ def testBlockedUnownedPackageAndLinks(tmp_path: Path):
 def testManifestAndShellPermissions(tmp_path: Path):
     import stat
 
-    from organiseMyProjects.manageProject import _pyprojectContentBuild
+    from myProjects.manageProject import _pyprojectContentBuild
 
     root = tmp_path / "consumer"
     root.mkdir()
@@ -96,7 +96,7 @@ def testConsumerImportsWithoutInstalledToolkit(tmp_path: Path):
     sync.runtimeSync(root, dryRun=False)
     command = (
         "import importlib.util; "
-        "assert importlib.util.find_spec('organiseMyProjects') is None; "
+        "assert importlib.util.find_spec('myProjects') is None; "
         "from ompr.logUtils import getLogger, setApplication; "
         "assert callable(getLogger) and callable(setApplication)"
     )
@@ -119,7 +119,7 @@ def testManifestRejectsUnexpectedModule():
 
 
 def testManageProjectCliRuntimeSync(tmp_path: Path):
-    from organiseMyProjects.manageProject import main
+    from myProjects.manageProject import main
 
     root = tmp_path / "consumer"
     root.mkdir()
@@ -130,7 +130,7 @@ def testManageProjectCliRuntimeSync(tmp_path: Path):
 
 
 def testUpdateProjectDeploysRuntime(tmp_path: Path):
-    from organiseMyProjects.manageProject import updateProject
+    from myProjects.manageProject import updateProject
 
     root = tmp_path / "consumer"
     root.mkdir()

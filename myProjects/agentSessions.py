@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any, Iterator, TypedDict
 from urllib.parse import unquote
 
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
-from organiseMyProjects.version import VERSION
+from myProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.version import VERSION
 
 
 class Session(TypedDict):
@@ -92,7 +92,7 @@ def main() -> int:
     # The picker owns the screen, so console logging would corrupt it.
     logger = getLogger(includeConsole=not args.resume, level=level)
     if args.usage:
-        from organiseMyProjects.agentUsage import allowanceCollect, allowanceLines
+        from myProjects.agentUsage import allowanceCollect, allowanceLines
 
         runStart()
         logger.doing("reading account availability")

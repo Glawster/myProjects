@@ -2,7 +2,7 @@
 
 import pytest
 
-from organiseMyProjects.manageProject import migrateProject, updateProject
+from myProjects.manageProject import migrateProject, updateProject
 
 
 @pytest.mark.parametrize(
@@ -83,7 +83,7 @@ def testOnboardingPreservesOwnedContextAndExplicitRole(tmp_path):
 
 
 def testRoleInferenceDoesNotLosePyprojectWhenSetupConfigExists(tmp_path):
-    from organiseMyProjects.manageProject import _projectRoleDetect
+    from myProjects.manageProject import _projectRoleDetect
 
     (tmp_path / "pyproject.toml").write_text('[project]\nname="example"\n')
     (tmp_path / "setup.cfg").write_text("[metadata]\nname=example\n")

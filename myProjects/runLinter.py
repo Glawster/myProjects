@@ -9,10 +9,10 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from organiseMyProjects.fixMarkup import markupFix
-from organiseMyProjects.guiNamingLinter import fileCheck, findingDescribe
-from organiseMyProjects.logUtils import line, runStart, setApplication
-from organiseMyProjects.version import VERSION
+from myProjects.fixMarkup import markupFix
+from myProjects.guiNamingLinter import fileCheck, findingDescribe
+from myProjects.logUtils import line, runStart, setApplication
+from myProjects.version import VERSION
 
 AUXILIARY_SOURCE_DIRS = ("ui", "qt", "tests")
 SKIP_PACKAGE_DIR_NAMES = frozenset(
@@ -450,7 +450,7 @@ def main() -> None:
 
     setApplication("runLinter")
     runStart()
-    print(f"organiseMyProjects runLinter {VERSION}")
+    print(f"myProjects runLinter {VERSION}")
     line()
 
     # Markup mode is intentionally isolated so markdown checks can be run

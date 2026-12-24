@@ -13,7 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from organiseMyProjects.logUtils import (
+from myProjects.logUtils import (
     _defaultLogDir,
     drawBox,
     getLogger,
@@ -30,7 +30,7 @@ class TestDefaultLogDir:
 
     def testGetLoggerCreatesNameSubdirAndDateFile(self, tmp_path, monkeypatch):
         """Test that getLogger uses applicationLogDir/{name}-{date}.log when name matches the application context."""
-        import organiseMyProjects.logUtils as logUtils
+        import myProjects.logUtils as logUtils
 
         appName = "testAppName"
         appLogDir = tmp_path / appName
@@ -407,7 +407,7 @@ class TestSemanticLogMethods:
 
 def testLineWritesDirectlyToConsoleAndApplicationLog(tmp_path, monkeypatch, capsys):
     """Separators append without formatting or invoking the logging machinery."""
-    from organiseMyProjects import logUtils
+    from myProjects import logUtils
 
     monkeypatch.setattr(logUtils, "thisApplication", "separatorTest")
     monkeypatch.setattr(logUtils, "_applicationLogDir", tmp_path)
@@ -428,7 +428,7 @@ def testLineWritesDirectlyToConsoleAndApplicationLog(tmp_path, monkeypatch, caps
 
 def testRunStartAppendsPlainMarker(tmp_path, monkeypatch, capsys):
     """Repeated runs retain their boundaries without involving logging."""
-    from organiseMyProjects import logUtils
+    from myProjects import logUtils
 
     monkeypatch.setattr(logUtils, "thisApplication", "runTest")
     monkeypatch.setattr(logUtils, "_applicationLogDir", tmp_path)

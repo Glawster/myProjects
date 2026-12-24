@@ -247,7 +247,7 @@ CHANGELOG_CONTENT = """# Changelog
 
 def readmeContentBuild(addonName: str, flavour: str = DEFAULT_FLAVOUR) -> str:
     """Return a new addon's README."""
-    from organiseMyProjects.managedSources import sourcesForRole
+    from myProjects.managedSources import sourcesForRole
 
     links = "\n".join(
         f"- [{target.stem}]({target.as_posix()})"

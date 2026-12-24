@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyProjects.requirementLayout import (
+from myProjects.requirementLayout import (
     layoutMigrate,
     requirementFilenameSuggest,
 )
@@ -265,7 +265,7 @@ def testMigrationIsIdempotent(tmp_path):
 
 def testGeneratedCacheReadmeIsIgnoredByDocumentationCheck(tmp_path):
     """Generated cache README files must not trigger DOC-005."""
-    from organiseMyProjects import agentCheck
+    from myProjects import agentCheck
 
     _write(tmp_path / "README.md", "# Project\n")
     _write(tmp_path / ".pytest_cache/README.md", "# pytest cache\n")
@@ -284,10 +284,10 @@ def testGeneratedCacheReadmeIsIgnoredByDocumentationCheck(tmp_path):
 def _scaffoldCreate(tmp_path: Path) -> Path:
     from unittest.mock import patch
 
-    from organiseMyProjects.manageProject import createProject
+    from myProjects.manageProject import createProject
 
     project = tmp_path / "layoutProject"
-    with patch("organiseMyProjects.manageProject.subprocess.run"):
+    with patch("myProjects.manageProject.subprocess.run"):
         createProject(str(project))
     return project
 
@@ -304,7 +304,7 @@ def testNewScaffoldUsesNamedIndexesWithoutNestedReadmes(tmp_path):
 
 def testNewScaffoldPassesLayoutChecks(tmp_path):
     """Requirement 004 criterion 16: check accepts a fresh scaffold's named indexes."""
-    from organiseMyProjects.agentCheck import AgentCheckValidator
+    from myProjects.agentCheck import AgentCheckValidator
 
     project = _scaffoldCreate(tmp_path)
     report = AgentCheckValidator(project).runAll()
@@ -314,7 +314,7 @@ def testNewScaffoldPassesLayoutChecks(tmp_path):
 
 def testNewScaffoldRequirementListingIsCheckedAgainstNamedIndex(tmp_path):
     """Check reads requirementsIndex.md when matching requirement files."""
-    from organiseMyProjects.agentCheck import AgentCheckValidator
+    from myProjects.agentCheck import AgentCheckValidator
 
     project = _scaffoldCreate(tmp_path)
     requirements = project / "project/requirements"
@@ -342,7 +342,7 @@ def testNewScaffoldRequirementListingIsCheckedAgainstNamedIndex(tmp_path):
 
 def testNewScaffoldNestedReadmeIsReported(tmp_path):
     """Check reports an OMPR-owned nested README mistake in a fresh scaffold."""
-    from organiseMyProjects.agentCheck import AgentCheckValidator
+    from myProjects.agentCheck import AgentCheckValidator
 
     project = _scaffoldCreate(tmp_path)
     _write(

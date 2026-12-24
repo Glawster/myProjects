@@ -2,6 +2,13 @@
 
 ## 0.11 development
 
+- The project, repository and package are renamed from organiseMyProjects to
+  myProjects. `organiseMyProjects` remains as a compatibility alias of the same
+  modules until every consumer has moved. To move a consumer: run
+  `pip uninstall organiseMyProjects`, install myProjects, then change imports
+  and the declared dependency. A dependency still written as
+  `organiseMyProjects @ git+...` works only when pinned to 0.11a10 or earlier.
+  Deployment markers and saved settings under the former name are still read.
 - `agentSessions --latest` shows only the newest session for each agent, from any
   directory.
 - Installed wheels contain the same role-aware managed guidance as source

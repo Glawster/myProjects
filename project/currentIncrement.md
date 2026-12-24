@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a10 — `agentSessions --latest`
+0.11a11 — package rename to myProjects
 
 ## Status
 
@@ -34,6 +34,8 @@ Other 0.11 requirements remain separate backlog obligations.
 - 0.11a9: the Black hook, development pin and scaffolds move together from
   25.1.0 to 26.10.1, the newest release that still supports Python 3.10.
 - 0.11a10: `agentSessions --latest` lists each agent's newest session overall.
+- 0.11a11: the package is renamed to myProjects with an organiseMyProjects
+  compatibility alias; consumers migrate one repository at a time.
 
 ## Verification
 

@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from organiseMyProjects import agentCheck, manageProject
-from organiseMyProjects.requirementsPromptIndex import promptIndexEnsure
+from myProjects import agentCheck, manageProject
+from myProjects.requirementsPromptIndex import promptIndexEnsure
 
 
 def _write(path: Path, content: str) -> None:

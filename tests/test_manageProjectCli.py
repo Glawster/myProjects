@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyProjects import manageProject, manageProjectCli
-from organiseMyProjects.manageProject import commandArgvExpand
+from myProjects import manageProject, manageProjectCli
+from myProjects.manageProject import commandArgvExpand
 
 
 def testCommandArgvExpandRewritesLegacyFlags():
@@ -22,9 +22,7 @@ def testCheckDefaultsToCurrentDirectory(monkeypatch, tmp_path: Path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["manageProject", "check"])
 
-    with patch(
-        "organiseMyProjects.agentCheck.checkProject", return_value=0
-    ) as checkProject:
+    with patch("myProjects.agentCheck.checkProject", return_value=0) as checkProject:
         assert manageProjectCli.main() == 0
 
     checkProject.assert_called_once_with(tmp_path, strict=False, verbose=False)
@@ -45,9 +43,7 @@ def testCheckAcceptsProjectAndStrictVerbose(monkeypatch, tmp_path: Path):
         ],
     )
 
-    with patch(
-        "organiseMyProjects.agentCheck.checkProject", return_value=1
-    ) as checkProject:
+    with patch("myProjects.agentCheck.checkProject", return_value=1) as checkProject:
         assert manageProjectCli.main() == 1
 
     checkProject.assert_called_once_with(projectPath, strict=True, verbose=True)
@@ -61,9 +57,7 @@ def testCheckAcceptsLegacyProjectOption(monkeypatch, tmp_path: Path):
         ["manageProject", "check", "--project", str(projectPath)],
     )
 
-    with patch(
-        "organiseMyProjects.agentCheck.checkProject", return_value=0
-    ) as checkProject:
+    with patch("myProjects.agentCheck.checkProject", return_value=0) as checkProject:
         assert manageProjectCli.main() == 0
 
     checkProject.assert_called_once_with(projectPath, strict=False, verbose=False)
@@ -82,9 +76,7 @@ def testLegacyCheckFlagStillWorks(monkeypatch, tmp_path: Path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["manageProject", "--check"])
 
-    with patch(
-        "organiseMyProjects.agentCheck.checkProject", return_value=0
-    ) as checkProject:
+    with patch("myProjects.agentCheck.checkProject", return_value=0) as checkProject:
         assert manageProjectCli.main() == 0
 
     checkProject.assert_called_once_with(tmp_path, strict=False, verbose=False)

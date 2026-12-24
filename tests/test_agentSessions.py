@@ -12,14 +12,14 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "agentSessions"
-COMMAND = [sys.executable, "-m", "organiseMyProjects.agentSessions"]
+COMMAND = [sys.executable, "-m", "myProjects.agentSessions"]
 SESSION_ID = "12345678-1234-1234-1234-123456789abc"
 
 
 @pytest.fixture
 def sessions(tmp_path, monkeypatch):
     """Load the command module against an isolated home."""
-    module = importlib.import_module("organiseMyProjects.agentSessions")
+    module = importlib.import_module("myProjects.agentSessions")
     monkeypatch.setattr(module, "HOME", tmp_path)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("COPILOT_HOME", str(tmp_path / ".copilot"))
@@ -600,15 +600,15 @@ def testDirectoryShowsFolderName(sessions):
     """The listing shows only the folder name; the row keeps the full path."""
     row = {
         "agent": "Codex",
-        "directory": "~/Source/organiseMyProjects",
+        "directory": "~/Source/myProjects",
         "session_id": SESSION_ID,
         "date": sessions.datetime.min,
         "title": "",
     }
     lines = sessions.tableLines([row, {**row, "directory": "~"}], terminal_width=120)
-    assert "organiseMyProjects" in lines[1] and "Source" not in lines[1]
+    assert "myProjects" in lines[1] and "Source" not in lines[1]
     assert "  ~  " in lines[2]
-    assert row["directory"] == "~/Source/organiseMyProjects"
+    assert row["directory"] == "~/Source/myProjects"
 
 
 def testAgentFlagsCombine(sessions, tmp_path, monkeypatch, capsys):
