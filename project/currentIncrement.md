@@ -2,7 +2,7 @@
 
 ## Increment
 
-0.11a9 — Black 26.10.1 across hook, pins and scaffolds
+0.11a10 — `agentSessions --latest`
 
 ## Status
 
@@ -33,6 +33,7 @@ Other 0.11 requirements remain separate backlog obligations.
   and 043 are added to the backlog.
 - 0.11a9: the Black hook, development pin and scaffolds move together from
   25.1.0 to 26.10.1, the newest release that still supports Python 3.10.
+- 0.11a10: `agentSessions --latest` lists each agent's newest session overall.
 
 ## Verification
 

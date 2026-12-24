@@ -389,6 +389,47 @@ def testSearchSelectsMatches(sessions, tmp_path, monkeypatch, capsys):
     assert "No local agent sessions found." in capsys.readouterr().out
 
 
+def testLatestPerAgentOverall(sessions, tmp_path, monkeypatch, capsys):
+    """--latest offers one session per agent, whichever directory it ran in."""
+    for name, stamp, folder, title in (
+        ("codex-here", 100, tmp_path, "raid"),
+        ("codex-elsewhere", 300, tmp_path / "other", "unrelated"),
+    ):
+        path = _fixtureWrite(
+            tmp_path / f".codex/sessions/rollout-{name}.jsonl",
+            json.dumps(
+                {"type": "session_meta", "payload": {"id": name, "cwd": str(folder)}}
+            ),
+        )
+        os.utime(path, (stamp, stamp))
+        with (tmp_path / ".codex/session_index.jsonl").open("a") as index:
+            index.write(json.dumps({"id": name, "thread_name": title}) + "\n")
+    claude = _fixtureWrite(
+        tmp_path / f".claude/projects/third/{SESSION_ID}.jsonl",
+        json.dumps({"cwd": str(tmp_path / "third")}),
+    )
+    os.utime(claude, (200, 200))
+
+    for options, expected in (
+        (["--latest"], [SESSION_ID, "codex-elsewhere"]),
+        (["--latest", "--all"], [SESSION_ID, "codex-elsewhere"]),
+        (["--latest", "--codex"], ["codex-elsewhere"]),
+        (["--latest", "--search", "raid"], ["codex-here"]),
+        (["--all"], [SESSION_ID, "codex-elsewhere", "codex-here"]),
+    ):
+        assert _offered(sessions, monkeypatch, *options) == expected
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", "--full"])
+    assert sessions.main() == 0
+    output = capsys.readouterr().out
+    assert "codex-elsewhere" in output and "codex-here" not in output
+
+    for conflict in ("--history", "--usage"):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", conflict])
+        with pytest.raises(SystemExit) as stopped:
+            sessions.main()
+        assert stopped.value.code == 2
+
+
 class FakeScreen:
     """Minimal curses screen: scripted keys in, drawn text and highlights out."""
 

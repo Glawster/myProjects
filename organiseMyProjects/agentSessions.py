@@ -79,11 +79,14 @@ def main() -> int:
         or args.agents
         or args.search is not None
         or args.history
+        or args.latest
         or args.full
     ):
         parser.error(
             "--usage cannot be combined with session listing or resume options"
         )
+    if args.latest and args.history:
+        parser.error("--latest cannot be combined with --history")
     if args.resume and not (sys.stdin.isatty() and sys.stdout.isatty()):
         parser.error("--resume needs an interactive terminal")
     # The picker owns the screen, so console logging would corrupt it.
@@ -102,13 +105,13 @@ def main() -> int:
     rows = sessionsCollect()
     if args.agents:
         rows = sessionsForAgents(rows, args.agents)
-    # Agent options always search every directory.
-    if not (args.all or args.agents):
+    # Agent options and --latest always search every directory.
+    if not (args.all or args.agents or args.latest):
         rows = sessionsForDirectory(rows, Path.cwd())
     if args.search is not None:
         rows = sessionsSearch(rows, args.search)
     if not args.history:
-        rows = sessionsLatest(rows)
+        rows = sessionsLatest(rows, perDirectory=not args.latest)
     rows = sessionsSort(rows)
     if args.resume:
         if not rows:
@@ -144,6 +147,9 @@ List only some agents, from every directory (flags combine):
   agentSessions --claude
   agentSessions --claude --codex --resume
 
+Show only the newest session each agent has, from any directory:
+  agentSessions --latest
+
 Find a session by title or directory:
   agentSessions --all --search migrateToRaid
 
@@ -175,6 +181,11 @@ Pick from a menu and resume in the session's directory:
         "--resume",
         action="store_true",
         help="choose a session from an arrow-key menu and resume it",
+    )
+    parser.add_argument(
+        "--latest",
+        action="store_true",
+        help="show only each agent's newest session, from any directory",
     )
     parser.add_argument(
         "--history",
@@ -244,12 +255,12 @@ def sessionsSearch(rows: list[Session], text: str) -> list[Session]:
     ]
 
 
-def sessionsLatest(rows: list[Session]) -> list[Session]:
-    """Select the most recent session for each agent and working directory."""
-    latest = {}
+def sessionsLatest(rows: list[Session], perDirectory: bool = True) -> list[Session]:
+    """Select each agent's most recent session, per working directory or overall."""
+    latest: dict[tuple[str, str], Session] = {}
 
     for row in rows:
-        key = (row["agent"], row["directory"])
+        key = (row["agent"], row["directory"] if perDirectory else "")
 
         old = latest.get(key)
         if old is None or row["date"] > old["date"]:

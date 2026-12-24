@@ -2,6 +2,8 @@
 
 ## 0.11 development
 
+- `agentSessions --latest` shows only the newest session for each agent, from any
+  directory.
 - Installed wheels contain the same role-aware managed guidance as source
   deployments and remote sync. Update and sync avoid provenance-only rewrites.
 - Environment merges preserve explicit Python pins and sequence style. Update

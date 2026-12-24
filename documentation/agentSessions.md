@@ -62,6 +62,7 @@ only. Each option widens or narrows that:
 | Option | Effect |
 | --- | --- |
 | `--all` | Include sessions from every folder |
+| `--latest` | Show only each agent's newest session, whichever folder it ran in |
 | `--history` | Include older sessions, not just the latest per agent and folder |
 | `--search TEXT` | Keep sessions whose title or folder contains TEXT, in any case |
 | `--claude`, `--codex`, `--copilot`, `--grok` | Keep only those agents' sessions, from every folder |
@@ -71,6 +72,7 @@ Options combine. Some common combinations:
 
 ```bash
 agentSessions --all                          # latest session per agent in every folder
+agentSessions --latest                       # newest session per agent, anywhere
 agentSessions --history                      # every session in this folder
 agentSessions --all --history                # everything
 agentSessions --claude                       # Claude sessions in every folder
@@ -82,8 +84,12 @@ The agent options add up: `--claude --grok` shows both agents. They always
 search every folder, so `--all` is not needed with them, and combining the two
 is refused.
 
-`--search` only looks in the current folder unless you add `--all` or an agent
-option. It is applied before the latest session is picked, so you see the newest
+`--latest` also searches every folder and lists at most one row per agent. It
+combines with the agent options, `--search` and `--resume`, but not with
+`--history`.
+
+`--search` only looks in the current folder unless you add `--all`, `--latest`
+or an agent option. It is applied before the latest session is picked, so you see the newest
 *matching* session per agent and folder; add `--history` to see every match.
 
 "This folder" means exactly the folder you are in, after following symlinks.
@@ -138,7 +144,7 @@ separate path and URL permissions still apply.
 | --- | --- |
 | 0 | Listing shown, session resumed, menu cancelled, or nothing to show |
 | 1 | A session could not be resumed, or the output was closed early (for example by `\| head`) |
-| 2 | Invalid options, `--all` with an agent option, or `--resume` without a terminal |
+| 2 | Invalid options, `--all` with an agent option, `--latest` with `--history`, or `--resume` without a terminal |
 
 `No local agent sessions found.` means nothing matched; try `--all` or fewer
 filters. `--quiet` hides the start and finish messages and `--verbose` adds
@@ -179,8 +185,8 @@ the menu, resuming, malformed input and read failures.
 
 Run `agentSessions --usage` to compare account allowances without listing or
 resuming sessions. Use `--quiet` to suppress lifecycle messages or `--verbose`
-for the existing logging mode. Session options such as `--all`, `--history`,
-`--search`, agent filters and `--resume` cannot be combined with `--usage`.
+for the existing logging mode. Session options such as `--all`, `--latest`,
+`--history`, `--search`, agent filters and `--resume` cannot be combined with `--usage`.
 
 Every percentage means **available/remaining**, including `0%` for an exhausted
 allowance. Used percentages are converted with `100 - used`; remaining
