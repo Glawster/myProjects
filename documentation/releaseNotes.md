@@ -3,7 +3,8 @@
 ## 0.11 development
 
 - `agentSessions --latest` shows each agent's newest session in every location it
-  was used. A folder and a symlink to it count as one location.
+  was used. A folder and a symlink to it count as one location. `--recap`
+  adds the recap Claude or Grok recorded for each listed session.
 - Installed wheels contain the same role-aware managed guidance as source
   deployments and remote sync. Update and sync avoid provenance-only rewrites.
 - Environment merges preserve explicit Python pins and sequence style. Update
