@@ -389,11 +389,18 @@ def testSearchSelectsMatches(sessions, tmp_path, monkeypatch, capsys):
     assert "No local agent sessions found." in capsys.readouterr().out
 
 
-def testLatestPerAgentOverall(sessions, tmp_path, monkeypatch, capsys):
-    """--latest offers one session per agent, whichever directory it ran in."""
+def testLatestPerAgentAndLocation(sessions, tmp_path, monkeypatch, capsys):
+    """--latest offers one session per agent for every location, links included."""
+    project, documents = tmp_path / "project", tmp_path / "Documents"
+    project.mkdir()
+    documents.mkdir()
+    (tmp_path / "formerName").symlink_to(project)
+    index = []
     for name, stamp, folder, title in (
-        ("codex-here", 100, tmp_path, "raid"),
-        ("codex-elsewhere", 300, tmp_path / "other", "unrelated"),
+        ("project-old", 100, project, "raid"),
+        ("former-name", 150, tmp_path / "formerName", "unrelated"),
+        ("project-new", 200, project, "unrelated"),
+        ("documents", 300, documents, "unrelated"),
     ):
         path = _fixtureWrite(
             tmp_path / f".codex/sessions/rollout-{name}.jsonl",
@@ -402,26 +409,25 @@ def testLatestPerAgentOverall(sessions, tmp_path, monkeypatch, capsys):
             ),
         )
         os.utime(path, (stamp, stamp))
-        with (tmp_path / ".codex/session_index.jsonl").open("a") as index:
-            index.write(json.dumps({"id": name, "thread_name": title}) + "\n")
-    claude = _fixtureWrite(
-        tmp_path / f".claude/projects/third/{SESSION_ID}.jsonl",
-        json.dumps({"cwd": str(tmp_path / "third")}),
+        index.append(json.dumps({"id": name, "thread_name": title}))
+    _fixtureWrite(tmp_path / ".codex/session_index.jsonl", "\n".join(index))
+    _fixtureWrite(
+        tmp_path / f".claude/projects/project/{SESSION_ID}.jsonl",
+        json.dumps({"cwd": str(project)}),
     )
-    os.utime(claude, (200, 200))
 
     for options, expected in (
-        (["--latest"], [SESSION_ID, "codex-elsewhere"]),
-        (["--latest", "--all"], [SESSION_ID, "codex-elsewhere"]),
-        (["--latest", "--codex"], ["codex-elsewhere"]),
-        (["--latest", "--search", "raid"], ["codex-here"]),
-        (["--all"], [SESSION_ID, "codex-elsewhere", "codex-here"]),
+        (["--latest"], [SESSION_ID, "documents", "project-new"]),
+        (["--latest", "--all"], [SESSION_ID, "documents", "project-new"]),
+        (["--latest", "--codex"], ["documents", "project-new"]),
+        (["--latest", "--search", "raid"], ["project-old"]),
     ):
         assert _offered(sessions, monkeypatch, *options) == expected
     monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", "--full"])
     assert sessions.main() == 0
     output = capsys.readouterr().out
-    assert "codex-elsewhere" in output and "codex-here" not in output
+    assert "project-new" in output and "documents" in output
+    assert "project-old" not in output and "former-name" not in output
 
     for conflict in ("--history", "--usage"):
         monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest", conflict])
