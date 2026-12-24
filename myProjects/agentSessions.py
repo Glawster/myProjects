@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import sys
+import textwrap
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator, TypedDict
@@ -25,6 +26,7 @@ class Session(TypedDict):
     directory: str
     session_id: str
     title: str
+    recap: str
 
 
 HOME = Path.home()
@@ -37,6 +39,12 @@ CLAUDE_TITLES = (
     ("summary", "summary"),
     ("last-prompt", "lastPrompt"),
 )
+
+
+# Claude records a recap when the user steps away; the newest one is shown.
+CLAUDE_RECAP = '"subtype":"away_summary"'
+# Its closing hint, such as "(disable recaps in /config)", varies by version.
+RECAP_HINT_RE = re.compile(r"\s*\([^()]*recaps in /config\)\s*$")
 
 
 # Each agent's resume syntax and permission policy, verified against CLI help.
@@ -80,6 +88,7 @@ def main() -> int:
         or args.search is not None
         or args.history
         or args.latest
+        or args.recap
         or args.full
     ):
         parser.error(
@@ -87,6 +96,8 @@ def main() -> int:
         )
     if args.latest and args.history:
         parser.error("--latest cannot be combined with --history")
+    if args.recap and args.resume:
+        parser.error("--recap cannot be combined with --resume")
     if args.resume and not (sys.stdin.isatty() and sys.stdout.isatty()):
         parser.error("--resume needs an interactive terminal")
     # The picker owns the screen, so console logging would corrupt it.
@@ -125,7 +136,7 @@ def main() -> int:
     runStart()
     logger.doing("listing local agent sessions")
     line()
-    tablePrint(rows, full_ids=args.full)
+    tablePrint(rows, full_ids=args.full, recaps=args.recap)
     line()
     logger.value("sessions", len(rows))
     logger.done("session listing complete")
@@ -149,6 +160,7 @@ List only some agents, from every directory (flags combine):
 
 Show each agent's newest session in every location it was used:
   agentSessions --latest
+  agentSessions --latest --recap
 
 Find a session by title or directory:
   agentSessions --all --search migrateToRaid
@@ -191,6 +203,11 @@ Pick from a menu and resume in the session's directory:
         "--history",
         action="store_true",
         help="include older sessions as well as the latest",
+    )
+    parser.add_argument(
+        "--recap",
+        action="store_true",
+        help="show each listed session's recorded recap (Claude and Grok)",
     )
     parser.add_argument(
         "--search",
@@ -373,14 +390,34 @@ def tableLines(
     return lines
 
 
-def tablePrint(rows: list[Session], full_ids: bool = False) -> None:
+def recapLines(row: Session, terminal_width: int, indent: int = 4) -> list[str]:
+    """Wrap one session's recap for display beneath its row."""
+    text = " ".join(row["recap"].split()) or "(no recap recorded)"
+    margin = " " * indent
+    return textwrap.wrap(
+        text,
+        width=max(40, terminal_width),
+        initial_indent=margin,
+        subsequent_indent=margin,
+    )
+
+
+def tablePrint(
+    rows: list[Session], full_ids: bool = False, recaps: bool = False
+) -> None:
     """Render a terminal-width-aware listing without changing session records."""
     if not rows:
         print("No local agent sessions found.")
         return
 
-    for text in tableLines(sessionsSort(rows), full_ids):
+    rows = sessionsSort(rows)
+    header, *lines = tableLines(rows, full_ids)
+    print(header)
+    width = shutil.get_terminal_size(fallback=(120, 24)).columns
+    for row, text in zip(rows, lines, strict=True):
         print(text)
+        if recaps:
+            print("\n".join(recapLines(row, width)), end="\n\n")
 
 
 ## utilities
@@ -406,23 +443,21 @@ def _claudeCollect(rows: list[Session]) -> None:
             None,
         )
 
-        _sessionAppend(
-            rows,
-            "Claude",
-            _fileDate(path),
-            cwd,
-            session_id,
-            _claudeTitle(path),
-        )
+        title, recap = _claudeDetails(path)
+        _sessionAppend(rows, "Claude", _fileDate(path), cwd, session_id, title, recap)
 
 
-def _claudeTitle(path: Path) -> str | None:
-    """Return the best title, decoding only title records from large transcripts."""
+def _claudeDetails(path: Path) -> tuple[str | None, str | None]:
+    """Return the best title and newest recap, decoding only the records needed."""
+    recap = None
     found: dict[str, str] = {}
     markers = {f'"type":"{kind}"': (kind, key) for kind, key in CLAUDE_TITLES}
     try:
         with path.open("r", encoding="utf-8", errors="replace") as stream:
             for record in stream:
+                if CLAUDE_RECAP in record:
+                    recap = _claudeRecap(record) or recap
+                    continue
                 match = next((m for m in markers if m in record), None)
                 if match is None:
                     continue
@@ -436,7 +471,22 @@ def _claudeTitle(path: Path) -> str | None:
                         found[kind] = value
     except OSError as error:
         _warningReport(f"cannot read session title: {path}: {error}")
-    return next((found[kind] for kind, _ in CLAUDE_TITLES if kind in found), None)
+    title = next((found[kind] for kind, _ in CLAUDE_TITLES if kind in found), None)
+    return title, recap
+
+
+def _claudeRecap(record: str) -> str | None:
+    """Return the text of a genuine recap record, without its settings hint."""
+    try:
+        obj = json.loads(record)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(obj, dict) or obj.get("subtype") != "away_summary":
+        return None
+    content = obj.get("content")
+    if not isinstance(content, str):
+        return None
+    return RECAP_HINT_RE.sub("", content).strip() or None
 
 
 def _codexCollect(rows: list[Session]) -> None:
@@ -582,17 +632,15 @@ def _grokCollect(rows: list[Session]) -> None:
                     break
 
             summary = session_dir / "summary.json"
+            details = _jsonFirst(summary) if summary.exists() else None
             _sessionAppend(
                 rows,
                 "Grok",
                 _fileDate(date_source),
                 cwd,
                 session_id,
-                (
-                    _jsonFind(_jsonFirst(summary), ("session_summary",))
-                    if summary.exists()
-                    else None
-                ),
+                _jsonFind(details, ("session_summary",)),
+                _jsonFind(details, ("last_recap", "last_turn_summary")),
             )
 
 
@@ -723,6 +771,7 @@ def _sessionAppend(
     directory: str | None,
     session_id: str | None,
     title: str | None = None,
+    recap: str | None = None,
 ) -> None:
     if not isinstance(session_id, str) or not session_id:
         return
@@ -734,6 +783,7 @@ def _sessionAppend(
             "directory": _pathShorten(directory),
             "session_id": session_id,
             "title": title if isinstance(title, str) else "",
+            "recap": recap if isinstance(recap, str) else "",
         }
     )
 

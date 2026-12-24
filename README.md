@@ -260,6 +260,7 @@ from a menu. It never edits session stores. See the
 agentSessions
 agentSessions --all --search raid
 agentSessions --latest   # newest session per agent in every location
+agentSessions --latest --recap    # with each session's recorded recap
 agentSessions --claude
 agentSessions --usage    # account capacity remaining across agents
 agentSessions --resume

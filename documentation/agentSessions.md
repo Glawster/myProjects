@@ -63,6 +63,7 @@ only. Each option widens or narrows that:
 | --- | --- |
 | `--all` | Include sessions from every folder |
 | `--latest` | Show each agent's newest session in every folder it was used in |
+| `--recap` | Show each listed session's recap beneath its row |
 | `--history` | Include older sessions, not just the latest per agent and folder |
 | `--search TEXT` | Keep sessions whose title or folder contains TEXT, in any case |
 | `--claude`, `--codex`, `--copilot`, `--grok` | Keep only those agents' sessions, from every folder |
@@ -73,6 +74,7 @@ Options combine. Some common combinations:
 ```bash
 agentSessions --all                          # latest session per agent in every folder
 agentSessions --latest                       # newest session per agent and folder, anywhere
+agentSessions --latest --recap               # the same, with each session's recap
 agentSessions --history                      # every session in this folder
 agentSessions --all --history                # everything
 agentSessions --claude                       # Claude sessions in every folder
@@ -89,6 +91,12 @@ Claude used in a project and in `~/Documents` gives two rows. A folder and a
 symlink to it count as one. It shows the same rows as `--all` alone, but also
 combines with the agent options, `--search` and `--resume`. It is refused with
 `--history`.
+
+`--recap` prints the newest recap the agent itself recorded: Claude's away recap,
+or Grok's last recap or last-turn summary. It can be older than the session's last
+activity. Codex and Copilot record none, so their rows, and any session without
+one, show `(no recap recorded)`. It works with every listing option but not with
+`--resume`.
 
 `--search` only looks in the current folder unless you add `--all`, `--latest`
 or an agent option. It is applied before the latest session is picked, so you see the newest
@@ -146,7 +154,7 @@ separate path and URL permissions still apply.
 | --- | --- |
 | 0 | Listing shown, session resumed, menu cancelled, or nothing to show |
 | 1 | A session could not be resumed, or the output was closed early (for example by `\| head`) |
-| 2 | Invalid options, `--all` with an agent option, `--latest` with `--history`, or `--resume` without a terminal |
+| 2 | Invalid options, `--all` with an agent option, `--latest` with `--history`, `--recap` with `--resume`, or `--resume` without a terminal |
 
 `No local agent sessions found.` means nothing matched; try `--all` or fewer
 filters. `--quiet` hides the start and finish messages and `--verbose` adds
@@ -188,7 +196,7 @@ the menu, resuming, malformed input and read failures.
 Run `agentSessions --usage` to compare account allowances without listing or
 resuming sessions. Use `--quiet` to suppress lifecycle messages or `--verbose`
 for the existing logging mode. Session options such as `--all`, `--latest`,
-`--history`, `--search`, agent filters and `--resume` cannot be combined with `--usage`.
+`--history`, `--recap`, `--search`, agent filters and `--resume` cannot be combined with `--usage`.
 
 Every percentage means **available/remaining**, including `0%` for an exhausted
 allowance. Used percentages are converted with `100 - used`; remaining

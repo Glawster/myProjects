@@ -356,7 +356,10 @@ def testTitleLayout(sessions, monkeypatch, capsys):
     assert lines[1].endswith("…") and "multi line x" in lines[1]
     assert len(lines[1]) <= 80
     assert sessions._textClip("abcdef", 4) == "abc…"
-    assert sessions._claudeTitle(Path("/nonexistent/session.jsonl")) is None
+    assert sessions._claudeDetails(Path("/nonexistent/session.jsonl")) == (
+        None,
+        None,
+    )
 
 
 def testSearchSelectsMatches(sessions, tmp_path, monkeypatch, capsys):
@@ -434,6 +437,72 @@ def testLatestPerAgentAndLocation(sessions, tmp_path, monkeypatch, capsys):
         with pytest.raises(SystemExit) as stopped:
             sessions.main()
         assert stopped.value.code == 2
+
+
+def testRecapShownPerSession(sessions, tmp_path, monkeypatch, capsys):
+    """--recap prints the newest stored recap, and says when there is none."""
+
+    def recap(text, **changes):
+        record = {"type": "system", "subtype": "away_summary", "content": text}
+        return json.dumps({**record, **changes}, separators=(",", ":"))
+
+    cwd = str(tmp_path)
+    _fixtureWrite(
+        tmp_path / f".claude/projects/work/{SESSION_ID}.jsonl",
+        "\n".join(
+            [
+                json.dumps({"cwd": cwd}),
+                recap("Earlier recap (turn off recaps in /config)"),
+                recap("Newest recap " + "word " * 40 + "(disable recaps in /config)"),
+                recap(None),
+                recap("quoted", subtype="other", nested={"subtype": "away_summary"}),
+                '{"subtype":"away_summary" broken',
+            ]
+        ),
+    )
+    for number, details in enumerate(
+        (
+            {"last_recap": "Grok recap", "last_turn_summary": "Grok turn"},
+            {"last_turn_summary": "Only the turn"},
+        )
+    ):
+        session = SESSION_ID[:-1] + str(number)
+        _fixtureWrite(
+            tmp_path / f".grok/sessions/{quote(cwd, safe='')}/{session}/summary.json",
+            json.dumps(details),
+        )
+    _fixtureWrite(
+        tmp_path / ".codex/sessions/rollout-one.jsonl",
+        json.dumps({"type": "session_meta", "payload": {"id": "codex", "cwd": cwd}}),
+    )
+    monkeypatch.setenv("COLUMNS", "80")
+
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--history", "--recap"])
+    assert sessions.main() == 0
+    output = capsys.readouterr().out
+    assert "    Newest recap word" in output and "Earlier recap" not in output
+    assert "disable recaps" not in output and "quoted" not in output
+    assert "    Grok recap\n" in output and "Grok turn" not in output
+    assert "    Only the turn\n" in output
+    assert output.count("(no recap recorded)") == 1
+    assert max(len(text) for text in output.splitlines() if "word" in text) <= 80
+
+    monkeypatch.setattr(sys, "argv", [SCRIPT, "--latest"])
+    assert sessions.main() == 0
+    assert "recap" not in capsys.readouterr().out
+
+    for conflict in ("--resume", "--usage"):
+        monkeypatch.setattr(sys, "argv", [SCRIPT, "--recap", conflict])
+        with pytest.raises(SystemExit) as stopped:
+            sessions.main()
+        assert stopped.value.code == 2
+
+
+@pytest.mark.parametrize("hint", ["disable", "turn off"])
+def testRecapHintRemoved(sessions, hint):
+    content = f"Next (optional) step. ({hint} recaps in /config)"
+    record = json.dumps({"subtype": "away_summary", "content": content})
+    assert sessions._claudeRecap(record) == "Next (optional) step."
 
 
 class FakeScreen:
