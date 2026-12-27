@@ -6,7 +6,7 @@ Command routing lives with the project-management implementation so
 
 import sys
 
-from organiseMyProjects import manageProject
+from myProjects import manageProject
 
 
 def main() -> int:

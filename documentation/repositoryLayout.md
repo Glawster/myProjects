@@ -1,4 +1,4 @@
-<!-- deployed from Glawster/organiseMyProjects release 0.6 -- do not edit directly -->
+<!-- deployed from Glawster/myProjects release 0.6 -- do not edit directly -->
 # Repository layout
 
 This managed guide defines the standard OMP repository structure and where new
@@ -292,12 +292,12 @@ review. Dry-run reports intended operations without modifying files.
 
 ## Shared runtime infrastructure
 
-OMPR means organiseMyProjects; OMP means organiseMyPhotos. Canonical runtime
-sources stay in `organiseMyProjects/`; do not add a sibling runtime package
-in the organiseMyProjects repository. OMPR tooling imports canonical helpers
+OMPR means myProjects; OMP means organiseMyPhotos. Canonical runtime
+sources stay in `myProjects/`; do not add a sibling runtime package
+in the myProjects repository. OMPR tooling imports canonical helpers
 from that package.
 
-Consumer applications normally use the installed `organiseMyProjects` package.
+Consumer applications normally use the installed `myProjects` package.
 Install that package into the Conda environment with pip. A local `ompr/` copy
 is allowed only when `.github/additional-instructions.md` states why that
 project needs one. Explicit `--runtime` opt-in deploys a managed `ompr/` package

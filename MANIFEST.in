@@ -9,11 +9,12 @@ include documentation/agentImplementationWorkflow.md
 include documentation/wowAddon.md
 include documentation/releaseNotes.md
 include pyproject.toml
-include organiseMyProjectsEnvironment.yml
+include myProjectsEnvironment.yml
+include myProjects/logUtils.sh
 include organiseMyProjects/logUtils.sh
-include organiseMyProjects/myStyles.css
-recursive-include organiseMyProjects/ui *.py
-recursive-include organiseMyProjects/qt *.py
+include myProjects/myStyles.css
+recursive-include myProjects/ui *.py
+recursive-include myProjects/qt *.py
 include documentation/tuiStyling.md
 include documentation/runtimeDeployment.md
 include .github/CLAUDE.md

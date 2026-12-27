@@ -494,7 +494,7 @@ def changeApply(changes: tuple[TextChange, ...]) -> None:
 
 def checkFindingsLoad(root: Path) -> tuple[CheckFinding, ...]:
     """Run manageProject's repository checks and return the findings."""
-    from organiseMyProjects.agentCheck import AgentCheckValidator
+    from myProjects.agentCheck import AgentCheckValidator
 
     report = AgentCheckValidator(root.resolve()).runAll()
     return tuple(
@@ -587,7 +587,7 @@ def lintSelect(
 
 def lintSnapshotLoad(root: Path) -> LintSnapshot:
     """Lint the project and return the summary plus each finding."""
-    from organiseMyProjects.runLinter import lintTargetsCollect
+    from myProjects.runLinter import lintTargetsCollect
 
     result = lintTargetsCollect([str(root.resolve())])
     findings = tuple(
@@ -747,7 +747,17 @@ def _branchNames(root: Path) -> list[str]:
 
 def _branchVersion(root: Path, branch: str, current: str) -> str | None:
     """Return the OMP package version stored at one branch revision."""
-    path = root / "organiseMyProjects" / "version.py"
+    # Branches cut before the 0.11 rename keep the package under its former name.
+    for package in ("myProjects", "organiseMyProjects"):
+        version = _packageVersion(root, f"{package}/version.py", branch, current)
+        if version is not None:
+            return version
+    return None
+
+
+def _packageVersion(root: Path, name: str, branch: str, current: str) -> str | None:
+    """Return the version recorded in one metadata file at a branch revision."""
+    path = root / name
     if branch == current:
         try:
             shown = path.read_text(encoding="utf-8")
@@ -755,9 +765,7 @@ def _branchVersion(root: Path, branch: str, current: str) -> str | None:
             return None
     else:
         try:
-            completed = _gitRun(
-                root, ["show", f"{branch}:organiseMyProjects/version.py"]
-            )
+            completed = _gitRun(root, ["show", f"{branch}:{name}"])
         except UnicodeError:
             # Git succeeded but the metadata is not readable text. Keep the
             # branch visible and report its version as unavailable.

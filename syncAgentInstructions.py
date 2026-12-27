@@ -2,7 +2,7 @@
 """
 syncAgentInstructions.py
 
-Syncs canonical instruction files from organiseMyProjects
+Syncs canonical instruction files from myProjects
 out to all other Glawster repos that use the shared template.
 
 Default mode is dry-run; use --confirm to actually push changes.
@@ -23,19 +23,19 @@ from typing import Optional
 
 import requests
 
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
-from organiseMyProjects.managedContent import (
+from myProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.managedContent import (
     managedContentBody,
     managedContentBuild,
 )
-from organiseMyProjects.managedSources import (
+from myProjects.managedSources import (
     ADDON_ONLY,
     MANAGED_SOURCES,
     sourceApplies,
     sourcePath,
 )
-from organiseMyProjects.runtimeDeployment import runtimeFiles
-from organiseMyProjects.runtimePreference import (
+from myProjects.runtimeDeployment import runtimeFiles
+from myProjects.runtimePreference import (
     PREFERENCE_PATH,
     SCAN_EXCLUDED,
     SCAN_SUFFIXES,
@@ -44,7 +44,7 @@ from organiseMyProjects.runtimePreference import (
     runtimeManaged,
     runtimeReconcile,
 )
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -61,8 +61,10 @@ SYNC_SPECS = [
 ]
 API_BASE = "https://api.github.com"
 REPO_OWNER = "Glawster"
-SOURCE_REPO = f"{REPO_OWNER}/organiseMyProjects"
-CONFIG_PATH = (
+SOURCE_REPO = f"{REPO_OWNER}/myProjects"
+CONFIG_PATH = Path.home() / ".config" / "myProjects" / "syncAgentInstructions.json"
+# Read when CONFIG_PATH is absent; settings saved before the 0.11 rename live here.
+LEGACY_CONFIG_PATH = (
     Path.home() / ".config" / "organiseMyProjects" / "syncAgentInstructions.json"
 )
 
@@ -74,6 +76,8 @@ CONFIG_PATH = (
 
 def configLoadToken(configPath: Path = CONFIG_PATH) -> str:
     """Return the stored GitHub token, or an empty string if unavailable."""
+    if configPath == CONFIG_PATH and not configPath.exists():
+        configPath = LEGACY_CONFIG_PATH
     try:
         data = json.loads(configPath.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError, OSError):
@@ -277,7 +281,7 @@ def createPullRequest(repo: str, branch: str, base: str, headers: dict) -> dict:
     payload = {
         "title": "Sync shared agent instructions",
         "body": (
-            "Automated sync from `Glawster/organiseMyProjects`.\n\n"
+            "Automated sync from `Glawster/myProjects`.\n\n"
             "This pull request was created by `syncAgentInstructions.py`."
         ),
         "head": branch,

@@ -1,4 +1,4 @@
-# 025: myProjects repository portfolio
+# 025: myPortfolio repository portfolio
 
 ## Status
 
@@ -6,7 +6,7 @@ ToDo
 
 ## Outcome
 
-As a developer maintaining many repositories, I need a `myProjects`
+As a developer maintaining many repositories, I need a `myPortfolio`
 portfolio dashboard above `myBoard`, so that I can see which projects need
 attention and navigate directly into a project's requirements and working
 environment.
@@ -23,7 +23,7 @@ managed deployment and shared standards. It is a key milestone on the path to 1.
 
 ## Scope
 
-- Provide an installed `myProjects` CLI and optional Textual TUI.
+- Provide an installed `myPortfolio` CLI and optional Textual TUI.
 - Use the authenticated GitHub account's accessible repositories as the
   authoritative inventory, including remote-only repositories. Match local
   repositories and additional worktrees read-only beneath `~/Source`,
@@ -68,7 +68,7 @@ managed deployment and shared standards. It is a key milestone on the path to 1.
 
 ## Acceptance criteria
 
-1. Running `myProjects` from `~`, `~/Source` or a nested directory
+1. Running `myPortfolio` from `~`, `~/Source` or a nested directory
    produces the same default repository inventory.
 2. Every accessible GitHub repository appears once; remote-only entries
    are marked `not cloned`.
@@ -104,8 +104,8 @@ managed deployment and shared standards. It is a key milestone on the path to 1.
   [ADR-004](../../adr/004-githubPortfolioDiscovery.md).
 - Planned for 0.12 after 0.11 consolidation; no dependency on REQ-002 runtime code
   beyond normal OMPR installation.
-- Keep `myProjects` as the app name, separate from `myBoard` and from
-  the `ompr` runtime package name.
+- Keep `myPortfolio` as the app name, separate from `myBoard`, the
+  `myProjects` toolkit package and the `ompr` runtime package name.
 
 ## Verification
 
@@ -123,3 +123,5 @@ managed deployment and shared standards. It is a key milestone on the path to 1.
   and identified the planned transition toward 1.0.
 
 - 2026-12-22: retargeted to 0.12 in the agreed consolidation plan; acceptance criteria unchanged.
+- 2026-12-24: renamed the planned app from `myProjects` to `myPortfolio`,
+  because the toolkit itself is now named myProjects.

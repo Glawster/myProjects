@@ -12,8 +12,8 @@ import json
 import sys
 from pathlib import Path
 
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
-from organiseMyProjects.requirementBoard import (
+from myProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.requirementBoard import (
     COLUMNS,
     RequirementDraft,
     RequirementUpdate,
@@ -35,7 +35,7 @@ from organiseMyProjects.requirementBoard import (
     requirementGitLoad,
     requirementUpdate,
 )
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 
 def buildParser() -> argparse.ArgumentParser:
@@ -267,14 +267,14 @@ def commandShow(args: argparse.Namespace, root: Path, logger, dryRun: bool) -> i
 def boardLaunch(args: argparse.Namespace) -> int:
     """Open the Textual board. Textual is imported only here."""
     try:
-        from organiseMyProjects.myBoardTui import BoardApp
+        from myProjects.myBoardTui import BoardApp
     except ModuleNotFoundError as exc:
         missing = exc.name or ""
         if missing != "textual" and not missing.startswith("textual."):
             raise
         print(
             "myBoard needs Textual for the board.\n"
-            "Install it with: pip install 'organiseMyProjects[tui]'\n"
+            "Install it with: pip install 'myProjects[tui]'\n"
             "list, show, move and create work without it.",
             file=sys.stderr,
         )

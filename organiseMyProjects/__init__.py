@@ -1,53 +1,68 @@
-"""organiseMyProjects - Python project scaffolding toolkit.
+"""Compatibility alias: organiseMyProjects was renamed to myProjects in 0.11.
 
-This package provides tools to create and manage Python projects with:
-- Predefined project structure
-- GUI framework components
-- Naming convention linters
-- Development guidelines
-- Logging utilities
-
-Main components:
-- manageProject: Project scaffolding tool (package utility)
-- guiNamingLinter: Naming convention checker (package utility)
-- runLinter: Linter CLI interface (package utility)
-- logUtils: Logging utility (package utility)
-- myBoard: Requirement board for the project the command is run from
-
-Template files (copied to new projects):
-- globalVars.py, baseFrame.py, frameTemplate.py, statusFrame.py
-- mainMenu.py, styleUtils.py
-- .github/agent-instructions.md (copied from this repo's .github/)
-
-Usage:
-    from organiseMyProjects import manageProject, runLinter
-    from organiseMyProjects.logUtils import getLogger, setApplication
+Old imports resolve to the same module objects as the new ones, so logging state
+and monkeypatches are shared rather than duplicated. ``logUtils.sh`` beside this
+file serves scripts that locate the package directory without importing it.
+It is a real copy, not a symlink, because some checkouts disable symlinks; a
+test keeps it identical to the canonical file.
+Remove this package once no consumer uses the former name.
 """
 
-# Expose main functionality for programmatic use
-from . import (
-    agentCheck,
-    guiNamingLinter,
-    logUtils,
-    manageProject,
-    requirementBoard,
-    runLinter,
-)
-from .guiNamingLinter import lintFile, lintGuiNaming
-from .requirementBoard import boardLoad, cardMove, requirementCreate
-from .version import VERSION as __version__
+import importlib
+import importlib.util
+import sys
+from importlib.abc import Loader, MetaPathFinder
+from importlib.machinery import ModuleSpec
+from pathlib import Path
+from types import CodeType, ModuleType
+from typing import Sequence
 
-__all__ = [
-    "__version__",
-    "agentCheck",
-    "boardLoad",
-    "cardMove",
-    "guiNamingLinter",
-    "lintFile",
-    "lintGuiNaming",
-    "logUtils",
-    "manageProject",
-    "requirementBoard",
-    "requirementCreate",
-    "runLinter",
-]
+FORMER, CURRENT = "organiseMyProjects", "myProjects"
+
+
+class _AliasLoader(Loader):
+    """Hand back the renamed module instead of executing a second copy."""
+
+    def __init__(self, target: ModuleSpec) -> None:
+        self.target = target
+
+    def create_module(self, spec: ModuleSpec) -> ModuleType:
+        return importlib.import_module(self.target.name)
+
+    def exec_module(self, module: ModuleType) -> None:
+        # The import system has just stamped the alias spec on the shared module.
+        module.__spec__ = self.target
+        module.__loader__ = self.target.loader
+
+    def get_code(self, fullname: str) -> CodeType | None:
+        """Support ``python -m organiseMyProjects.<command>``."""
+        return self.target.loader.get_code(self.target.name)
+
+
+class _AliasFinder(MetaPathFinder):
+    """Resolve every former submodule name to its renamed counterpart."""
+
+    def find_spec(
+        self,
+        fullname: str,
+        path: Sequence[str] | None = None,
+        target: ModuleType | None = None,
+    ) -> ModuleSpec | None:
+        if not fullname.startswith(FORMER + "."):
+            return None
+        renamed = importlib.util.find_spec(CURRENT + fullname[len(FORMER) :])
+        if renamed is None:
+            return None
+        spec = ModuleSpec(fullname, _AliasLoader(renamed), origin=renamed.origin)
+        spec.submodule_search_locations = renamed.submodule_search_locations
+        return spec
+
+
+if importlib.util.find_spec(CURRENT) is None:
+    # Editable installs made before the rename only map the former name; the
+    # renamed package sits beside this one in the same checkout.
+    sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+if not any(type(finder).__name__ == "_AliasFinder" for finder in sys.meta_path):
+    sys.meta_path.insert(0, _AliasFinder())
+sys.modules[__name__] = importlib.import_module(CURRENT)

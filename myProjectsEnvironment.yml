@@ -1,4 +1,4 @@
-name: ompr
+name: myprojects
 channels:
   - conda-forge
 dependencies:

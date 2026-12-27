@@ -5,9 +5,9 @@ import subprocess
 
 import pytest
 
-from organiseMyProjects import wowAddon
-from organiseMyProjects.agentCheck import AgentCheckValidator
-from organiseMyProjects.manageProject import (
+from myProjects import wowAddon
+from myProjects.agentCheck import AgentCheckValidator
+from myProjects.manageProject import (
     _projectRoleDetect,
     createWowAddon,
     main,
@@ -226,7 +226,7 @@ def testCreatedAddonReadmeHasTestCommand(tmp_path):
 
 
 def testMigrateWritesAddonProjectYaml(tmp_path):
-    from organiseMyProjects.manageProject import migrateProject
+    from myProjects.manageProject import migrateProject
 
     addon = tmp_path / "Old"
     addon.mkdir()

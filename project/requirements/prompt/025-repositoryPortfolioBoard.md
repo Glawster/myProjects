@@ -1,15 +1,15 @@
-# 025: Implement myProjects repository portfolio
+# 025: Implement myPortfolio repository portfolio
 
 ## Assignment
 
 Implement [REQ-025](../features/025-repositoryPortfolioBoard.md) as the
-portfolio-level `myProjects` command, following
+portfolio-level `myPortfolio` command, following
 [ADR-004](../../adr/004-githubPortfolioDiscovery.md) and the existing
 `myBoard` conventions. Target OMPR 0.12, after the 0.11 consolidation.
 
 ## Architecture
 
-Implement `myProjects.py` (CLI), `projectPortfolio.py` (aggregated model),
+Implement `myPortfolio.py` (CLI), `projectPortfolio.py` (aggregated model),
 small GitHub/local-Git discovery helpers, and a separate Textual screen.
 Reuse `requirementBoard` reading/Git-version logic rather than duplicating
 parsers. Do not add an unrelated top-level Python package.

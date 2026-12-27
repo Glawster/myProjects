@@ -1,7 +1,7 @@
 # GUI Naming Linter Help
 
 This tool checks Python GUI code for compliance with common readability and
-consistency standards used in the organiseMyProjects framework.
+consistency standards used in the myProjects framework.
 
 ## Overview
 
@@ -185,7 +185,7 @@ they do not fail the command.
 
 The linter is automatically integrated with pre-commit hooks in generated
 projects.
-This requires the `organiseMyProjects` package to be installed in the environment
+This requires the `myProjects` package to be installed in the environment
 that runs pre-commit so the `runLinter` entry point is available:
 
 ```yaml
@@ -242,7 +242,7 @@ The linter includes built-in exceptions for certain cases:
 ### Extending the Linter
 
 To add new rules or modify existing ones, edit
-`organiseMyProjects/guiNamingLinter.py`:
+`myProjects/guiNamingLinter.py`:
 
 - Add new patterns to the `namingRules` dictionary
 - Modify the `GuiNamingVisitor` class to implement new checks

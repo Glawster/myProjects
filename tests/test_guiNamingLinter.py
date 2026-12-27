@@ -10,7 +10,7 @@ import pytest
 # Add the parent directory to the path so we can import the module
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from organiseMyProjects.guiNamingLinter import (
+from myProjects.guiNamingLinter import (
     CLASS_NAME_EXCEPTIONS,
     NAMING_RULES,
     QT_WIDGET_TYPES,
@@ -820,7 +820,7 @@ class TestLoggingRules:
         """Test that logger.action rejects variable interpolation arguments."""
         test_file = temp_dir / "test_loggerAction.py"
         content = """
-from organiseMyProjects.logUtils import getLogger
+from myProjects.logUtils import getLogger
 
 logger = getLogger()
 
@@ -843,7 +843,7 @@ class MyFrame:
         """Test that logger.action accepts a literal message without variables."""
         test_file = temp_dir / "test_loggerActionValid.py"
         content = """
-from organiseMyProjects.logUtils import getLogger
+from myProjects.logUtils import getLogger
 
 logger = getLogger()
 
@@ -861,7 +861,7 @@ class MyFrame:
         """Test that logger.info with one variable suggests logger.value."""
         test_file = temp_dir / "test_loggerInfo.py"
         content = """
-from organiseMyProjects.logUtils import getLogger
+from myProjects.logUtils import getLogger
 
 logger = getLogger()
 

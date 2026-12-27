@@ -45,7 +45,8 @@ folder and starts the agent there with the session reopened.
 | TITLE | The agent's own description of the session |
 
 Rows are grouped by agent in alphabetical order, newest first within each
-agent. DIRECTORY shows only the folder name; the full path is kept for
+agent; `--latest` groups them by repository instead, and
+`--recap` orders them purely by date, newest first. DIRECTORY shows only the folder name; the full path is kept for
 resuming. Two different folders with the same name therefore look alike in the
 listing. A `?` means the agent did not record a folder.
 
@@ -62,6 +63,9 @@ only. Each option widens or narrows that:
 | Option | Effect |
 | --- | --- |
 | `--all` | Include sessions from every folder |
+| `--latest` | Show recent work by repository, one row per agent |
+| `--days N` | How many days back `--latest` looks (default 10) |
+| `--recap` | Show each listed session's recap beneath its row |
 | `--history` | Include older sessions, not just the latest per agent and folder |
 | `--search TEXT` | Keep sessions whose title or folder contains TEXT, in any case |
 | `--claude`, `--codex`, `--copilot`, `--grok` | Keep only those agents' sessions, from every folder |
@@ -71,6 +75,9 @@ Options combine. Some common combinations:
 
 ```bash
 agentSessions --all                          # latest session per agent in every folder
+agentSessions --latest                       # the last 10 days of work, by repository
+agentSessions --latest --days 30             # look further back
+agentSessions --latest --recap               # the same, with each session's recap
 agentSessions --history                      # every session in this folder
 agentSessions --all --history                # everything
 agentSessions --claude                       # Claude sessions in every folder
@@ -82,8 +89,31 @@ The agent options add up: `--claude --grok` shows both agents. They always
 search every folder, so `--all` is not needed with them, and combining the two
 is refused.
 
-`--search` only looks in the current folder unless you add `--all` or an agent
-option. It is applied before the latest session is picked, so you see the newest
+`--latest` answers "what have I been working on?". It searches every folder and
+shows each agent's newest session per repository:
+
+- Subfolders and linked worktrees count as part of their repository and are
+  named after it, as in `myProjects/tests`. A folder outside any repository,
+  such as `~/Documents`, stands alone.
+- Rows for one repository stay together, with the most recently used first.
+- Sessions older than 10 days, or whose folder is missing (deleted, or on an
+  unmounted drive), are left out. A closing line counts them. Use `--days N` to
+  look further back, or `--all` to list everything.
+
+It combines with the agent options, `--search`, `--recap` and `--resume`, but not
+with `--history`.
+
+`--recap` prints the newest recap the agent itself recorded: Claude's away recap,
+or Grok's last recap or last-turn summary. It can be older than the session's last
+activity. Codex and Copilot record none, so their rows, and any session without
+one, show `(no recap recorded)`. At a terminal the listing opens in `$PAGER`,
+`less` or `more`; output that fits one screen is simply printed by `less`. Press
+`q` to leave it, or set `PAGER=cat` to turn paging off. Piped or redirected
+output is never paged. It works with every listing option but not with
+`--resume`.
+
+`--search` only looks in the current folder unless you add `--all`, `--latest`
+or an agent option. It is applied before the latest session is picked, so you see the newest
 *matching* session per agent and folder; add `--history` to see every match.
 
 "This folder" means exactly the folder you are in, after following symlinks.
@@ -138,7 +168,7 @@ separate path and URL permissions still apply.
 | --- | --- |
 | 0 | Listing shown, session resumed, menu cancelled, or nothing to show |
 | 1 | A session could not be resumed, or the output was closed early (for example by `\| head`) |
-| 2 | Invalid options, `--all` with an agent option, or `--resume` without a terminal |
+| 2 | Invalid options, `--all` with an agent option, `--latest` with `--history`, `--recap` with `--resume`, `--days` without `--latest`, or `--resume` without a terminal |
 
 `No local agent sessions found.` means nothing matched; try `--all` or fewer
 filters. `--quiet` hides the start and finish messages and `--verbose` adds
@@ -179,8 +209,8 @@ the menu, resuming, malformed input and read failures.
 
 Run `agentSessions --usage` to compare account allowances without listing or
 resuming sessions. Use `--quiet` to suppress lifecycle messages or `--verbose`
-for the existing logging mode. Session options such as `--all`, `--history`,
-`--search`, agent filters and `--resume` cannot be combined with `--usage`.
+for the existing logging mode. Session options such as `--all`, `--latest`,
+`--history`, `--recap`, `--search`, agent filters and `--resume` cannot be combined with `--usage`.
 
 Every percentage means **available/remaining**, including `0%` for an exhausted
 allowance. Used percentages are converted with `100 - used`; remaining

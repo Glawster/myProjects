@@ -1,7 +1,7 @@
 # Optional OMPR runtime
 
-OMPR means organiseMyProjects. OMP means organiseMyPhotos. Canonical runtime
-helpers live in `organiseMyProjects/`. Projects normally use the installed
+OMPR means myProjects. OMP means organiseMyPhotos. Canonical runtime
+helpers live in `myProjects/`. Projects normally use the installed
 package; local `ompr/` deployment is an explicit opt-in.
 
 ## Choose and save the mode
@@ -34,19 +34,19 @@ packaging when switching modes.
 ## Default applications
 
 New default scaffolds contain no `ompr/`, import installed canonical helpers,
-and declare `organiseMyProjects` as a production dependency. Install that
+and declare `myProjects` as a production dependency. Install that
 package into the Conda environment with pip. Do not add a local `ompr/` copy
 unless `.github/additional-instructions.md` states why this project needs one:
 
 ```python
-from organiseMyProjects.logUtils import getLogger, setApplication
+from myProjects.logUtils import getLogger, setApplication
 ```
 
 Install the project in its Conda environment using `pip install -e .`. For Bash,
 locate the installed resource in the application's environment:
 
 ```bash
-runtimeRoot="$(python -c 'from importlib.resources import files; print(files("organiseMyProjects"))')"
+runtimeRoot="$(python -c 'from importlib.resources import files; print(files("myProjects"))')"
 source "${runtimeRoot}/logUtils.sh"
 setApplication "myApplication"
 ```
@@ -73,7 +73,7 @@ implement shared helper changes in the canonical source.
 
 1. Preview `manageProject update --runtime`, then deploy with `--confirm`.
    Existing application imports and packaging remain project-owned.
-2. Change runtime logging imports from `organiseMyProjects.logUtils` to
+2. Change runtime logging imports from `myProjects.logUtils` to
    `ompr.logUtils`. Review other toolkit imports individually: development
    tools still use the installed canonical package.
 3. Include `ompr` in package discovery or explicit package lists, preserve the
@@ -83,7 +83,7 @@ implement shared helper changes in the canonical source.
 4. Build the application's distribution and install it in a clean environment
    without the OMPR toolkit or its checkout. Exercise the installed entry point,
    Python logging and Bash helper resources wherever the application uses them.
-5. Remove `organiseMyProjects` from production dependencies only after that
+5. Remove `myProjects` from production dependencies only after that
    isolated verification succeeds. Retain it in the development environment
    for project management and linting.
 
@@ -97,7 +97,7 @@ An unconfigured legacy project now defaults to disabled. To retain existing
 local helpers, run `manageProject update --runtime --confirm` before relying
 on future updates. To remove them:
 
-1. Migrate application imports from `ompr` to `organiseMyProjects` and declare
+1. Migrate application imports from `ompr` to `myProjects` and declare
    that distribution as a production dependency where logging helpers are used.
 2. Remove explicit `ompr` package lists and shell package-data entries from
    application packaging. Update Bash source paths and deployment manifests.
@@ -152,7 +152,7 @@ imports and packaging are never rewritten automatically.
 
 ## Extend the manifest
 
-`organiseMyProjects/runtimeDeployment.py` declares the shared manifest. Add only
+`myProjects/runtimeDeployment.py` declares the shared manifest. Add only
 self-contained helpers or their complete dependency closure. Never add tooling
 initializers, UI, application logic or project configuration. Add isolated
 runtime and reconciliation tests when extending the manifest.

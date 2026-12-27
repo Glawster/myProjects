@@ -8,10 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from organiseMyProjects import wowAddon
-from organiseMyProjects.documentationCheck import commandsDocumented
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
-from organiseMyProjects.managedContent import (
+from myProjects import wowAddon
+from myProjects.documentationCheck import commandsDocumented
+from myProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.managedContent import (
     POLICY_MANAGED_BLOCK_MERGE,
     POLICY_MANAGED_OVERWRITE,
     POLICY_PROJECT_OWNED_MISSING_ONLY,
@@ -19,21 +19,21 @@ from organiseMyProjects.managedContent import (
     managedContentBody,
     managedContentBuild,
 )
-from organiseMyProjects.managedSources import sourcesForRole
-from organiseMyProjects.projectConfig import (
+from myProjects.managedSources import sourcesForRole
+from myProjects.projectConfig import (
     blackTargetEnsure,
     configRead,
     environmentPath,
 )
-from organiseMyProjects.requirementLayout import layoutMigrate, legacyIndexFind
-from organiseMyProjects.requirementNaming import requirementNamesCorrect
-from organiseMyProjects.requirementsPromptIndex import promptIndexEnsure
-from organiseMyProjects.runtimeDeployment import (
+from myProjects.requirementLayout import layoutMigrate, legacyIndexFind
+from myProjects.requirementNaming import requirementNamesCorrect
+from myProjects.requirementsPromptIndex import promptIndexEnsure
+from myProjects.runtimeDeployment import (
     runtimeFiles,
     runtimeMigrationReport,
 )
-from organiseMyProjects.runtimePreference import runtimeReconcile
-from organiseMyProjects.version import VERSION
+from myProjects.runtimePreference import runtimeReconcile
+from myProjects.version import VERSION
 
 
 class _ImportSafeLogger:
@@ -86,7 +86,7 @@ REQUIREMENTS_MANAGED_BLOCK = (
 DEV_REQUIREMENTS_MANAGED_BLOCK = "black==26.10.1\npytest\npytest-cov\npre-commit\nruff"
 PACKAGE_MAIN_CONTENT = """from pathlib import Path
 
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.logUtils import getLogger, line, runStart, setApplication
 
 thisApplication = Path(__file__).resolve().parent.name
 setApplication(thisApplication)
@@ -237,7 +237,7 @@ def _pyprojectContentBuild(
     """Return project-neutral Python package and tool metadata."""
     packageName = _packageNameFor(projectName)
     packages = [packageName] + (["ompr"] if localRuntime else [])
-    dependencies = "[]" if localRuntime else '["organiseMyProjects"]'
+    dependencies = "[]" if localRuntime else '["myProjects"]'
     packageData = (
         '\n[tool.setuptools.package-data]\nompr = ["*.sh"]\n' if localRuntime else ""
     )
@@ -399,7 +399,7 @@ def _onboardingScaffoldEnsure(basePath: Path, dryRun: bool) -> None:
         _createTextFileIfMissing(basePath / relative, content, dryRun)
     # Reuse check's repository boundary and command predicate. The owner only
     # needs a reminder while DOC-003 would still be reported.
-    from organiseMyProjects.agentCheck import AgentCheckValidator
+    from myProjects.agentCheck import AgentCheckValidator
 
     repositoryRoot = AgentCheckValidator(basePath).repositoryRoot
     if not commandsDocumented(basePath, repositoryRoot):
@@ -521,12 +521,12 @@ Next available number: 001
 
 def _readmeContentBuild(projectName: str, localRuntime: bool = False) -> str:
     packageName = _packageNameFor(projectName)
-    runtimeModule = "ompr" if localRuntime else "organiseMyProjects"
+    runtimeModule = "ompr" if localRuntime else "myProjects"
     runtimeDescription = (
         "Logging uses the deployed `ompr.logUtils`; applications do not need OMPR installed.\n"
-        "The managed `ompr/` package is reserved for organiseMyProjects runtime helpers."
+        "The managed `ompr/` package is reserved for myProjects runtime helpers."
         if localRuntime
-        else "Logging uses the installed `organiseMyProjects.logUtils` dependency.\n"
+        else "Logging uses the installed `myProjects.logUtils` dependency.\n"
         "Local runtime deployment is disabled; enable it explicitly with `--runtime`."
     )
     return f"""# {packageName}
@@ -819,11 +819,15 @@ def _projectRoleDetect(basePath: Path) -> str:
 
 
 def _projectIsCanonicalOmp(basePath: Path) -> bool:
-    """Return whether the target is the organiseMyProjects source repository."""
+    """Return whether the target is the myProjects source repository."""
     pyproject = basePath / "pyproject.toml"
-    packageManager = basePath / "organiseMyProjects" / "manageProject.py"
+    # Checkouts of branches cut before the 0.11 rename are canonical too.
+    hasPackage = any(
+        (basePath / name / "manageProject.py").is_file()
+        for name in ("myProjects", "organiseMyProjects")
+    )
     syncUtility = basePath / "syncAgentInstructions.py"
-    if not (pyproject.is_file() and packageManager.is_file() and syncUtility.is_file()):
+    if not (pyproject.is_file() and hasPackage and syncUtility.is_file()):
         return False
 
     try:
@@ -833,7 +837,7 @@ def _projectIsCanonicalOmp(basePath: Path) -> bool:
 
     return bool(
         re.search(
-            r'^\s*name\s*=\s*["\']organiseMyProjects["\']\s*$',
+            r'^\s*name\s*=\s*["\'](?:organiseM|m)yProjects["\']\s*$',
             content,
             re.IGNORECASE | re.MULTILINE,
         )
@@ -873,9 +877,7 @@ def createProject(
 
     packageName = _packageNameFor(projectName)
     if packageName == "ompr":
-        raise ValueError(
-            "ompr is reserved for managed organiseMyProjects runtime helpers"
-        )
+        raise ValueError("ompr is reserved for managed myProjects runtime helpers")
     logger.doing(f"creating project at {basePath}")
     logger.value("package name", packageName)
     if localRuntime is not None and not isinstance(localRuntime, bool):
@@ -969,7 +971,7 @@ def createProject(
             content = PACKAGE_MAIN_CONTENT
             if localRuntime:
                 content = content.replace(
-                    "from organiseMyProjects.logUtils", "from ompr.logUtils"
+                    "from myProjects.logUtils", "from ompr.logUtils"
                 )
             (basePath / packageName / "__main__.py").write_text(content)
 
@@ -1877,7 +1879,7 @@ def main(argv: list[str] | None = None):
     projectPath = _projectPathResolve(args, parser)
 
     if args.command == "check":
-        from organiseMyProjects.agentCheck import checkProject
+        from myProjects.agentCheck import checkProject
 
         targetPath = Path(projectPath) if projectPath is not None else Path.cwd()
         return checkProject(

@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-LOG_UTILS = Path(__file__).parents[1] / "organiseMyProjects" / "logUtils.sh"
+LOG_UTILS = Path(__file__).parents[1] / "myProjects" / "logUtils.sh"
 
 
 def _runShell(logDir: Path, dryRun: bool, calls: str) -> list[str]:

@@ -229,7 +229,7 @@ async def _providerQuery(agent: str, executable: str) -> AgentAllowance:
             return AgentAllowance(agent, "NOT AUTHENTICATED")
         if authenticated is not True:
             return AgentAllowance(agent)
-        from organiseMyProjects.claudeUsage import claudeUsageRead
+        from myProjects.claudeUsage import claudeUsageRead
 
         captured = await claudeUsageRead(executable)
         windows = tuple(

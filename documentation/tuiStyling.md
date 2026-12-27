@@ -2,7 +2,7 @@
 
 ## Canonical theme and adoption
 
-`organiseMyProjects/myStyles.css` is the canonical Textual theme. Project creation
+`myProjects/myStyles.css` is the canonical Textual theme. Project creation
 and update deploy it as `myStyles.css` at the selected project root. Load it using
 Textual's `App.CSS_PATH`, resolving the path from the application module rather
 than relying on the working directory. Updates refresh OMP-marked copies, preserve

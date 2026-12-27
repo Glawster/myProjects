@@ -1,4 +1,4 @@
-"""Tests for organiseMyProjects.agentCheck."""
+"""Tests for myProjects.agentCheck."""
 
 import sys
 from pathlib import Path
@@ -6,14 +6,14 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyProjects.agentCheck import (
+from myProjects.agentCheck import (
     AgentCheckValidator,
     Severity,
     checkProject,
     main,
 )
-from organiseMyProjects.manageProject import createProject
-from organiseMyProjects.version import VERSION
+from myProjects.manageProject import createProject
+from myProjects.version import VERSION
 
 
 @pytest.fixture
@@ -161,7 +161,7 @@ pytest
 
 def testCheckProjectLogsOmpVersion(validRepo: Path):
     """The manageProject check path records the running OMP release."""
-    with patch("organiseMyProjects.agentCheck.getLogger") as getLogger:
+    with patch("myProjects.agentCheck.getLogger") as getLogger:
         assert checkProject(validRepo) == 0
 
     getLogger.return_value.value.assert_any_call("OMP version", VERSION)
@@ -348,7 +348,7 @@ Active
 def testCheckCommandSeparatesHeaderAndSummary(validRepo, monkeypatch, capsys, caplog):
     import logging
 
-    from organiseMyProjects import manageProject
+    from myProjects import manageProject
 
     monkeypatch.setattr(Path, "home", lambda: validRepo)
     with caplog.at_level(logging.INFO):
@@ -396,9 +396,7 @@ def testNonGitRootFallback(tmp_path):
 
 
 def testMissingGitRootFallback(tmp_path):
-    with patch(
-        "organiseMyProjects.agentCheck.subprocess.run", side_effect=FileNotFoundError
-    ):
+    with patch("myProjects.agentCheck.subprocess.run", side_effect=FileNotFoundError):
         validator = AgentCheckValidator(tmp_path)
     assert validator.repositoryRoot == tmp_path.resolve()
 
@@ -436,7 +434,7 @@ def testNestedProjectCheckProductionPath(validRepo, monkeypatch, caplog):
     import shutil
     import subprocess
 
-    from organiseMyProjects import manageProjectCli
+    from myProjects import manageProjectCli
 
     subprocess.run(["git", "init", str(validRepo)], check=True, capture_output=True)
     project = validRepo / "mailAgent"

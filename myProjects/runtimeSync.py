@@ -1,6 +1,6 @@
 """Manifest-directed, read-only-first deployment of OMPR runtime helpers.
 
-The canonical code remains in organiseMyProjects. Deployed copies are owned
+The canonical code remains in myProjects. Deployed copies are owned
 only if they carry the explicit OMPR runtime marker; arbitrary consumer files
 are never overwritten. No dependency on the toolkit is written to consumers.
 """
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 RUNTIME_MANIFEST = ("logUtils.py", "logUtils.sh")
 MARKER = "# OMPR-RUNTIME-MANAGED"
@@ -35,7 +35,7 @@ def runtimeContent(name: str, version: str = VERSION) -> str:
     source = Path(__file__).resolve().parent / name
     contents = source.read_text(encoding="utf-8")
     marker = (
-        f"{MARKER} source=organiseMyProjects/{name} "
+        f"{MARKER} source=myProjects/{name} "
         f"version={version}; do not edit locally\n"
     )
     if contents.startswith("#!"):
@@ -46,7 +46,7 @@ def runtimeContent(name: str, version: str = VERSION) -> str:
 
 def _initContent(version: str) -> str:
     return (
-        f"{MARKER} source=organiseMyProjects/runtimeSync.py "
+        f"{MARKER} source=myProjects/runtimeSync.py "
         f"version={version}; do not edit locally\n"
         '"""Synchronised OMPR runtime helpers."""\n'
     )

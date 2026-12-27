@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from organiseMyProjects.requirementLayout import (
+from myProjects.requirementLayout import (
     pathGenerated,
     requirementFilenameSuggest,
 )

@@ -4,7 +4,11 @@ import ast
 from pathlib import Path
 from typing import Any
 
-from organiseMyProjects.managedContent import managedContentBody, managedContentBuild
+from myProjects.managedContent import (
+    SOURCE_NAMES,
+    managedContentBody,
+    managedContentBuild,
+)
 
 # An explicit allowlist prevents tooling, UI and application code from leaking
 # into consumers. Adding a self-contained helper here extends every deployment.
@@ -62,7 +66,9 @@ def runtimeManaged(content: str) -> bool:
         lines = lines[1:]
     return bool(
         lines
-        and lines[0].startswith("# OMPR-RUNTIME-MANAGED source=organiseMyProjects/")
+        and lines[0].startswith(
+            tuple(f"# OMPR-RUNTIME-MANAGED source={name}/" for name in SOURCE_NAMES)
+        )
     )
 
 
@@ -88,15 +94,13 @@ def runtimeMigrationReport(root: Path, logger: Any) -> None:
         if any(
             isinstance(node, ast.ImportFrom)
             and node.level == 0
-            and (node.module or "").split(".")[0] == "organiseMyProjects"
+            and (node.module or "").split(".")[0] in SOURCE_NAMES
             or isinstance(node, ast.Import)
-            and any(
-                alias.name.split(".")[0] == "organiseMyProjects" for alias in node.names
-            )
+            and any(alias.name.split(".")[0] in SOURCE_NAMES for alias in node.names)
             for node in ast.walk(tree)
         ):
             logger.warning(
-                f"runtime migration review: {path.relative_to(root)} imports organiseMyProjects; "
+                f"runtime migration review: {path.relative_to(root)} imports myProjects; "
                 "use ompr for deployed runtime helpers; retain tooling imports only for development"
             )
     logger.warning(

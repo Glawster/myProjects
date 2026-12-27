@@ -3,9 +3,9 @@
 from pathlib import Path
 from unittest.mock import patch
 
-from organiseMyProjects import runLinter
-from organiseMyProjects.guiNamingLinter import LOGGING_CASE_WHITELIST, fileCheck
-from organiseMyProjects.manageProject import createProject, updateProject
+from myProjects import runLinter
+from myProjects.guiNamingLinter import LOGGING_CASE_WHITELIST, fileCheck
+from myProjects.manageProject import createProject, updateProject
 
 
 class TestLinter08Naming:
@@ -145,7 +145,7 @@ class TestLinter08Naming:
 class TestCentralisedLinter:
     def testCreateDoesNotCopyLinterImplementations(self, temp_dir):
         project = temp_dir / "exampleProject"
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(project))
 
         assert not (project / "tests" / "runLinter.py").exists()
@@ -159,7 +159,7 @@ class TestCentralisedLinter:
         project.mkdir()
         tests = project / "tests"
         tests.mkdir()
-        package = Path(__file__).parent.parent / "organiseMyProjects"
+        package = Path(__file__).parent.parent / "myProjects"
         for name in ("runLinter.py", "guiNamingLinter.py"):
             (tests / name).write_text(
                 (package / name).read_text(encoding="utf-8"), encoding="utf-8"
@@ -185,7 +185,7 @@ class TestCentralisedLinter:
         project = temp_dir / "dryRunProject"
         tests = project / "tests"
         tests.mkdir(parents=True)
-        package = Path(__file__).parent.parent / "organiseMyProjects"
+        package = Path(__file__).parent.parent / "myProjects"
         local = tests / "runLinter.py"
         local.write_text(
             (package / "runLinter.py").read_text(encoding="utf-8"),
@@ -200,7 +200,7 @@ class TestCentralisedLinter:
         project = temp_dir / "idempotentProject"
         tests = project / "tests"
         tests.mkdir(parents=True)
-        package = Path(__file__).parent.parent / "organiseMyProjects"
+        package = Path(__file__).parent.parent / "myProjects"
         local = tests / "guiNamingLinter.py"
         local.write_text(
             (package / "guiNamingLinter.py").read_text(encoding="utf-8"),

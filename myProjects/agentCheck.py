@@ -1,4 +1,4 @@
-"""organiseMyProjects.agentCheck
+"""myProjects.agentCheck
 
 Deterministic static validator for AI agent readiness, repository consistency,
 and relational integrity across OMP-managed projects.
@@ -13,20 +13,20 @@ from enum import Enum
 from pathlib import Path
 from typing import Optional
 
-from organiseMyProjects import wowAddon
-from organiseMyProjects.documentationCheck import (
+from myProjects import wowAddon
+from myProjects.documentationCheck import (
     commandsDocumented,
     documentationFindings,
 )
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
-from organiseMyProjects.projectConfig import configurationFindings
-from organiseMyProjects.requirementLayout import (
+from myProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.projectConfig import configurationFindings
+from myProjects.requirementLayout import (
     pathGenerated,
     requirementFilenameSuggest,
     requirementNumber,
 )
-from organiseMyProjects.requirementsPromptIndex import promptFilesList
-from organiseMyProjects.version import VERSION
+from myProjects.requirementsPromptIndex import promptFilesList
+from myProjects.version import VERSION
 
 # Requirement records follow documentation/requirementsManagement.md.
 _REQUIREMENT_FILENAME = re.compile(r"\d{3}-[a-z][A-Za-z0-9]*\.md")

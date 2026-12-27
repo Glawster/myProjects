@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyProjects import manageProject
-from organiseMyProjects.managedContent import managedContentBody, managedContentBuild
+from myProjects import manageProject
+from myProjects.managedContent import managedContentBody, managedContentBuild
 
 THEME = Path(manageProject.TEMPLATE_DIR) / "myStyles.css"
 REQUIRES_TEXTUAL = pytest.mark.skipif(
     importlib.util.find_spec("textual") is None,
-    reason="textual is not installed; run in the ompr Conda environment",
+    reason="textual is not installed; run in the myprojects Conda environment",
 )
 
 

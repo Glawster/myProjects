@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from organiseMyProjects import wowAddon
+from myProjects import wowAddon
 
 
 def commandsDocumented(root: Path, repositoryRoot: Path) -> bool:
@@ -65,7 +65,7 @@ def documentationFindings(
     """
     import re
 
-    from organiseMyProjects.managedSources import MANAGED_SOURCES
+    from myProjects.managedSources import MANAGED_SOURCES
 
     findings = []
     readme = root / "README.md"
