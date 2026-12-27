@@ -430,21 +430,21 @@ def test_file_creation(temp_dir):
 ### Setting Up Development Environment
 
 OMPR is installed as a tool in many Conda environments, but its own tests run
-in the dedicated `ompr` environment, which installs OMPR in editable mode with
+in the dedicated `myprojects` environment, which installs OMPR in editable mode with
 every `dev` extra, including `textual` for the shared-style rendering tests.
 
 1. Clone the repository.
 2. Create the environment, or update it after dependency changes:
 
    ```bash
-   conda env create -f organiseMyProjectsEnvironment.yml
-   conda env update -n ompr -f organiseMyProjectsEnvironment.yml --prune
+   conda env create -f myProjectsEnvironment.yml
+   conda env update -n myprojects -f myProjectsEnvironment.yml --prune
    ```
 
 3. Run the tests from that environment:
 
    ```bash
-   conda activate ompr
+   conda activate myprojects
    pytest -rs
    ```
 

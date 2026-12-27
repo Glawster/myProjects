@@ -34,7 +34,7 @@ from myProjects.requirementBoard import (
 
 REQUIRES_TEXTUAL = pytest.mark.skipif(
     importlib.util.find_spec("textual") is None,
-    reason="textual is not installed; run in the ompr Conda environment",
+    reason="textual is not installed; run in the myprojects Conda environment",
 )
 
 _INDEX = """# Requirements

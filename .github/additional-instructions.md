@@ -18,11 +18,11 @@ dictated framework names retain their exact spelling.
 
 ## Setup and verification
 
-Use the `ompr` Conda environment and editable installation:
+Use the `myprojects` Conda environment and editable installation:
 
 ```bash
 conda env create -f myProjectsEnvironment.yml
-conda activate ompr
+conda activate myprojects
 pip install -e ".[dev]"
 ```
 
