@@ -1,7 +1,76 @@
 # Release notes
 
-## 0.11 development
+## 0.11 — 2026-12-29
 
+- Final release of the 0.11 development builds. The installable package is
+  `myProjects`. Requirement 025, the repository portfolio board, stays ToDo
+  for 0.12.
+- Release evidence has four parts: baseline failures, regressions, automated
+  acceptance, and staging or clean-room results. A baseline failure stays
+  visible until it is fixed or an explicit approved exception records why it
+  remains. A skipped dependency test is reported by `pytest -rs` and is not
+  release evidence. `diagnosticRedact` replaces token-like assignment values
+  and `ghp_` or `github_pat_` tokens with `[redacted]` before a diagnostic
+  copy is written. Application logging stays unchanged.
+- Mutating commands preview unless `--confirm` or `-y` is set. Accept
+  both `--confirm` and its short form `-y`. Either one alone applies the
+  change. Read-only commands do not ask. `--yes` is rejected
+  and the message names `--confirm` or `-y`. `manageProject` create,
+  update, migrate and sync, `myBoard` move, create and edit, and
+  `syncAgentInstructions` follow that contract. A generated application
+  entry point accepts `-y` as well as `--confirm`. A standard save in the
+  TUI or a Qt frame still writes without a CLI flag. This repository has
+  no cron entry or service unit for those commands. No crontab or service
+  unit was edited.
+- A repository that tracks PHP or HTML receives PHP CS Fixer and
+  js-beautify. Python stays on Black and Ruff. A Python-only project and a
+  WoW addon receive neither tool. The HTML hook is installed before the PHP
+  hook, and the hook records the version read from the installed tool.
+  `manageProject check` reports a missing `php`, `php-cs-fixer` or
+  `js-beautify` and does not install the tool or edit sources. A bulk format
+  stays in its own commit, recorded in the project-owned file
+  `.git-blame-ignore-revs`.
+- A standard save in the TUI or a Qt frame proceeds without a CLI
+  `--confirm` flag. Delete, remove and move still ask in the interface.
+  CLI `move`, `create` and `edit` stay a dry-run until `--confirm`.
+- The list-editing guide is managed guidance. Agents read it before
+  implementing or reviewing a list or table. `UI-001` reports a Textual
+  screen that shows a `DataTable` or `ListView` and defines no key bindings.
+  Check rule `DOC-009` reports a missing or stale copy of the guide.
+- A persisted identifier keeps its spelling only as an entry in
+  `project/legacyIdentifiers.md`. `identifierPrefer` reads the canonical key
+  when both keys exist and the legacy key otherwise. A new write emits the
+  canonical key. An interrupted migration restores the backup. Check rule
+  `ID-001` fails when a marked identifier has no register entry. Onboarding
+  leaves an existing register unchanged.
+- The managed release guide no longer carries this repository's version file
+  or release history. A project records its version source in
+  `.github/additional-instructions.md`. A release that changes a mutating
+  command flag records the scheduler migration and checks it in staging.
+- A standalone Bash script sets `OMPR_PYTHON` to an interpreter that has
+  `myProjects` installed and sources `logUtils.sh` from that package.
+  An opted-in project still sources `${applicationRoot}/ompr/logUtils.sh`. A
+  missed lookup prints one stderr line naming the missing dependency and exits
+  non-zero.
+- `manageProject check` reports `COPY-001` while `tests/runLinter.py` or
+  `tests/guiNamingLinter.py` exists. Update removes an unmodified copy or a
+  script that only calls the installed linter. A project-owned script stays
+  in place, and the finding stays with it.
+- An interactive entry point does not need `runStart()` or `line()` around the
+  application. The linter treats `Something().run()`, Qt `exec()` / `exec_()`,
+  and `logUtils.interactiveEntry()` as that hand-off. A command-line branch in
+  the same function still needs the separators.
+- `runLinter` accepts method names that a listed external base class requires,
+  including `HTMLParser` handlers and `BaseHTTPRequestHandler.do_GET`. A
+  snake_case method on a project class is still reported. `--verbose` names
+  the external base that allowed a method.
+- The requirements guide keeps a number when a non-conforming name is
+  corrected, refers to requirements in prose as `REQ-nnn`, and keeps external
+  prefixes out of filenames, headings and index IDs. Example rows are code, so
+  a link check of the guide reports no broken links.
+- `agentSessions --latest` shows the last 10 days of work by repository, with one
+  row per agent; `--days N` changes the window. `--recap`
+  adds the recap Claude or Grok recorded for each listed session, shown in a pager.
 - Installed wheels contain the same role-aware managed guidance as source
   deployments and remote sync. Update and sync avoid provenance-only rewrites.
 - Environment merges preserve explicit Python pins and sequence style. Update
@@ -38,8 +107,8 @@
 - Updates preserve application code and packaging, report migration work and
   refuse unowned or symlink runtime destinations. Add `--runtime` to repository
   or batch sync to include an atomic runtime update with explicit file modes.
-- OMPR/`ompr` means organiseMyProjects; OMP means organiseMyPhotos. Canonical
-  runtime sources remain inside `organiseMyProjects/`. See the
+- OMPR/`ompr` means myProjects; OMP means organiseMyPhotos. Canonical
+  runtime sources remain inside `myProjects/`. See the
   [deployment guide](runtimeDeployment.md).
 - The agent instructions add a Naming Standard: project-defined names and config
   keys use camelCase unless an external package, protocol or format defines them.

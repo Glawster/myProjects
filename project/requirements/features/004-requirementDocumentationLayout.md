@@ -252,8 +252,8 @@ For all such cleanup:
 
 ## Traceability
 
-- Implementation: `organiseMyProjects/requirementLayout.py`,
-  `organiseMyProjects/__init__.py`
+- Implementation: `myProjects/requirementLayout.py`,
+  `myProjects/__init__.py`
 - Tests: `tests/test_requirementLayout.py` (migration cases, plus real
   `createProject` scaffold tests for criteria 3, 4 and 16),
   `tests/test_agentCheck.py`, existing scaffold/integration regression tests

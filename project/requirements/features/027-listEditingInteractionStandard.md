@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -140,3 +140,8 @@ Do not claim a verification step has passed unless it was actually run.
 - 2026-10-26: renumbered from 010 (taken by the linter centralisation requirement) to 027 and retargeted to 0.9 when carried onto `release/0.9`.
 - 2026-11-22: carried forward to 0.11 when the user closed the delivered 0.10
   scope; acceptance criteria and ToDo lifecycle state remain unchanged.
+- 2026-12-29: accepted in 0.11a18. The managed guide is deployed on create
+  and update, and agents are told to read it. `DOC-009` reports a missing
+  or stale copy. `UI-001` reports a Textual list or table screen with no
+  key bindings. WoW addons do not receive the guide. No new ownership
+  model, so no ADR.

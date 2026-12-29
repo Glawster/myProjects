@@ -15,7 +15,7 @@ Constraints:
 - Report only; do not change files (requirement 016 corrects).
 - Keep existing REQ-001 to REQ-005 behaviour for conforming repositories.
 
-Allowed files: `organiseMyProjects/agentCheck.py`, `tests/test_agentCheck.py` or a new focused test module, and documentation of the new rule IDs.
+Allowed files: `myProjects/agentCheck.py`, `tests/test_agentCheck.py` or a new focused test module, and documentation of the new rule IDs.
 
 Verification: run `pytest` in the `ompr` environment, `runLinter .` and
 `manageProject --check`, and hand off the evidence for each acceptance

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyProjects.myBoard import main
-from organiseMyProjects.requirementBoard import (
+from myProjects.myBoard import main
+from myProjects.requirementBoard import (
     CommandSnapshot,
     RequirementCard,
     RequirementDraft,
@@ -568,7 +568,7 @@ def testPytestStaysWithTheRequirementItNames():
 
 def testGitLinksTheRequirementId(tmp_path: Path):
     root = boardFixture(tmp_path)
-    versionPath = root / "organiseMyProjects" / "version.py"
+    versionPath = root / "myProjects" / "version.py"
     versionPath.parent.mkdir()
     versionPath.write_text('VERSION = "0.9a1"\n')
     subprocess.run(
@@ -594,9 +594,7 @@ def testGitLinksTheRequirementId(tmp_path: Path):
         capture_output=True,
     )
     versionPath.write_text('VERSION = "0.9a3"\n')
-    subprocess.run(
-        ["git", "add", "organiseMyProjects/version.py"], cwd=root, check=True
-    )
+    subprocess.run(["git", "add", "myProjects/version.py"], cwd=root, check=True)
     subprocess.run(
         ["git", "commit", "-m", "show branch version"],
         cwd=root,
@@ -675,7 +673,7 @@ def _versionRepository(tmp_path: Path) -> Path:
     git("add", ".")
     git("commit", "-m", "baseline")
     git("checkout", "-b", "z-current")
-    version = root / "organiseMyProjects/version.py"
+    version = root / "myProjects/version.py"
     version.parent.mkdir()
     version.write_text('VERSION = "0.10a5"\n')
     git("add", ".")
@@ -710,7 +708,7 @@ def testOpenBranchVersionsAreCompleteUniqueAndReadOnly(tmp_path):
 @pytest.mark.parametrize("committed", [False, True])
 def testUnreadableBranchVersionDoesNotBreakBoard(tmp_path, committed):
     root = _versionRepository(tmp_path)
-    version = root / "organiseMyProjects/version.py"
+    version = root / "myProjects/version.py"
     version.write_bytes(b"\xff\xfe invalid version text\n")
     if committed:
         subprocess.run(["git", "add", "."], cwd=root, check=True)
@@ -735,7 +733,7 @@ def testUnreadableBranchVersionDoesNotBreakBoard(tmp_path, committed):
 def testCliAndTextualShowSameRealBranchVersions(tmp_path, capsys):
     from textual.widgets import Static
 
-    from organiseMyProjects.myBoardTui import BoardApp
+    from myProjects.myBoardTui import BoardApp
 
     root = _versionRepository(tmp_path)
     expected = [
@@ -829,7 +827,7 @@ def _assertDarkContrast(ink, surface) -> None:
 def testSelectedCardStaysReadable(tmp_path: Path):
     from textual.widgets import Label, ListView, Static
 
-    from organiseMyProjects.myBoardTui import BoardApp
+    from myProjects.myBoardTui import BoardApp
 
     root = boardFixture(tmp_path)
 
@@ -871,7 +869,7 @@ def testSelectedCardStaysReadable(tmp_path: Path):
 def testHeaderStatusPanelUsesSeparateRows(tmp_path: Path):
     from textual.widgets import Static
 
-    from organiseMyProjects.myBoardTui import BoardApp
+    from myProjects.myBoardTui import BoardApp
 
     root = boardFixture(tmp_path)
 
@@ -918,7 +916,7 @@ def testHeaderStatusPanelUsesSeparateRows(tmp_path: Path):
 def testBoardMoveFromTheColumns(tmp_path: Path):
     from textual.widgets import Label, ListView
 
-    from organiseMyProjects.myBoardTui import BoardApp
+    from myProjects.myBoardTui import BoardApp
 
     root = boardFixture(tmp_path)
 
@@ -954,7 +952,7 @@ def testBoardMoveFromTheColumns(tmp_path: Path):
 def testDetailIgnoresColumnMoves(tmp_path: Path):
     from textual.widgets import ListView
 
-    from organiseMyProjects.myBoardTui import BoardApp, DetailScreen
+    from myProjects.myBoardTui import BoardApp, DetailScreen
 
     root = boardFixture(tmp_path)
 
@@ -990,7 +988,7 @@ def testDetailIgnoresColumnMoves(tmp_path: Path):
 def testRightClickSelectsAndLeftClickOpensTheCard(tmp_path: Path):
     from textual.widgets import ListView
 
-    from organiseMyProjects.myBoardTui import BoardApp, ConfirmMove, DetailScreen
+    from myProjects.myBoardTui import BoardApp, ConfirmMove, DetailScreen
 
     root = boardFixture(tmp_path)
 
@@ -1027,7 +1025,7 @@ def testRightClickSelectsAndLeftClickOpensTheCard(tmp_path: Path):
 def testSelectingInAnotherColumnClearsTheFirst(tmp_path: Path):
     from textual.widgets import ListView
 
-    from organiseMyProjects.myBoardTui import BoardApp
+    from myProjects.myBoardTui import BoardApp
 
     root = boardFixture(tmp_path)
 
@@ -1059,7 +1057,7 @@ def testSelectingInAnotherColumnClearsTheFirst(tmp_path: Path):
 def testDetailShowsFilesOnSeparateLines(tmp_path: Path):
     from textual.widgets import Static
 
-    from organiseMyProjects.myBoardTui import BoardApp, DetailScreen
+    from myProjects.myBoardTui import BoardApp, DetailScreen
 
     root = boardFixture(tmp_path)
 

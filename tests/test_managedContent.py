@@ -1,6 +1,6 @@
 import pytest
 
-from organiseMyProjects.managedContent import managedBlockMergeText
+from myProjects.managedContent import managedBlockMergeText
 
 
 def testManagedBlockAdoptsLegacyScalarSetting():
@@ -219,7 +219,7 @@ def testAmbiguousPythonPinsAreRejected():
 
 
 def testUpdatePreservesInterpreterAndProjectDependencies(tmp_path):
-    from organiseMyProjects.manageProject import updateProject
+    from myProjects.manageProject import updateProject
 
     environment = tmp_path / "environment.yml"
     environment.write_text("name: custom\ndependencies:\n  - python=3.12\n  - ffmpeg\n")

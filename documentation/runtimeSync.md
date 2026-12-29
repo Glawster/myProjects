@@ -8,7 +8,7 @@ remains instruction-only unless a runtime flag is supplied.
 
 See [Optional OMPR runtime](runtimeDeployment.md) for the authoritative commands,
 preference precedence, packaging, migration, backup and remote sync contract.
-The shared manifest is in `organiseMyProjects/runtimeDeployment.py`;
+The shared manifest is in `myProjects/runtimeDeployment.py`;
 `runtimeSync.py` remains a compatibility API for historical marked copies.
 
 Run focused verification with:

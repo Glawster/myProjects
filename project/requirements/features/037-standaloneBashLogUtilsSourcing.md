@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -17,7 +17,7 @@ be found.
 The Bash logging section of `.github/agent-instructions.md` has these gaps:
 
 - Release 0.9 told scripts to locate the package with
-  `source "$(python3 -c 'import organiseMyProjects, os; ...')/logUtils.sh"`.
+  `source "$(python3 -c 'import myProjects, os; ...')/logUtils.sh"`.
   That `python3` only finds the package when the right Conda environment is
   active. In `~/bin` the environment is activated by direnv, so
   `wowAddonHelper.sh` worked only when run from `~/bin`. Elsewhere, the failed
@@ -29,7 +29,7 @@ The Bash logging section of `.github/agent-instructions.md` has these gaps:
   standalone scripts no way to set `applicationRoot`, and under `set -u` an unset
   `applicationRoot` aborts the script.
 - The section still says scripts source `logUtils.sh` "from the
-  `organiseMyProjects` package", which does not match the runtime-copy example.
+  `myProjects` package", which does not match the runtime-copy example.
 - The "No fallback logging" rule shows only Python. It does not say how a Bash
   script should fail fast with a clear message, or whether an existing
   shell-function fallback, like the one in `wowAddonHelper.sh`, is allowed.
@@ -37,7 +37,7 @@ The Bash logging section of `.github/agent-instructions.md` has these gaps:
 ## Scope
 
 - Define how standalone Bash scripts locate `logUtils.sh` from the installed
-  `organiseMyProjects` package without depending on the current directory or an
+  `myProjects` package without depending on the current directory or an
   activated environment (for example, an explicit interpreter path or another
   documented resolution order).
 - Keep the project-runtime form (`${applicationRoot}/ompr/logUtils.sh`) for OMP
@@ -74,8 +74,10 @@ The Bash logging section of `.github/agent-instructions.md` has these gaps:
 
 - Requirement 002 (ompr runtime infrastructure) and requirement 030 (opt-in
   local runtime) define the project-runtime form.
-- An ADR may be needed if the standalone resolution order becomes a supported
-  contract.
+- [ADR-007](../../adr/007-standaloneBashLogUtilsSourcing.md) is the sourcing
+  contract: an explicit interpreter for standalone scripts, the opted-in
+  `ompr/logUtils.sh` path for projects, and one stderr line when either lookup
+  fails.
 
 ## Verification
 
@@ -90,3 +92,7 @@ The Bash logging section of `.github/agent-instructions.md` has these gaps:
 - 2026-11-25: created. Source: `~/bin/wowAddonHelper.sh` exited silently when
   run outside `~/bin` because the 0.9 `python3` lookup failed under `set -e`
   without the direnv-activated Conda environment.
+- 2026-12-28: accepted in 0.11a15. Standalone scripts set `OMPR_PYTHON` and
+  locate `logUtils.sh` with `importlib.resources`. Opted-in projects keep
+  `${applicationRoot}/ompr/logUtils.sh`. A missed lookup names the missing
+  dependency on stderr and exits non-zero.

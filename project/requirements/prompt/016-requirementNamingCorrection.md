@@ -16,7 +16,7 @@ Constraints:
 - Use `git mv` for tracked files; never overwrite a different destination.
 - List, but do not rewrite, non-link mentions of old IDs.
 
-Allowed files: `organiseMyProjects/requirementLayout.py`, `organiseMyProjects/manageProject.py`, focused tests and fixtures.
+Allowed files: `myProjects/requirementLayout.py`, `myProjects/manageProject.py`, focused tests and fixtures.
 
 Verification: run `pytest` in the `ompr` environment, `runLinter .` and
 `manageProject --check`, and hand off the evidence for each acceptance

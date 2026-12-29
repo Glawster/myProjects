@@ -19,7 +19,7 @@ the production toolkit dependency. No code or tests changed during closeout.
 | --- | --- |
 | 1: Approved runtime subset | `runtimeDeployment.RUNTIME_FILES` explicitly selects minimal initializer, Python/Bash logging and source version; opted-in create delegates to that manifest. Wheel contents are checked by `testIndependentApplicationAndWheel`. |
 | 2: Imports and packaging | Generated opted-in entry points import `ompr.logUtils`; `testRuntimeCliForwardingAndUiPackaging` checks package lists and shell package data; independent wheel execution checks installed imports. |
-| 3: Independence from toolkit | `testIndependentApplicationAndWheel` builds/installs a real consumer wheel, executes from outside the checkout using `-I -S`, rejects all `organiseMyProjects` imports, exercises Python logging and sources the installed Bash resource. |
+| 3: Independence from toolkit | `testIndependentApplicationAndWheel` builds/installs a real consumer wheel, executes from outside the checkout using `-I -S`, rejects all `myProjects` imports, exercises Python logging and sources the installed Bash resource. |
 | 4: Provenance | `testManagedOverwriteModesAndIdempotence` checks release/repository headers on every manifest file; `testRuntimeSyncAtomicTreeAndModes` checks remote headers and shell shebang placement. |
 | 5: Shared manifest | Create/update/local sync use `runtimeReconcile` and `runtimeDeploy`; remote repository and batch sync call the same canonical `runtimeFiles`. The historical low-level `runtimeSync` compatibility API is not the public management command's deployment path. |
 | 6: Refresh, modes and repeatability | `testManagedOverwriteModesAndIdempotence`, `testManifestExtensionAndExecutableMode`, `testManagedRemoteModificationRefreshesOnlyChangedFile`, and remote idempotence tests. |
@@ -38,8 +38,8 @@ the production toolkit dependency. No code or tests changed during closeout.
 - Full `python -m pytest -q -rs`: **730 passed, no skips**.
 - `ruff check .`: passed.
 - `black --check --workers 1 .`: 75 files passed.
-- `python -m organiseMyProjects.runLinter .`: 75 files passed.
-- `python -m organiseMyProjects.runLinter --markup`: passed.
+- `python -m myProjects.runLinter .`: 75 files passed.
+- `python -m myProjects.runLinter --markup`: passed.
 - `git diff --check`: passed.
 
 ## Limits and suite impact

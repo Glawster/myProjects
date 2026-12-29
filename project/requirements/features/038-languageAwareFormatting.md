@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -43,3 +43,9 @@ Run fixture-based role, preservation, convergence and missing-tool tests; run th
 ## Change history
 
 - 2026-12-22: created from the 0.11 consumer-project consolidation review.
+- 2026-12-29: accepted in 0.11a20. Create, migrate and update install PHP CS
+  Fixer and js-beautify only when tracked PHP or HTML is present. A
+  Python-only project and a WoW addon gain neither. Hook versions are read
+  from the installed tools, HTML before PHP. Check reports a missing tool
+  and does not install it or edit sources. The existing overwrite policy
+  covers the two formatter configs, so no ADR.

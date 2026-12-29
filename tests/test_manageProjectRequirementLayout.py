@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from organiseMyProjects.manageProject import (
+from myProjects.manageProject import (
     ADR_INDEX_CONTENT,
     REQUIREMENTS_INDEX_CONTENT,
     migrateProject,

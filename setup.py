@@ -14,13 +14,10 @@ class ManagedBuild(build_py):
     def run(self):
         super().run()
         root = Path(__file__).resolve().parent
-        inventory = runpy.run_path(
-            str(root / "organiseMyProjects" / "managedSources.py")
-        )["MANAGED_SOURCES"]
+        module = runpy.run_path(str(root / "myProjects" / "managedSources.py"))
+        inventory = list(module["MANAGED_SOURCES"]) + list(module["FORMAT_SOURCES"])
         for source, _target in inventory:
-            destination = (
-                Path(self.build_lib) / "organiseMyProjects" / "_managed" / source
-            )
+            destination = Path(self.build_lib) / "myProjects" / "_managed" / source
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / source, destination)
 

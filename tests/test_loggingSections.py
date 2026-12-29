@@ -4,8 +4,8 @@ import ast
 
 import pytest
 
-from organiseMyProjects.guiNamingLinter import loggingSectionsCheck
-from organiseMyProjects.runLinter import lintTargetsCollect
+from myProjects.guiNamingLinter import loggingSectionsCheck
+from myProjects.runLinter import lintTargetsCollect
 
 
 def _sourceBuild(start="runStart()", headerLine="line()", summaryLine="line()"):
@@ -123,6 +123,64 @@ def testContextOwningFunctionAndInlineEntryPoint():
         "def main():", 'if __name__ == "__main__":'
     )
     assert len(loggingSectionsCheck(ast.parse(source))) == 3
+
+
+def testInteractiveLaunchNeedsNoSeparators():
+    source = """
+def main():
+    logger.doing("starting")
+    MainWindow().run()
+    logger.done("application complete")
+"""
+    assert loggingSectionsCheck(ast.parse(source)) == []
+
+
+def testQtLaunchNeedsNoSeparators():
+    source = """
+def main():
+    logger.doing("starting")
+    application = QApplication([])
+    application.exec()
+    logger.done("application complete")
+"""
+    assert loggingSectionsCheck(ast.parse(source)) == []
+
+
+def testInteractiveMarkerNeedsNoSeparators():
+    source = """
+def main():
+    logger.doing("starting")
+    logUtils.interactiveEntry()
+    window.show()
+    logger.done("application complete")
+"""
+    assert loggingSectionsCheck(ast.parse(source)) == []
+
+
+def testCommandLineEntryStillNeedsSeparators():
+    findings = loggingSectionsCheck(ast.parse(_sourceBuild(start="")))
+    assert [rule.split(":")[0] for _, rule, _ in findings] == ["LOG-SEC-001"]
+
+
+def testMixedEntryChecksOnlyTheCommandLineBranch():
+    source = """
+def main():
+    if args.command == "doctor":
+        logger.doing("starting")
+        doctorRun()
+        logger.done("diagnostic complete")
+        return 0
+    logger.doing("starting")
+    MainWindow().run()
+    logger.done("application complete")
+"""
+    findings = loggingSectionsCheck(ast.parse(source))
+    assert [rule.split(":")[0] for _, rule, _ in findings] == [
+        "LOG-SEC-001",
+        "LOG-SEC-002",
+        "LOG-SEC-003",
+    ]
+    assert all(item[2] < 8 for item in findings)
 
 
 def testCallsHiddenInUnusedNestedHelperDoNotCount():

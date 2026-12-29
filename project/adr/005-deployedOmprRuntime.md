@@ -13,13 +13,13 @@ and default to absent. The canonical-source and manifest decisions remain.
 
 [Requirement 002](../requirements/features/002-runtimeInfrastructureSync.md)
 requires applications to run independently of installed OMPR development tools.
-The canonical runtime implementation already lives in `organiseMyProjects/`.
+The canonical runtime implementation already lives in `myProjects/`.
 The user clarified that OMP means organiseMyPhotos and OMPR means
-organiseMyProjects.
+myProjects.
 
 ## Decision
 
-Keep canonical runtime sources in `organiseMyProjects/`. Deploy an explicit
+Keep canonical runtime sources in `myProjects/`. Deploy an explicit
 allowlist into consumers' `ompr/` packages, starting with `logUtils.py`,
 `logUtils.sh`, `version.py` and a minimal initializer. Do not deploy the tooling
 package initializer, UI or application code. Do not create a sibling runtime
@@ -27,7 +27,7 @@ package in the canonical repository.
 
 New applications import `ompr.logUtils` and package the deployed runtime,
 including shell resources. OMPR tooling continues using
-`organiseMyProjects.logUtils`. Bash applications source their deployed
+`myProjects.logUtils`. Bash applications source their deployed
 `ompr/logUtils.sh` by a path relative to their application root.
 
 Create and update deploy local managed copies. Remote instruction sync adds

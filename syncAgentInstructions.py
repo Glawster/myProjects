@@ -2,10 +2,10 @@
 """
 syncAgentInstructions.py
 
-Syncs canonical instruction files from organiseMyProjects
+Syncs canonical instruction files from myProjects
 out to all other Glawster repos that use the shared template.
 
-Default mode is dry-run; use --confirm to actually push changes.
+Default mode is a preview. --confirm and its short form -y each apply the sync.
 Use --merge to create and merge conflict-free pull requests into each default branch.
 
 This script always writes to a generated destination branch named:
@@ -23,19 +23,20 @@ from typing import Optional
 
 import requests
 
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
-from organiseMyProjects.managedContent import (
+from myProjects.cliConfirm import obsoleteYesReject
+from myProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.managedContent import (
     managedContentBody,
     managedContentBuild,
 )
-from organiseMyProjects.managedSources import (
+from myProjects.managedSources import (
     ADDON_ONLY,
     MANAGED_SOURCES,
     sourceApplies,
     sourcePath,
 )
-from organiseMyProjects.runtimeDeployment import runtimeFiles
-from organiseMyProjects.runtimePreference import (
+from myProjects.runtimeDeployment import runtimeFiles
+from myProjects.runtimePreference import (
     PREFERENCE_PATH,
     SCAN_EXCLUDED,
     SCAN_SUFFIXES,
@@ -44,7 +45,7 @@ from organiseMyProjects.runtimePreference import (
     runtimeManaged,
     runtimeReconcile,
 )
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -61,8 +62,9 @@ SYNC_SPECS = [
 ]
 API_BASE = "https://api.github.com"
 REPO_OWNER = "Glawster"
-SOURCE_REPO = f"{REPO_OWNER}/organiseMyProjects"
-CONFIG_PATH = (
+SOURCE_REPO = f"{REPO_OWNER}/myProjects"
+CONFIG_PATH = Path.home() / ".config" / "myProjects" / "syncAgentInstructions.json"
+LEGACY_CONFIG_PATH = (
     Path.home() / ".config" / "organiseMyProjects" / "syncAgentInstructions.json"
 )
 
@@ -72,8 +74,18 @@ CONFIG_PATH = (
 # ---------------------------------------------------------------------------
 
 
+def configPathResolve(configPath: Path = CONFIG_PATH) -> Path:
+    """Use the current config file, or the pre-rename file when that is the one present."""
+    if configPath.is_file() or configPath != CONFIG_PATH:
+        return configPath
+    if LEGACY_CONFIG_PATH.is_file():
+        return LEGACY_CONFIG_PATH
+    return configPath
+
+
 def configLoadToken(configPath: Path = CONFIG_PATH) -> str:
     """Return the stored GitHub token, or an empty string if unavailable."""
+    configPath = configPathResolve(configPath)
     try:
         data = json.loads(configPath.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError, OSError):
@@ -85,6 +97,7 @@ def configLoadToken(configPath: Path = CONFIG_PATH) -> str:
 
 def configSaveToken(token: str, configPath: Path = CONFIG_PATH) -> None:
     """Store the GitHub token in the user config directory with private access."""
+    configPath = configPathResolve(configPath)
     configPath.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     configPath.write_text(
         json.dumps({"githubToken": token}, indent=2) + "\n",
@@ -277,7 +290,7 @@ def createPullRequest(repo: str, branch: str, base: str, headers: dict) -> dict:
     payload = {
         "title": "Sync shared agent instructions",
         "body": (
-            "Automated sync from `Glawster/organiseMyProjects`.\n\n"
+            "Automated sync from `Glawster/myProjects`.\n\n"
             "This pull request was created by `syncAgentInstructions.py`."
         ),
         "head": branch,
@@ -703,7 +716,7 @@ def main() -> None:
         "-y",
         "--confirm",
         action="store_true",
-        help="execute the sync (default is dry-run)",
+        help="apply the sync. The default is a preview.",
     )
     runtimeGroup = parser.add_mutually_exclusive_group()
     runtimeGroup.add_argument(
@@ -742,6 +755,7 @@ def main() -> None:
         action="store_true",
         help="show detailed output for each repo",
     )
+    obsoleteYesReject(sys.argv[1:])
     args = parser.parse_args()
 
     dryRun = not args.confirm

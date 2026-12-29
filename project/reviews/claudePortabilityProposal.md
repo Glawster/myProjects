@@ -1,7 +1,7 @@
-# Proposal: Agent Portability in organiseMyProjects
+# Proposal: Agent Portability in myProjects
 
 **Scope:** Design only — no implementation. Prepared by reviewing the current
-state of `Glawster/organiseMyProjects` (README, `.github/agent-instructions.md`,
+state of `Glawster/myProjects` (README, `.github/agent-instructions.md`,
 `documentation/repositoryLayout.md`, `documentation/requirementsManagement.md`, and
 `syncAgentInstructions.py`) before proposing anything, per the brief's
 instruction to reuse existing mechanisms rather than create parallel ones.
@@ -147,7 +147,7 @@ Add to `SYNC_SPECS` in `syncAgentInstructions.py`:
 
 ## 3. Files added or modified
 
-**Modified (OMP-owned, edited once in `organiseMyProjects`, then synced):**
+**Modified (OMP-owned, edited once in `myProjects`, then synced):**
 
 - `documentation/repositoryLayout.md` — add `project/currentIncrement.md` row;
   add a documentation-conventions row naming `documentation/architecture.md`.

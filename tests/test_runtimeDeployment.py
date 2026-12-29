@@ -11,14 +11,14 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import syncAgentInstructions as sync
-from organiseMyProjects import manageProject
-from organiseMyProjects.managedContent import managedContentBuild
-from organiseMyProjects.runtimeDeployment import (
+from myProjects import manageProject
+from myProjects.managedContent import managedContentBuild
+from myProjects.runtimeDeployment import (
     runtimeDeploy,
     runtimeFiles,
     runtimeMigrationReport,
 )
-from organiseMyProjects.version import VERSION
+from myProjects.version import VERSION
 
 
 @pytest.fixture
@@ -30,7 +30,7 @@ def application(tmp_path):
     # Exercise the actual generated entry-point template without optional UI.
     (root / "sampleApp" / "__main__.py").write_text(
         manageProject.PACKAGE_MAIN_CONTENT.replace(
-            "from organiseMyProjects.logUtils", "from ompr.logUtils"
+            "from myProjects.logUtils", "from ompr.logUtils"
         )
     )
     return root
@@ -74,7 +74,7 @@ def testIndependentApplicationAndWheel(application, tmp_path):
                 if name.endswith(".dist-info/METADATA")
             )
         ).decode()
-        assert "Requires-Dist: organiseMyProjects" not in metadata
+        assert "Requires-Dist: myProjects" not in metadata
     installed = tmp_path / "installed"
     subprocess.run(
         [
@@ -101,7 +101,7 @@ import sys
 sys.path.insert(0, sys.argv[1])
 class RejectTooling(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] == 'organiseMyProjects':
+        if fullname.split('.')[0] == 'myProjects':
             raise AssertionError('application imported OMPR tooling')
 sys.meta_path.insert(0, RejectTooling())
 from ompr.logUtils import getLogger, setApplication
@@ -110,7 +110,7 @@ setApplication('independent', logDir=pathlib.Path(sys.argv[2]))
 logger = getLogger()
 logger.info('independent runtime works')
 assert VERSION
-assert not any(name.startswith('organiseMyProjects') for name in sys.modules)
+assert not any(name.startswith('myProjects') for name in sys.modules)
 sys.argv = ['sampleApp', '--help']
 runpy.run_module('sampleApp', run_name='__main__')
 """
@@ -166,7 +166,7 @@ def testManagedOverwriteModesAndIdempotence(application):
         deployed = application / relative
         assert manageProject.ownershipPolicy(relative) == "managed-overwrite"
         assert deployed.stat().st_mode & 0o111 == source.stat().st_mode & 0o111
-        assert "Glawster/organiseMyProjects release" in deployed.read_text()
+        assert "Glawster/myProjects release" in deployed.read_text()
     snapshot = {
         path: (path.read_bytes(), path.stat().st_mtime_ns)
         for path in (application / "ompr").iterdir()
@@ -218,7 +218,7 @@ def testUnownedPackageAndSymlinkDirectoryPreserved(tmp_path):
 def testExistingMigrationReportsWithoutEditing(application):
     """Ordinary update reports imports and packaging while preserving user files."""
     legacy = application / "sampleApp" / "legacy.py"
-    legacy.write_text("from organiseMyProjects.logUtils import getLogger\n")
+    legacy.write_text("from myProjects.logUtils import getLogger\n")
     original = legacy.read_bytes()
     metadata = (application / "pyproject.toml").read_bytes()
     logger = MagicMock()
@@ -300,9 +300,7 @@ def testRuntimeSyncAtomicTreeAndModes(monkeypatch, tmp_path):
     for entry in payload["tree"]:
         assert entry["mode"] in {"100644", "100755"}
         if entry["path"] != "project/project.yaml":
-            assert (
-                "# synced from Glawster/organiseMyProjects release" in entry["content"]
-            )
+            assert "# synced from Glawster/myProjects release" in entry["content"]
         if entry["path"].endswith(".sh"):
             assert entry["content"].startswith("#!/usr/bin/env bash\n# synced")
     assert len(post.call_args_list) == 2
@@ -394,7 +392,7 @@ def testRuntimeSyncReadsExistingBranchSnapshot(monkeypatch):
 
 def testManifestExtensionAndExecutableMode(monkeypatch, application):
     """Adding one approved helper extends local and remote deployment together."""
-    import organiseMyProjects.runtimeDeployment as runtime
+    import myProjects.runtimeDeployment as runtime
 
     helper = application.parent / "helper.sh"
     helper.write_text("#!/usr/bin/env bash\nprintf 'helper works\\n'\n")

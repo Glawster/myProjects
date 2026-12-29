@@ -19,9 +19,9 @@ Conda environment with existing `wow` Lua tools on PATH:
 - `python -m pytest -q -rs`: **734 passed, no skips**.
 - `ruff check .`: passed.
 - `black --check --workers 1 .`: 75 files passed.
-- `python -m organiseMyProjects.runLinter .`: 75 files passed.
-- `python -m organiseMyProjects.runLinter --markup`: passed.
-- `python -m organiseMyProjects.agentCheck`: zero failures, zero warnings;
+- `python -m myProjects.runLinter .`: 75 files passed.
+- `python -m myProjects.runLinter --markup`: passed.
+- `python -m myProjects.agentCheck`: zero failures, zero warnings;
   CLI/log version `0.10`.
 - `git diff --check`: passed.
 - `python -m build --sdist --wheel --no-isolation --outdir /tmp/ompr010-release-dist`:

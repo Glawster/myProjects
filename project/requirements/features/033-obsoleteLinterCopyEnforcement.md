@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -22,7 +22,7 @@ while check did not flag the leftovers.
 - Extend check to report deterministic findings while obsolete local linter
   wrapper/copy files are present.
 - Recognise wrapper forms whose only purpose is invoking installed
-  `organiseMyProjects.runLinter` and provide deterministic handling.
+  `myProjects.runLinter` and provide deterministic handling.
 - Align update/check messaging with requirement 010 so projects can converge on
   the package-provided linter path.
 
@@ -58,3 +58,6 @@ while check did not flag the leftovers.
 
 - 2026-11-25: created from OMPR 0.10 alignment review findings recorded in
   `organiseMyConda/project/reviews/2026-11-25-ompr010Alignment.md`.
+- 2026-12-28: accepted in 0.11a14. Check reports `COPY-001` while either legacy
+  linter file exists. Update removes an unmodified copy or a script that only
+  forwards to the installed linter, and leaves a project-owned script in place.

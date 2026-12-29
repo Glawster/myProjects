@@ -13,8 +13,8 @@ import pytest
 # Add the parent directory to the path so we can import the module
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from organiseMyProjects.guiNamingLinter import findingDescribe
-from organiseMyProjects.runLinter import (
+from myProjects.guiNamingLinter import findingDescribe
+from myProjects.runLinter import (
     lintTargetsCollect,
     lintTargetsDiscover,
     main,
@@ -98,8 +98,8 @@ class TestRunLinter:
         assert self._mainExitCode(str(testFilePath.parent / "bad.py")) == 1
 
     def testMainLintsSuppliedTarget(self, testFilePath):
-        with patch("organiseMyProjects.runLinter._violationsFiltered") as mockLint:
-            mockLint.return_value = []
+        with patch("myProjects.runLinter._fileOutcome") as mockLint:
+            mockLint.return_value = ([], [])
             assert self._mainExitCode(str(testFilePath)) == 0
         mockLint.assert_called_once_with(str(testFilePath))
 
@@ -119,7 +119,7 @@ class TestRunLinter:
         """Criterion 6: unreadable target."""
         pythonFile = tempDir / "test.py"
         pythonFile.write_text("# Python file")
-        with patch("organiseMyProjects.runLinter.os.access", return_value=False):
+        with patch("myProjects.runLinter.os.access", return_value=False):
             assert self._mainExitCode(str(pythonFile)) == 2
         assert "not readable" in capsys.readouterr().out
 
@@ -148,7 +148,7 @@ class TestRunLinter:
         monkeypatch.chdir(tempDir)
 
         with patch(
-            "organiseMyProjects.runLinter.lintTargetsCollect",
+            "myProjects.runLinter.lintTargetsCollect",
             wraps=lintTargetsCollect,
         ) as mockCollect:
             self._mainExitCode()
@@ -159,7 +159,7 @@ class TestRunLinter:
         monkeypatch.chdir(tempDir)
 
         with patch(
-            "organiseMyProjects.runLinter.lintTargetsCollect",
+            "myProjects.runLinter.lintTargetsCollect",
             wraps=lintTargetsCollect,
         ) as mockCollect:
             assert self._mainExitCode() == 5
@@ -172,14 +172,10 @@ class TestRunLinter:
 
         with patch("sys.argv", testArgs):
             with patch(
-                "organiseMyProjects.runLinter.markupFix", return_value=0
+                "myProjects.runLinter.markupFix", return_value=0
             ) as mockMarkupFix:
-                with patch(
-                    "organiseMyProjects.runLinter.lintTargetsCollect"
-                ) as mockLintGui:
-                    with patch(
-                        "organiseMyProjects.runLinter._violationsFiltered"
-                    ) as mockLintFile:
+                with patch("myProjects.runLinter.lintTargetsCollect") as mockLintGui:
+                    with patch("myProjects.runLinter._fileOutcome") as mockLintFile:
                         main()
 
         mockMarkupFix.assert_called_once_with(targets=None, fix=False, strict=False)
@@ -192,14 +188,10 @@ class TestRunLinter:
 
         with patch("sys.argv", testArgs):
             with patch(
-                "organiseMyProjects.runLinter.markupFix", return_value=0
+                "myProjects.runLinter.markupFix", return_value=0
             ) as mockMarkupFix:
-                with patch(
-                    "organiseMyProjects.runLinter.lintTargetsCollect"
-                ) as mockLintGui:
-                    with patch(
-                        "organiseMyProjects.runLinter._violationsFiltered"
-                    ) as mockLintFile:
+                with patch("myProjects.runLinter.lintTargetsCollect") as mockLintGui:
+                    with patch("myProjects.runLinter._fileOutcome") as mockLintFile:
                         main()
 
         mockMarkupFix.assert_called_once_with(targets=None, fix=True, strict=False)
@@ -212,7 +204,7 @@ class TestRunLinter:
 
         with patch("sys.argv", testArgs):
             with patch(
-                "organiseMyProjects.runLinter.markupFix", return_value=0
+                "myProjects.runLinter.markupFix", return_value=0
             ) as mockMarkupFix:
                 main()
 
@@ -224,7 +216,7 @@ class TestRunLinter:
 
         with patch("sys.argv", testArgs):
             with patch(
-                "organiseMyProjects.runLinter.markupFix", return_value=0
+                "myProjects.runLinter.markupFix", return_value=0
             ) as mockMarkupFix:
                 main()
 
@@ -236,7 +228,7 @@ class TestRunLinter:
 
         with patch("sys.argv", testArgs):
             with patch(
-                "organiseMyProjects.runLinter.markupFix", return_value=0
+                "myProjects.runLinter.markupFix", return_value=0
             ) as mockMarkupFix:
                 main()
 
@@ -249,7 +241,7 @@ class TestRunLinter:
         testArgs = ["runLinter.py", "--markup", "--fix"]
 
         with patch("sys.argv", testArgs):
-            with patch("organiseMyProjects.runLinter.markupFix", return_value=1):
+            with patch("myProjects.runLinter.markupFix", return_value=1):
                 with pytest.raises(SystemExit) as exc:
                     main()
 
@@ -345,13 +337,9 @@ class TestLintTargetsDiscover:
         testArgs = ["runLinter.py", str(testFilePath)]
 
         with patch("sys.argv", testArgs):
-            with patch(
-                "organiseMyProjects.runLinter.lintTargetsDiscover"
-            ) as mockDiscover:
-                with patch(
-                    "organiseMyProjects.runLinter._violationsFiltered"
-                ) as mockLintFile:
-                    mockLintFile.return_value = []
+            with patch("myProjects.runLinter.lintTargetsDiscover") as mockDiscover:
+                with patch("myProjects.runLinter._fileOutcome") as mockLintFile:
+                    mockLintFile.return_value = ([], [])
                     with pytest.raises(SystemExit):
                         main()
                     mockDiscover.assert_not_called()
@@ -445,8 +433,8 @@ class MainFrame:
 
 
 def testCommandHeaderSeparator(tmp_path, monkeypatch, capsys):
-    from organiseMyProjects import logUtils
-    from organiseMyProjects.version import VERSION
+    from myProjects import logUtils
+    from myProjects.version import VERSION
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     target = tmp_path / "example.py"
@@ -458,7 +446,7 @@ def testCommandHeaderSeparator(tmp_path, monkeypatch, capsys):
 
     output = capsys.readouterr().out.splitlines()
     assert output[:3] == ["", ">" + "-" * 80 + "<", ""]
-    assert output[3:5] == [f"organiseMyProjects runLinter {VERSION}", "-" * 80]
+    assert output[3:5] == [f"myProjects runLinter {VERSION}", "-" * 80]
     assert output.count(">" + "-" * 80 + "<") == 1
     logs = list(logUtils.getApplicationLogDir().glob("*.log"))
     assert len(logs) == 1

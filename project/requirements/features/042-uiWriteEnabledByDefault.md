@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -64,3 +64,9 @@ explicit, stateful editing context with direct action intent. Requiring
 
 - 2026-11-26: created from 0.11 backlog planning to remove global `--confirm`
   friction in interactive TUI and Qt UI workflows.
+- 2026-12-29: accepted in 0.11a19. `writesEnabled` allows a TUI or Qt
+  standard save without a CLI confirm flag, and allows a CLI write only
+  when that flag is set. `needsConfirmation` stays true for delete, remove
+  and move on every surface. The board keeps `ConfirmMove` for a column
+  move. The Qt template calls the same policy without importing PySide6
+  at module import. No new ownership model, so no ADR.

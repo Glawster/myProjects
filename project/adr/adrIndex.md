@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Next available number: 007
+Next available number: 008
 
 ## Decision index
 
@@ -12,3 +12,4 @@ Next available number: 007
 | 004 | [GitHub portfolio discovery](004-githubPortfolioDiscovery.md) | Accepted | 2026-10-25 |
 | 005 | [Deployed OMPR runtime](005-deployedOmprRuntime.md) | Accepted | 2026-11-01 |
 | 006 | [Opt-in local runtime](006-optInLocalRuntime.md) | Accepted | 2026-11-22 |
+| 007 | [Standalone Bash logUtils sourcing](007-standaloneBashLogUtilsSourcing.md) | Accepted | 2026-12-28 |

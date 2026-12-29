@@ -1,4 +1,4 @@
-<!-- deployed from Glawster/organiseMyProjects release 0.6 -- do not edit directly -->
+<!-- deployed from Glawster/myProjects release 0.6 -- do not edit directly -->
 # Requirements management
 
 This guide defines the shared OMP process for capturing, agreeing, delivering

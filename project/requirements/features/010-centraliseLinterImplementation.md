@@ -6,7 +6,7 @@ Completed — implemented for OMP 0.8.
 
 ## Outcome
 
-Make the installed `organiseMyProjects` package the single authoritative source
+Make the installed `myProjects` package the single authoritative source
 for OMP linting behaviour and remove duplicated linter implementations from
 managed projects.
 
@@ -32,7 +32,7 @@ which linter implementation was authoritative.
 ## Scope
 
 - Treat the linter implementation shipped by the installed
-  `organiseMyProjects` package as the canonical implementation.
+  `myProjects` package as the canonical implementation.
 - Stop deploying full copies of `tests/runLinter.py` and
   `tests/guiNamingLinter.py` into managed projects when equivalent packaged
   functionality is available.
@@ -82,13 +82,13 @@ which linter implementation was authoritative.
 6. A second `manageProject update` is idempotent and does not recreate the old
    files or complain that they are absent.
 7. `runLinter` executed from a managed project uses the implementation supplied
-   by the currently installed `organiseMyProjects` package.
+   by the currently installed `myProjects` package.
 8. Pre-commit integration invokes the packaged implementation successfully.
 9. GUI naming checks continue to operate without requiring a project-local
    `tests/guiNamingLinter.py` implementation.
 10. Updating the OMP package is sufficient to update linter behaviour across all
     managed projects; individual projects do not require copied-linter refreshes.
-11. Existing linter tests remain in the `organiseMyProjects` repository and cover
+11. Existing linter tests remain in the `myProjects` repository and cover
     both direct CLI and pre-commit invocation.
 12. Migration behaviour is tested for unmodified OMP-managed copies, modified
     project-local copies, ambiguous ownership, and projects that never contained

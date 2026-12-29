@@ -60,8 +60,8 @@ record, requirements index and current increment inconsistent.
 ## Verification
 
 - pytest tests/test_myBoard.py
-- runLinter on organiseMyProjects/requirementBoard.py and
-  organiseMyProjects/myBoard.py
+- runLinter on myProjects/requirementBoard.py and
+  myProjects/myBoard.py
 - `myBoard edit 023 --outcome "As a ..."`, both with and without `--confirm`
 
 ## Change history

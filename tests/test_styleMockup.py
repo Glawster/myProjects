@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from organiseMyProjects import styleMockup
-from organiseMyProjects.styleMockup import (
+from myProjects import styleMockup
+from myProjects.styleMockup import (
     _THEME,
     main,
     styleMockupGenerate,
@@ -24,7 +24,7 @@ def testMockupGeneratesRepresentativeSvg(tmp_path: Path, monkeypatch):
         "Normal list item",
         "Search projects",
         "Primary",
-        "organiseMyProjects",
+        "myProjects",
         "Success: validation passed",
         "Warning: review required",
         "Error: action failed",

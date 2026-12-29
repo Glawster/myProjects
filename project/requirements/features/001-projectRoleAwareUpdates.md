@@ -17,7 +17,7 @@ The current update workflow can apply application and UI assumptions to an
 existing packaged command-line project. An update needs an explicit execution
 gate, a truthful preview, consistent file-ownership rules, and integration
 coverage representative of an established repository such as
-`organiseMyProjects` itself. Missing metadata is not evidence that a project
+`myProjects` itself. Missing metadata is not evidence that a project
 has a UI.
 
 ## Scope
@@ -97,8 +97,8 @@ has a UI.
 
 ## Traceability
 
-- Implementation: `organiseMyProjects/manageProject.py`,
-  `organiseMyProjects/managedContent.py`
+- Implementation: `myProjects/manageProject.py`,
+  `myProjects/managedContent.py`
 - Tests: `tests/test_createProject.py`, `tests/test_integration.py`
 - Documentation: `README.md`, `documentation/developer.md`, ADR-001
 - Pull request: pending
@@ -107,6 +107,6 @@ has a UI.
 ## Change history
 
 - 2026-08-04: created — captured the upstream `createProject` follow-up
-  requested for `organiseMyProjects`.
+  requested for `myProjects`.
 - 2026-08-31: completed — ownership policies, dry-run wording, import-safe
   logging and packaged-CLI update coverage delivered in OMP 0.6.

@@ -12,7 +12,7 @@ value; omission uses the saved value, defaulting to false. Validate even when
 overridden. Preserve unrelated metadata and comments. Confirmed reconciliation
 saves the effective choice only after validation; dry runs never save it.
 
-Default scaffolds import canonical `organiseMyProjects` logging helpers and
+Default scaffolds import canonical `myProjects` logging helpers and
 declare that distribution as a dependency. Opted-in scaffolds import `ompr`
 and bundle the manifest and shell resources instead. Existing application
 code and packaging remain project-owned: disabling reports file-level migration

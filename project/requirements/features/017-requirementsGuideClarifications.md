@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -75,3 +75,8 @@ The 2026-10-20 `mailAgent` review exposed three gaps in the deployed guide:
 
 - 2026-10-20: created — `mailAgent` review and the project owner's ruling that
   names change only for corrections; captured for the 0.9 backlog.
+- 2026-12-28: accepted in 0.11a11. The guide already stated the
+  rename-for-correction rule, the `REQ-nnn` prose form and the filename
+  prefix exclusion, with example rows in a code fence. `DOC-002` on the
+  deployed guide reports no broken links. The template and agent
+  instructions do not restate these rules.

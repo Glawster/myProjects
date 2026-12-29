@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -43,3 +43,13 @@ Review acceptance traceability and tests; use synthetic secret fixtures and repr
 ## Change history
 
 - 2026-12-22: created from the 0.11 consumer-project consolidation review.
+- 2026-12-29: accepted in 0.11a22. Release evidence has four parts: baseline
+  failures, regressions, automated acceptance, and staging or clean-room
+  results. A baseline failure stays visible until it is fixed or an explicit
+  approved exception records why it remains. `diagnosticRedact` replaces
+  token-like assignment values and `ghp_` / `github_pat_` tokens before a
+  diagnostic copy is written. Application logging is unchanged. The
+  acceptance test uses a synthetic secret in a temporary file. The
+  release-candidate installed-dependency gate, including the seven-consumer
+  wheel check, remains the next verification and is not claimed here. No new
+  ownership model, so no ADR.

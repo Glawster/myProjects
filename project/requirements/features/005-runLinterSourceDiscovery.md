@@ -60,7 +60,7 @@ projects keep the package at the repository root.
 
 ## Traceability
 
-- Implementation: `organiseMyProjects/runLinter.py` (`lintTargetsDiscover`)
+- Implementation: `myProjects/runLinter.py` (`lintTargetsDiscover`)
 - Tests: `tests/test_runLinter.py`
 
 ## Change history

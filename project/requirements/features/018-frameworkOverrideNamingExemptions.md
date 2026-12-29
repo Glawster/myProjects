@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -72,3 +72,5 @@ The same applies to other standard-library hooks such as
 
 - 2026-10-20: created — `mailAgent` replaced a working `HTMLParser` subclass
   to satisfy the linter; captured for the 0.9 backlog.
+- 2026-12-28: accepted in 0.11a12. A method is exempt only when its class
+  inherits a listed external base. `runLinter --verbose` reports the reason.

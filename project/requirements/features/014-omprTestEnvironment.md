@@ -7,7 +7,7 @@ Completed
 ## Outcome
 
 As an OMPR maintainer, I need a defined Conda test environment for
-organiseMyProjects, and a test suite that behaves predictably outside it, so
+myProjects, and a test suite that behaves predictably outside it, so
 that release evidence is complete and reproducible without installing
 test-only dependencies into every environment that uses OMPR.
 
@@ -25,7 +25,7 @@ environment, which is the kind of pollution a dedicated test environment
 avoids.
 
 The repository already contains an `environment.yml` defining an
-`organiseMyProjects` environment with `-e .[dev]`, but the environment had not
+`myProjects` environment with `-e .[dev]`, but the environment had not
 been created, and the filename does not follow OMPR's own
 `<projectName>Environment.yml` convention used for generated projects.
 

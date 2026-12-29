@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from organiseMyProjects import agentUsage
-from organiseMyProjects.claudeUsage import claudeScreenParse
+from myProjects import agentUsage
+from myProjects.claudeUsage import claudeScreenParse
 
 NOW = datetime(2026, 10, 30, 11, 35, tzinfo=timezone.utc)
 SCREEN = """Settings  Status  Config  Usage  Stats
@@ -149,7 +149,7 @@ def testNoStartupDialogIsAccepted(tmp_path, screen):
     )
     if os.name != "posix":
         pytest.skip("POSIX pseudo-terminal capture is unavailable")
-    from organiseMyProjects.claudeUsage import claudeUsageRead
+    from myProjects.claudeUsage import claudeUsageRead
 
     inputFile = tmp_path / "unexpectedInput"
     script = f"""
@@ -170,7 +170,7 @@ def testStalledPtyIsReaped(tmp_path, monkeypatch):
     )
     if os.name != "posix":
         pytest.skip("POSIX pseudo-terminal capture is unavailable")
-    from organiseMyProjects.claudeUsage import claudeUsageRead
+    from myProjects.claudeUsage import claudeUsageRead
 
     pidFile = tmp_path / "pid"
     executable = _fakeClaudeWrite(
@@ -188,6 +188,6 @@ def testStalledPtyIsReaped(tmp_path, monkeypatch):
 
 
 def testUnsupportedPlatformIsUnknown(monkeypatch):
-    module = importlib.import_module("organiseMyProjects.claudeUsage")
+    module = importlib.import_module("myProjects.claudeUsage")
     monkeypatch.setattr(module.os, "name", "nt")
     assert asyncio.run(module.claudeUsageRead("unused")) == []

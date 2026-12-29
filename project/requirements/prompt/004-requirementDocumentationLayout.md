@@ -32,8 +32,8 @@ minimum:
 - `documentation/repositoryLayout.md`;
 - `documentation/requirementsManagement.md`;
 - `.github/agent-instructions.md` where relevant;
-- `organiseMyProjects/manageProject.py`;
-- `organiseMyProjects/agentCheck.py`;
+- `myProjects/manageProject.py`;
+- `myProjects/agentCheck.py`;
 - generated README/scaffold templates;
 - requirement and ADR index templates;
 - tests and fixtures containing nested `README.md` assumptions.
@@ -54,7 +54,7 @@ minimum:
 
 Map tests to every acceptance criterion in requirement 004. Run the full OMP
 suite plus Black, Ruff, OMP Python/markup lint and
-`python3 -m organiseMyProjects.manageProjectCli --check` before marking the
+`python3 -m myProjects.manageProjectCli --check` before marking the
 requirement complete.
 
 ## Handoff
