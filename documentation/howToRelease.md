@@ -1,4 +1,3 @@
-<!-- deployed from Glawster/organiseMyProjects release 0.5 -- do not edit directly -->
 # Release Process
 
 ## Purpose
@@ -95,6 +94,11 @@ Subsequent development starts at `1.5a1` (or `1.4.1a1` for a hotfix).
    - `runLinter --markup`
    - If markup issues are reported, run `runLinter --markup --fix` and then
      rerun `runLinter --markup`.
+
+   Record those results in the four release-evidence parts described in
+   `documentation/testingProcess.md`: baseline failures, regressions,
+   automated acceptance, and staging or clean-room results. A skipped
+   dependency test is not release evidence.
 3. Confirm the project's authoritative version source, package metadata, CLI/log version output,
    release notes and documentation all identify the intended final release.
 4. Merge the release branch into `main` through a pull request.
@@ -107,10 +111,38 @@ Subsequent development starts at `1.5a1` (or `1.4.1a1` for a hotfix).
    - `git push origin v1.4`
 8. Verify the GitHub release artifacts and notes.
 
+## Changed commands
+
+Mutating commands preview unless `--confirm` or `-y` is set. Accept both
+`--confirm` and its short form `-y`. Either one alone applies the change.
+Read-only commands do not ask. `--yes` is obsolete: reject it and name
+`--confirm` or `-y` in the message. A preference write,
+such as a saved source override, may persist during a preview. A standard
+save in a TUI or Qt interface writes without a CLI flag. Delete, remove
+and move still ask in that interface.
+
+A release that changes a mutating command flag records the scheduler and
+service migration in the release notes, then verifies that migration in
+staging before the release is tagged.
+
+For each affected command, record:
+
+- the command and the scheduler that runs it, such as cron or a service timer
+- the old invocation
+- the new invocation
+- the staging check: run the new invocation on a temporary copy, show that
+  a preview leaves the fixture unchanged, and show that `--confirm` and
+  `-y` make the same change
+
+Leave the live crontab, service unit and media store unchanged until that
+staging check has passed.
+
 ## Hotfix Workflow
 
-1. Branch from the current release on `main`, for example `hotfix/1.4.1`,
-   and update `version.py` to `1.4.1a1` as the first change before fixing code.
+1. Branch from the current release on `main`, for example `hotfix/1.4.1`.
+   Set the authoritative version source named in
+   `.github/additional-instructions.md` to `1.4.1a1` as the first change,
+   before fixing code.
 2. Apply the fix, increment the alpha number for shared development builds,
    and validate tests.
 3. Set the final version to `1.4.1`, update release notes, complete the release
@@ -120,8 +152,8 @@ Subsequent development starts at `1.5a1` (or `1.4.1a1` for a hotfix).
    Resolve integration conflicts on the active release branch, preserving its
    higher development version; never modify production just to resolve a
    development integration conflict.
-6. Record operational migration steps, including changed command flags and
-   scheduler/service invocations, and verify staging acceptance separately.
+6. When the fix changes a mutating command flag, complete the
+   [changed commands](#changed-commands) record and staging check.
 
 ## Temporary Tag-Rule Rollback Checklist
 

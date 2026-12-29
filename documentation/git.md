@@ -25,7 +25,7 @@ git remote -v
 
 # Remove and re-add remote
 git remote remove origin
-git remote add origin https://github.com/Glawster/organiseMyProjects.git
+git remote add origin https://github.com/Glawster/myProjects.git
 
 # Set branch to main and push
 git branch -M main

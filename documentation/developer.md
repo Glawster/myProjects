@@ -1,11 +1,11 @@
 # Developer Documentation
 
 This document provides detailed information for developers working on the
-`organiseMyProjects` package.
+`myProjects` package.
 
 ## Architecture Overview
 
-The `organiseMyProjects` package consists of several key components:
+The `myProjects` package consists of several key components:
 
 ### Core Modules
 
@@ -93,10 +93,10 @@ Ambiguous or colliding names are reported and left unchanged.
 
 #### `logUtils.py`
 
-Centralised logging utilities shared across organiseMyProjects tooling.
+Centralised logging utilities shared across myProjects tooling.
 Consumer applications use deployed `ompr.logUtils`; see
 [Deployed runtime](runtimeDeployment.md) for deployment and migration.
-Import them as `from organiseMyProjects.logUtils import getLogger, setApplication`.
+Import them as `from myProjects.logUtils import getLogger, setApplication`.
 
 Log records use a fixed four-character severity (`INFO`, `WARN`, `ERRO`,
 `CRIT`, or `DEBU`). `manageProject` also writes the running OMP version at
@@ -109,6 +109,11 @@ startup so saved logs identify the implementation that produced them.
     Create/retrieve a named logger with a `FileHandler`
 - `getLogger(thisApplication, logDir, level, includeConsole)` - Convenience
     wrapper around `setupLogging`
+- `diagnosticRedact(text)` - Replace token-like assignment values and
+    `ghp_` or `github_pat_` tokens with `[redacted]` for a diagnostic copy.
+    Application log methods leave the original line unchanged
+- `diagnosticCopyWrite(text, destination)` - Write that redacted copy.
+    An existing directory is refused
 - `setLogLevel(level, targetLogger)` - Change the log level of a logger at
     runtime
 - `cleanOldLogFiles(logDir, daysToKeep)` - Remove log files older than the
@@ -145,6 +150,11 @@ Comments and strings do not count. Tests, ordinary helpers and dispatchers with
 no header output are excluded. These are static convention checks: arbitrary
 logger aliases, print-only headers, output delegated to helper functions, and
 Bash scripts are not analysed for section placement.
+
+An entry point that hands the screen to an interactive application does not
+need those separators. The linter recognises `Something().run()`, Qt
+`exec()` / `exec_()`, and `logUtils.interactiveEntry()`. A command-line branch
+in the same function still needs them. See the linter guide.
 
 **Dry-run progress logging:**
 
@@ -188,7 +198,7 @@ Parameter details:
 ```python
 from pathlib import Path
 
-from organiseMyProjects.logUtils import drawBox, getLogger, setApplication
+from myProjects.logUtils import drawBox, getLogger, setApplication
 
 thisApplication = Path(__file__).parent.name
 setApplication(thisApplication)
@@ -301,7 +311,7 @@ except ImportError:
     from importlib_resources import files
 
 # Access repository root files
-repo_root = files('organiseMyProjects').parent
+repo_root = files('myProjects').parent
 agent_file = repo_root / '.github' / 'agent-instructions.md'
 content = agent_file.read_text()
 ```
@@ -383,7 +393,7 @@ pytest tests/test_createProject.py
 pytest -v
 
 # Run with coverage
-pytest --cov=organiseMyProjects
+pytest --cov=myProjects
 
 # Run specific test class
 pytest tests/test_createProject.py::TestCreateProject
@@ -407,7 +417,7 @@ def test_example(temp_dir, sample_project_name):
 #### Mocking External Dependencies
 
 ```python
-@patch('organiseMyProjects.manageProject.subprocess.run')
+@patch('myProjects.manageProject.subprocess.run')
 def test_with_mocked_subprocess(mock_subprocess):
     """Test with mocked subprocess calls."""
     createProject("test_project")
@@ -471,6 +481,9 @@ with no dependency-related skips.
 - Public CLI flags: hyphenated, with an explicit camelCase argparse `dest`
 - Names an external package, protocol or format defines keep their spelling. See
   the Naming Standard in `.github/agent-instructions.md`.
+- A legacy persisted identifier stays only while
+  [legacy identifiers](legacyIdentifiers.md) records it in
+  `project/legacyIdentifiers.md`.
 
 #### Documentation
 
@@ -500,7 +513,7 @@ repos:
     hooks:
       - id: gui-naming-linter
         name: GUI Naming Linter
-        entry: python -m organiseMyProjects.runLinter
+        entry: python -m myProjects.runLinter
         language: python
         additional_dependencies:
           - -e .
@@ -513,7 +526,7 @@ Follow the [release guide](howToRelease.md) for version numbering, branch
 integration, validation, merge and tagging. `main` holds the current final
 release; development branches use the next release's alpha versions, such as
 `1.4a1` and `1.4a2` while `main` is `1.3`. OMP's authoritative version source
-is `organiseMyProjects/version.py`. Update it as the first change whenever
+is `myProjects/version.py`. Update it as the first change whenever
 creating a new development branch, before implementation work, using the next
 alpha version that no tag or other branch holds. Tag each branch's work with
 its alpha version, such as `v1.4a2`, when it is integrated, and tag the
@@ -566,7 +579,7 @@ reusable library module or package does not require `main.py`.
 
    ```toml
    [project.scripts]
-   newTool = "organiseMyProjects.newTool:main"
+   newTool = "myProjects.newTool:main"
    ```
 
 3. Add tests for the new tool
@@ -616,7 +629,7 @@ print(f"Current violations: {self.violations}")
 ```python
 # Check package resource availability
 from importlib.resources import files
-package_files = files('organiseMyProjects')
+package_files = files('myProjects')
 print(list(package_files.iterdir()))
 ```
 
@@ -659,7 +672,7 @@ repository checks fall back to the selected project directory.
 ## Managed guidance resources
 
 The canonical guidance is maintained in `.github/` and `documentation/`.
-`organiseMyProjects/managedSources.py` declares the source and consumer path
+`myProjects/managedSources.py` declares the source and consumer path
 for each managed guide and the WoW addon exclusions. Create and update use
 that inventory, and remote sync applies the same role selection.
 

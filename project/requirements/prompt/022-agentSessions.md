@@ -1,4 +1,4 @@
-# 022: Move agentSessions into organiseMyProjects
+# 022: Move agentSessions into myProjects
 
 ## Assignment
 
@@ -8,7 +8,7 @@ guides. The command arrives from linuxMigration; keep its behaviour unchanged.
 
 ## Boundaries
 
-Change organiseMyProjects/agentSessions.py, its console-script entry in
+Change myProjects/agentSessions.py, its console-script entry in
 pyproject.toml, tests/test_agentSessions.py, documentation/agentSessions.md,
 README navigation, release notes and the requirement records. Preserve
 session-store formats and read-only discovery. Do not alter managed guidance or

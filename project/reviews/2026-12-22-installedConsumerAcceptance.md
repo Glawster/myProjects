@@ -53,7 +53,7 @@ behaviour or adoption of future requirements.
 
 ## CI and suite impact
 
-[GitHub Actions run 226](https://github.com/Glawster/organiseMyProjects/actions/runs/51044505770)
+[GitHub Actions run 226](https://github.com/Glawster/myProjects/actions/runs/51044505770)
 passed on 0.11a3. OMPR owns all changes. OMS, OMV and OMP received matching
 managed guidance in isolated copies with domain code preserved. Consumer tests
 and production deployment remain separate release/adoption obligations.

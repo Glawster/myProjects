@@ -47,7 +47,7 @@ changing deployment alone would leave broken applications.
 
 ## Out of scope
 
-- Removing the installed organiseMyProjects development toolkit.
+- Removing the installed myProjects development toolkit.
 - Removing arbitrary user-owned packages or changing organiseMyPhotos `omp/`.
 - Inferring deployment preference solely from the presence of an `ompr/` folder.
 - Automatically rewriting arbitrary application code or deployment manifests.

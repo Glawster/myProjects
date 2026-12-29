@@ -96,7 +96,7 @@ linter output consistent with the rest of the OMPR validation workflow.
 - Builds on requirement 005 (source directory discovery), 009 (log-section
   linting) and 010 (centralised linter implementation).
 - The internal refactor that removes the import-time patches from
-  `organiseMyProjects/__init__.py`, including `runLinterPatchesInstall`, should
+  `myProjects/__init__.py`, including `runLinterPatchesInstall`, should
   land first so reporting is implemented in `runLinter.py` rather than an
   overlay.
 - Changing the exit status from always `0` to `1` on findings may fail

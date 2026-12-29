@@ -5,8 +5,8 @@ import subprocess
 
 import pytest
 
-from organiseMyProjects.agentCheck import AgentCheckValidator
-from organiseMyProjects.manageProject import updateProject
+from myProjects.agentCheck import AgentCheckValidator
+from myProjects.manageProject import updateProject
 
 
 @pytest.mark.parametrize(
@@ -63,7 +63,7 @@ def _guidesCreate(root):
 
 
 def testMissingGuideNamesPathAndIgnoresLinksOutsideSection(tmp_path):
-    from organiseMyProjects.documentationCheck import documentationFindings
+    from myProjects.documentationCheck import documentationFindings
 
     _guidesCreate(tmp_path)
     (tmp_path / "README.md").write_text(
@@ -84,7 +84,7 @@ def testMissingGuideNamesPathAndIgnoresLinksOutsideSection(tmp_path):
     ],
 )
 def testDocumentationSectionMustBeNearTop(tmp_path, intro):
-    from organiseMyProjects.documentationCheck import documentationFindings
+    from myProjects.documentationCheck import documentationFindings
 
     (tmp_path / "README.md").write_text("# Example\n" + intro)
     assert "DOC-006" in {
@@ -93,7 +93,7 @@ def testDocumentationSectionMustBeNearTop(tmp_path, intro):
 
 
 def testGuideLinksAndCompletedInstructionsPass(tmp_path):
-    from organiseMyProjects.documentationCheck import documentationFindings
+    from myProjects.documentationCheck import documentationFindings
 
     _guidesCreate(tmp_path)
     (tmp_path / "README.md").write_text(
@@ -103,7 +103,7 @@ def testGuideLinksAndCompletedInstructionsPass(tmp_path):
 
 
 def testManagedGuidesCanUseLinkedIndex(tmp_path):
-    from organiseMyProjects.documentationCheck import documentationFindings
+    from myProjects.documentationCheck import documentationFindings
 
     _guidesCreate(tmp_path)
     (tmp_path / "documentation/processIndex.md").write_text(
@@ -123,7 +123,7 @@ def testManagedGuidesCanUseLinkedIndex(tmp_path):
 
 
 def testReasonedExclusionOnlyAppliesToManagedGuides(tmp_path):
-    from organiseMyProjects.documentationCheck import documentationFindings
+    from myProjects.documentationCheck import documentationFindings
 
     _guidesCreate(tmp_path)
     (tmp_path / "README.md").write_text(
@@ -142,7 +142,7 @@ def testReasonedExclusionOnlyAppliesToManagedGuides(tmp_path):
     ],
 )
 def testInstructionPlaceholdersWarn(tmp_path, placeholder):
-    from organiseMyProjects.documentationCheck import documentationFindings
+    from myProjects.documentationCheck import documentationFindings
 
     _guidesCreate(tmp_path)
     (tmp_path / ".github/additional-instructions.md").write_text(
@@ -154,7 +154,7 @@ def testInstructionPlaceholdersWarn(tmp_path, placeholder):
 
 
 def testExternalLinksAndCodeExamplesAreNotGuideNavigation(tmp_path):
-    from organiseMyProjects.documentationCheck import documentationFindings
+    from myProjects.documentationCheck import documentationFindings
 
     _guidesCreate(tmp_path)
     (tmp_path / "README.md").write_text(

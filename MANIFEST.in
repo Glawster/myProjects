@@ -10,12 +10,16 @@ include documentation/wowAddon.md
 include documentation/releaseNotes.md
 include pyproject.toml
 include organiseMyProjectsEnvironment.yml
-include organiseMyProjects/logUtils.sh
-include organiseMyProjects/myStyles.css
-recursive-include organiseMyProjects/ui *.py
-recursive-include organiseMyProjects/qt *.py
+include myProjects/logUtils.sh
+include myProjects/myStyles.css
+recursive-include myProjects/ui *.py
+recursive-include myProjects/qt *.py
 include documentation/tuiStyling.md
 include documentation/runtimeDeployment.md
 include .github/CLAUDE.md
 include documentation/linter.md
+include documentation/legacyIdentifiers.md
+include documentation/listEditingInteraction.md
+include myProjects/format/php-cs-fixer.dist.php
+include myProjects/format/jsbeautifyrc
 include syncAgentInstructions.py

@@ -1,4 +1,4 @@
-<!-- deployed from Glawster/organiseMyProjects release 0.5 -- do not edit directly -->
+<!-- deployed from Glawster/myProjects release 0.5 -- do not edit directly -->
 # Testing Process
 
 This is the authoritative testing process for OMP-managed projects. Tests must
@@ -144,6 +144,37 @@ naming that dependency rather than fail at import, so the suite stays usable in
 other environments. Such skips are not evidence: acceptance and release
 validation run in the project environment with `pytest -rs` and must report no
 dependency-related skips.
+
+## Release evidence
+
+Release evidence has four parts. Record each part, including a part that has
+nothing to report.
+
+### Baseline failures
+
+A baseline failure already existed before the change. It stays visible
+until it is fixed or an explicit approved exception records why it remains.
+
+### Regressions
+
+A regression is a failure introduced by the change. A regression blocks the
+release until it is fixed.
+
+### Automated acceptance
+
+Automated acceptance records the project's test and tool commands, including
+`pytest -rs`. A skip that names a missing dependency is reported by that flag
+and is not release evidence. The run in the project environment must report
+no dependency-related skips. Record any automated check that did not run.
+
+### Staging or clean-room results
+
+Staging or clean-room results come from a temporary or representative
+workflow, separate from the automated commands. Record each check that was
+not met. A clean Git status is not release evidence.
+
+Outstanding acceptance from a superseded requirement stays visible until that
+acceptance is closed.
 
 ## Completion checklist
 

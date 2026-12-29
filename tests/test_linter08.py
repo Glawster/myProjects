@@ -1,11 +1,19 @@
 """Regression tests for OMP 0.8 linter behaviour and migration."""
 
+import logging
 from pathlib import Path
 from unittest.mock import patch
 
-from organiseMyProjects import runLinter
-from organiseMyProjects.guiNamingLinter import LOGGING_CASE_WHITELIST, fileCheck
-from organiseMyProjects.manageProject import createProject, updateProject
+import pytest
+
+from myProjects import runLinter
+from myProjects.agentCheck import AgentCheckValidator
+from myProjects.guiNamingLinter import LOGGING_CASE_WHITELIST, fileCheck
+from myProjects.manageProject import (
+    createProject,
+    obsoleteLinterKind,
+    updateProject,
+)
 
 
 class TestLinter08Naming:
@@ -47,6 +55,80 @@ class TestLinter08Naming:
                 "on_button_pressed",
                 "on_action_needed_navigate",
             }
+        )
+
+    def testHtmlParserHooksAreAccepted(self, temp_dir):
+        source = temp_dir / "mail.py"
+        source.write_text(
+            "from html.parser import HTMLParser\n\n\n"
+            "class MailText(HTMLParser):\n"
+            "    def handle_starttag(self, tag, attrs):\n"
+            "        pass\n\n"
+            "    def handle_endtag(self, tag):\n"
+            "        pass\n\n"
+            "    def handle_data(self, data):\n"
+            "        pass\n\n"
+            "    def project_helper(self):\n"
+            "        pass\n",
+            encoding="utf-8",
+        )
+
+        names = {item[0] for item in fileCheck(str(source))}
+        assert names.isdisjoint({"handle_starttag", "handle_endtag", "handle_data"})
+        assert "project_helper" in names
+
+    def testRequestHandlerVerbIsAccepted(self, temp_dir):
+        source = temp_dir / "server.py"
+        source.write_text(
+            "from http.server import BaseHTTPRequestHandler\n\n\n"
+            "class Handler(BaseHTTPRequestHandler):\n"
+            "    def do_GET(self):\n"
+            "        pass\n",
+            encoding="utf-8",
+        )
+
+        assert not any(item[0] == "do_GET" for item in fileCheck(str(source)))
+
+    def testProjectSubclassKeepsSnakeCaseFinding(self, temp_dir):
+        source = temp_dir / "local.py"
+        source.write_text(
+            "class Parent:\n"
+            "    def shared_work(self):\n"
+            "        pass\n\n\n"
+            "class Child(Parent):\n"
+            "    def new_method(self):\n"
+            "        pass\n",
+            encoding="utf-8",
+        )
+
+        names = {item[0] for item in fileCheck(str(source))}
+        assert "new_method" in names
+
+    def testSnakeCaseWithoutExternalBaseStillFails(self, temp_dir):
+        source = temp_dir / "plain.py"
+        source.write_text(
+            "class Worker:\n" "    def do_GET(self):\n" "        pass\n",
+            encoding="utf-8",
+        )
+
+        assert any(item[0] == "do_GET" for item in fileCheck(str(source)))
+
+    def testVerboseNamesTheExternalBase(self, temp_dir, monkeypatch, capsys):
+        source = temp_dir / "mail.py"
+        source.write_text(
+            "from html.parser import HTMLParser\n\n\n"
+            "class MailText(HTMLParser):\n"
+            "    def handle_data(self, data):\n"
+            "        pass\n",
+            encoding="utf-8",
+        )
+        monkeypatch.chdir(temp_dir)
+        with patch("sys.argv", ["runLinter", "--verbose", "mail.py"]):
+            with pytest.raises(SystemExit) as exc:
+                runLinter.main()
+        assert exc.value.code == 0
+        assert "method 'handle_data' exempt: external base HTMLParser" in (
+            capsys.readouterr().out
         )
 
     def testSnakeCaseMethodOutsideTextualStillFails(self, temp_dir):
@@ -145,7 +227,7 @@ class TestLinter08Naming:
 class TestCentralisedLinter:
     def testCreateDoesNotCopyLinterImplementations(self, temp_dir):
         project = temp_dir / "exampleProject"
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(project))
 
         assert not (project / "tests" / "runLinter.py").exists()
@@ -159,7 +241,7 @@ class TestCentralisedLinter:
         project.mkdir()
         tests = project / "tests"
         tests.mkdir()
-        package = Path(__file__).parent.parent / "organiseMyProjects"
+        package = Path(__file__).parent.parent / "myProjects"
         for name in ("runLinter.py", "guiNamingLinter.py"):
             (tests / name).write_text(
                 (package / name).read_text(encoding="utf-8"), encoding="utf-8"
@@ -185,7 +267,7 @@ class TestCentralisedLinter:
         project = temp_dir / "dryRunProject"
         tests = project / "tests"
         tests.mkdir(parents=True)
-        package = Path(__file__).parent.parent / "organiseMyProjects"
+        package = Path(__file__).parent.parent / "myProjects"
         local = tests / "runLinter.py"
         local.write_text(
             (package / "runLinter.py").read_text(encoding="utf-8"),
@@ -200,7 +282,7 @@ class TestCentralisedLinter:
         project = temp_dir / "idempotentProject"
         tests = project / "tests"
         tests.mkdir(parents=True)
-        package = Path(__file__).parent.parent / "organiseMyProjects"
+        package = Path(__file__).parent.parent / "myProjects"
         local = tests / "guiNamingLinter.py"
         local.write_text(
             (package / "guiNamingLinter.py").read_text(encoding="utf-8"),
@@ -211,3 +293,181 @@ class TestCentralisedLinter:
         updateProject(str(project))
 
         assert not local.exists()
+
+    def testByteIdenticalCopyIsNotAWrapper(self, temp_dir):
+        package = Path(__file__).parent.parent / "myProjects"
+        local = temp_dir / "runLinter.py"
+        local.write_text(
+            (package / "runLinter.py").read_text(encoding="utf-8"), encoding="utf-8"
+        )
+
+        assert obsoleteLinterKind(local) == "copy"
+
+    def testUpdateRemovesWrapperAndCheckClears(self, temp_dir, caplog):
+        project = temp_dir / "wrapperProject"
+        local = project / "tests" / "runLinter.py"
+        local.parent.mkdir(parents=True)
+        local.write_text(
+            "import sys\n"
+            "from myProjects.runLinter import main\n\n\n"
+            "if __name__ == '__main__':\n"
+            "    sys.exit(main())\n",
+            encoding="utf-8",
+        )
+
+        before = _copyFindings(project)
+        assert len(before) == 1
+        assert "obsolete wrapper" in before[0].message
+        assert before[0].message.startswith("tests/runLinter.py")
+
+        with caplog.at_level(logging.INFO):
+            updateProject(str(project))
+
+        assert "removed obsolete linter wrapper" in caplog.text
+        assert not local.exists()
+        assert _copyFindings(project) == []
+
+    def testDryRunDoesNotRemoveWrapper(self, temp_dir, caplog):
+        project = temp_dir / "wrapperDryRun"
+        local = project / "tests" / "guiNamingLinter.py"
+        local.parent.mkdir(parents=True)
+        local.write_text(
+            "import subprocess\n"
+            "import sys\n\n\n"
+            "raise SystemExit(subprocess.run([sys.executable, '-m', "
+            "'myProjects.guiNamingLinter', *sys.argv[1:]]).returncode)\n",
+            encoding="utf-8",
+        )
+
+        with caplog.at_level(logging.INFO):
+            updateProject(str(project), dryRun=True)
+
+        assert local.is_file()
+        assert "would remove obsolete linter wrapper" in caplog.text
+
+    def testUpdatePreservesProjectOwnedLinterScript(self, temp_dir, caplog):
+        project = temp_dir / "projectOwned"
+        local = project / "tests" / "runLinter.py"
+        local.parent.mkdir(parents=True)
+        source = (
+            "from myProjects.runLinter import main\n\n\n"
+            "def projectCheck():\n"
+            "    print('project rules')\n"
+            "    main()\n"
+        )
+        local.write_text(source, encoding="utf-8")
+
+        with caplog.at_level(logging.INFO):
+            updateProject(str(project))
+
+        assert local.read_text(encoding="utf-8") == source
+        assert "project-owned and was not rewritten" in caplog.text
+        findings = _copyFindings(project)
+        assert len(findings) == 1
+        assert "project-owned linter copy" in findings[0].message
+        assert "leaves it in place" in findings[0].message
+
+    def testCheckReportsCopyAndClearsAfterUpdate(self, temp_dir, caplog):
+        project = temp_dir / "copyProject"
+        tests = project / "tests"
+        tests.mkdir(parents=True)
+        package = Path(__file__).parent.parent / "myProjects"
+        for name in ("runLinter.py", "guiNamingLinter.py"):
+            (tests / name).write_text(
+                (package / name).read_text(encoding="utf-8"), encoding="utf-8"
+            )
+
+        before = _copyFindings(project)
+        assert {finding.filePath.name for finding in before} == {
+            "runLinter.py",
+            "guiNamingLinter.py",
+        }
+        assert all("obsolete copy" in finding.message for finding in before)
+
+        with caplog.at_level(logging.INFO):
+            updateProject(str(project))
+
+        assert "removed obsolete managed linter" in caplog.text
+        assert _copyFindings(project) == []
+
+    def testUnrelatedHelperIsLeftAlone(self, temp_dir):
+        project = temp_dir / "helperProject"
+        helper = project / "tests" / "helper.py"
+        helper.parent.mkdir(parents=True)
+        source = "from myProjects.runLinter import main\n\n\nmain()\n"
+        helper.write_text(source, encoding="utf-8")
+
+        updateProject(str(project))
+
+        assert helper.read_text(encoding="utf-8") == source
+        assert _copyFindings(project) == []
+
+
+def _copyFindings(project: Path):
+    return [
+        finding
+        for finding in AgentCheckValidator(project).runAll().findings
+        if finding.ruleId == "COPY-001"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("source", "kind"),
+    [
+        (
+            "import sys\n"
+            "from myProjects.runLinter import main\n\n\n"
+            "if __name__ == '__main__':\n"
+            "    sys.exit(main())\n",
+            "wrapper",
+        ),
+        (
+            "import myProjects.runLinter as runLinter\n\n\n"
+            "if __name__ == '__main__':\n"
+            "    runLinter.main()\n",
+            "wrapper",
+        ),
+        (
+            "import myProjects.runLinter\n\n\n" "myProjects.runLinter.main()\n",
+            "wrapper",
+        ),
+        (
+            "from myProjects.runLinter import main\n\n\nmain()\n",
+            "wrapper",
+        ),
+        (
+            "from organiseMyProjects.runLinter import main\n\n\nmain()\n",
+            "wrapper",
+        ),
+        (
+            "from runpy import run_module\n\n\n"
+            "run_module('myProjects.runLinter', run_name='__main__')\n",
+            "wrapper",
+        ),
+        (
+            "from myProjects.guiNamingLinter import lintGuiNaming\n\n\n"
+            "def main():\n"
+            "    lintGuiNaming('.')\n\n\n"
+            "if __name__ == '__main__':\n"
+            "    main()\n",
+            "wrapper",
+        ),
+        ("# locally maintained linter\n", "project"),
+        (
+            "from myProjects.runLinter import main\n" "ROOT = '.'\n" "main()\n",
+            "project",
+        ),
+        (
+            "from myProjects.runLinter import main\n\n\n"
+            "def projectCheck():\n"
+            "    print('project rules')\n"
+            "    main()\n",
+            "project",
+        ),
+    ],
+)
+def testObsoleteLinterKindCases(temp_dir, source, kind):
+    path = temp_dir / "runLinter.py"
+    path.write_text(source, encoding="utf-8")
+
+    assert obsoleteLinterKind(path) == kind

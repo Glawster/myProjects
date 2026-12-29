@@ -4,7 +4,7 @@ Implement requirement 013,
 [runLinter pytest-style reporting](../features/013-runLinterPytestStyleReporting.md).
 The requirement is authoritative for scope and acceptance criteria 1–11.
 
-Change `organiseMyProjects/runLinter.py` so linting collects findings as data
+Change `myProjects/runLinter.py` so linting collects findings as data
 (relative path, line, rule identifier and rule-specific message) and a separate
 reporter prints a pytest-style header, per-file progress, findings as
 `<relativePath>:<line>: <ruleId> <message>` and a closing summary line. Return
@@ -21,8 +21,8 @@ Constraints:
 - Fix or explicitly allow the existing findings in this repository so
   `runLinter .` exits `0`.
 
-Allowed files: `organiseMyProjects/runLinter.py`,
-`organiseMyProjects/guiNamingLinter.py`, `tests/test_runLinter.py`, the files
+Allowed files: `myProjects/runLinter.py`,
+`myProjects/guiNamingLinter.py`, `tests/test_runLinter.py`, the files
 containing this repository's existing findings, `documentation/linter.md`,
 `documentation/howToRelease.md` and `documentation/releaseNotes.md`.
 

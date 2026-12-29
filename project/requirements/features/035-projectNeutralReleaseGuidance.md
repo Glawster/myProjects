@@ -2,12 +2,12 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
 As a managed-project maintainer, I need deployed release guidance to be
-project-neutral so that update does not inject organiseMyProjects-specific
+project-neutral so that update does not inject myProjects-specific
 release history into consumer repositories.
 
 ## Context
@@ -62,3 +62,6 @@ apply to consumer repositories.
 
 - 2026-11-25: created from OMPR 0.10 alignment review findings recorded in
   `organiseMyConda/project/reviews/2026-11-25-ompr010Alignment.md`.
+- 2026-12-28: accepted in 0.11a16. The managed release guide names the project's
+  own version source and carries no OMPR release history. OMPR's version file
+  and historical tags stay in this repository's additional instructions.

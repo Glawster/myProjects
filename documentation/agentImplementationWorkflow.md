@@ -4,7 +4,7 @@
 
 The organise suite may use Codex, Grok, GitHub Copilot, and other coding assistants to implement and review requirements. Requirements, ADRs, and established project conventions remain authoritative; an agent is an implementation/review tool, not an independent source of architecture or policy.
 
-This workflow applies to organiseMediaStudio (OMS), organiseMyVideo (OMV), organiseMyPhotos (OMP), and organiseMyProjects (OMPR).
+This workflow applies to organiseMediaStudio (OMS), organiseMyVideo (OMV), organiseMyPhotos (OMP), and myProjects (OMPR).
 
 ## Default workflow
 

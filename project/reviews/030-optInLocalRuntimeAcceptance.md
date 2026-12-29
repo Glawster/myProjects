@@ -29,9 +29,9 @@ version `0.10a4`. Existing 029 closeout and 030 capture were committed as
 - Full `python -m pytest -q -rs`: **730 passed, no skips**.
 - `ruff check .`: passed.
 - Black formatting: all 75 Python files checked/formatted.
-- `python -m organiseMyProjects.runLinter .`: 75 files passed.
-- `python -m organiseMyProjects.runLinter --markup`: passed.
-- `python -m organiseMyProjects.agentCheck`: zero failures, zero warnings.
+- `python -m myProjects.runLinter .`: 75 files passed.
+- `python -m myProjects.runLinter --markup`: passed.
+- `python -m myProjects.agentCheck`: zero failures, zero warnings.
 - `git diff --check`: passed.
 - `python -m build --sdist --wheel --no-isolation --outdir /tmp/ompr030-dist`:
   both `0.10a4` distributions built successfully.

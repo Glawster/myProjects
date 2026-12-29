@@ -29,7 +29,7 @@ runtime/package layout.
 
 ## Deliverables
 
-- Updated implementation in `organiseMyProjects/`.
+- Updated implementation in `myProjects/`.
 - Updated user/developer documentation and release notes entries.
 - Requirement index and current increment tracking updates.
 - Passing targeted tests for addon role behaviour.

@@ -163,7 +163,7 @@ Use **Python package** for an importable directory containing `__init__.py` and
 ## Dependencies and decisions
 
 - Builds on the safe-update ownership principles from requirement 001.
-- Runtime logging continues to live in the `organiseMyProjects` package.
+- Runtime logging continues to live in the `myProjects` package.
 - The no-`src/` root-package convention is an OMP 0.6 project-layout decision.
 - [ADR-003](../../adr/003-rootPackageScaffold.md) records that layout choice.
 
@@ -180,7 +180,7 @@ Use **Python package** for an importable directory containing `__init__.py` and
 
 ## Traceability
 
-- Implementation: `organiseMyProjects/manageProject.py`
+- Implementation: `myProjects/manageProject.py`
 - Tests: `tests/test_omp06Scaffold.py`, `tests/test_createProject.py`
 - Documentation: this requirement plus OMP 0.6 documentation updates
 - Pull request: pending

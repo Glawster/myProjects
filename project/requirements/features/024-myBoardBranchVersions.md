@@ -20,7 +20,7 @@ version each branch reports.
 
 - Discover all local branches and remote-only `origin/*` branches not merged
   into `main`.
-- Read each branch's `organiseMyProjects/version.py` without checking it out.
+- Read each branch's `myProjects/version.py` without checking it out.
 - Show branch/version pairs in the board Git strip and `myBoard list` summary.
 - Keep the current branch first and report unavailable version metadata safely.
 

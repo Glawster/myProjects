@@ -7,13 +7,13 @@ Completed
 ## Outcome
 
 Applications use synchronised OMPR runtime helpers so that they can run without
-installing the organiseMyProjects development tools.
+installing the myProjects development tools.
 
 ## Context
 
-OMPR means organiseMyProjects. OMP means organiseMyPhotos. The consumer runtime
-package is `ompr`; `omp` is not a name for organiseMyProjects infrastructure.
-Canonical helpers remain in `organiseMyProjects/`, with no second runtime
+OMPR means myProjects. OMP means organiseMyPhotos. The consumer runtime
+package is `ompr`; `omp` is not a name for myProjects infrastructure.
+Canonical helpers remain in `myProjects/`, with no second runtime
 package in this repository.
 
 [Requirement 030](030-optInLocalRuntime.md) and
@@ -50,11 +50,11 @@ saved preferences and disable/cleanup behaviour belong to requirement 030;
 ## Acceptance criteria
 
 1. New projects receive a managed `ompr` package containing only the approved
-   runtime subset, sourced from `organiseMyProjects/`.
+   runtime subset, sourced from `myProjects/`.
 2. Generated application entry points import runtime helpers through `ompr`;
    generated distributions include that package and its Bash resource.
 3. A generated application can import and use the helpers in an isolated Python
-   process without site packages, the OMPR checkout or organiseMyProjects imports.
+   process without site packages, the OMPR checkout or myProjects imports.
 4. Each deployed file identifies the canonical repository, release and ownership.
 5. Create/update and opt-in repository/batch sync use the same runtime manifest.
 6. Updates replace locally changed managed helpers, preserve executable modes,
@@ -62,13 +62,13 @@ saved preferences and disable/cleanup behaviour belong to requirement 030;
 7. Dry runs report changes without writing runtime files, Git refs or API data.
 8. Unowned runtime paths and symlink destinations are preserved and reported;
    application code and packaging remain unchanged during ordinary updates.
-9. Updates report detected legacy organiseMyProjects imports and the required
+9. Updates report detected legacy myProjects imports and the required
    consumer packaging/dependency review. Migration instructions explain how to
    verify an independent installation before removing the runtime dependency.
 10. Adding an approved self-contained helper to the manifest extends deployment
     without consumer-specific changes to the synchronisation implementation.
 11. Guidelines distinguish OMPR/`ompr` from organiseMyPhotos/OMP, retain canonical
-    sources in `organiseMyProjects` and document consumer runtime imports.
+    sources in `myProjects` and document consumer runtime imports.
 
 ## Dependencies and decisions
 
@@ -93,7 +93,7 @@ saved preferences and disable/cleanup behaviour belong to requirement 030;
 
 - 2026-08-31: original runtime proposal; sibling canonical package was reverted.
 - 2026-10-22: set InProgress through myBoard.
-- 2026-11-01: agreed canonical sources in organiseMyProjects and independent
+- 2026-11-01: agreed canonical sources in myProjects and independent
   consumer deployment; user clarified OMPR/ompr naming versus organiseMyPhotos.
 - 2026-11-22: reviewed and completed under requirement 030's subsequent opt-in
   policy; clarified existing-consumer migration instructions. All eleven

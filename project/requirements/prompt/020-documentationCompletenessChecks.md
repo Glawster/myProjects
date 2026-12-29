@@ -13,7 +13,7 @@ Constraints:
 
 - Report only; do not write documentation.
 
-Allowed files: `organiseMyProjects/agentCheck.py` and its tests.
+Allowed files: `myProjects/agentCheck.py` and its tests.
 
 Verification: run `pytest` in the `ompr` environment, `runLinter .` and
 `manageProject --check`, and hand off the evidence for each acceptance

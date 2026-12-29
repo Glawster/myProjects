@@ -15,7 +15,7 @@ Constraints:
 - Respect ADR-001 managed-file ownership; record an ADR if ownership changes.
 - Do not pick a project's Python version for it.
 
-Allowed files: `organiseMyProjects/manageProject.py`, `organiseMyProjects/agentCheck.py`, their tests and the affected documentation.
+Allowed files: `myProjects/manageProject.py`, `myProjects/agentCheck.py`, their tests and the affected documentation.
 
 Verification: run `pytest` in the `ompr` environment, `runLinter .` and
 `manageProject --check`, and hand off the evidence for each acceptance

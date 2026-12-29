@@ -1,7 +1,7 @@
 # Requirement board
 
 `myBoard` shows and updates the requirements of the project it is run from.
-The command is installed with organiseMyProjects. It is not copied into other
+The command is installed with myProjects. It is not copied into other
 repositories.
 
 ## Where it looks
@@ -52,7 +52,7 @@ myBoard pytest
 itself needs the `tui` extra, which is already included in the `dev` extra:
 
 ```bash
-pip install 'organiseMyProjects[tui]'
+pip install 'myProjects[tui]'
 ```
 
 ## Editing
@@ -107,7 +107,7 @@ divergence from `main` and the increment's release branch, every unmerged local
 or remote-only branch with its OMP version, and checks, lint and pytest
 summaries. `myBoard list` prints the same Git summary before the columns. A
 branch without
-`organiseMyProjects/version.py` reports its version as unavailable. Checks,
+`myProjects/version.py` reports its version as unavailable. Checks,
 lint and pytest stay blank until you ask for them.
 
 The card shows the branch whose name contains the requirement id, and the

@@ -76,8 +76,8 @@ OMP already has proven scaffolding, synchronization, and code quality tools. We 
 | Capability Needed | Existing OMP Mechanism | Planned Reuse / Extension | Rationale / Minimal Change |
 | :--- | :--- | :--- | :--- |
 | **Remote Standards Sync** | `syncAgentInstructions.py` | **Reuse with minor spec update** | Update `SYNC_SPECS` to sync lightweight pointer shims (`CLAUDE.md`, `.github/copilot-instructions.md`) instead of duplicate full instruction bodies. Maintain GitHub API, PR creation, and token storage. |
-| **Local Project Scaffolding** | `organiseMyProjects/manageProject.py` | **Extend `PROJECT_TEXT_TEMPLATES`** | Add missing project-owned templates (`currentIncrement.md`, `architecture.md`, `roadmap.md`, `project.yaml`, ADR/requirement templates). These are written *only if missing* and never overwritten during `--update`. |
-| **Logging & Output** | `organiseMyProjects/logUtils.py` / `.sh` | **Reuse directly** | Use standard semantic methods (`doing`, `done`, `info`, `value`, `action`) for the `agentCheck` utility. |
+| **Local Project Scaffolding** | `myProjects/manageProject.py` | **Extend `PROJECT_TEXT_TEMPLATES`** | Add missing project-owned templates (`currentIncrement.md`, `architecture.md`, `roadmap.md`, `project.yaml`, ADR/requirement templates). These are written *only if missing* and never overwritten during `--update`. |
+| **Logging & Output** | `myProjects/logUtils.py` / `.sh` | **Reuse directly** | Use standard semantic methods (`doing`, `done`, `info`, `value`, `action`) for the `agentCheck` utility. |
 | **Code / Layout Linting** | `guiNamingLinter.py` / `runLinter.py` | **Reuse pattern** | Follow the established linter pattern (dual-purpose utility in package + test entry point) for the new `agentCheck.py` tool. |
 | **Repository Layout Definition** | `documentation/repositoryLayout.md` | **Extend tables in place** | Formalize `project/currentIncrement.md` and `documentation/architecture.md` inside the existing layout tables. |
 | **Requirements Management** | `documentation/requirementsManagement.md` | **Reuse directly** | The existing 3-digit requirement workflow (`features/`, `prompt/`, `README.md` matrix) is already robust and remains unchanged. |
@@ -102,7 +102,7 @@ Every artifact touched or introduced by OMP is strictly classified under one own
 | `documentation/repositoryLayout.md` | Authoritative directory placement rules | Synced from OMP template. |
 | `documentation/requirementsManagement.md` | Canonical requirements workflow | Synced from OMP template. |
 | `documentation/howToRelease.md` | Release and tag governance | Synced from OMP template. |
-| `organiseMyProjects/agentCheck.py` | Package module for validation | Maintained in OMP package. |
+| `myProjects/agentCheck.py` | Package module for validation | Maintained in OMP package. |
 | `tests/agentCheck.py` | Local test entry point for validation | Scaffolded/synced into `tests/` across managed projects. |
 
 ### 3.2 Project-Owned Knowledge & Governance (Scaffolded Once, NEVER Overwritten)
@@ -194,7 +194,7 @@ To maintain vendor neutrality while accommodating tool-specific discovery conven
 ### Standard Shim Content (`.github/copilot-instructions.md` and `CLAUDE.md`)
 
 ```markdown
-<!-- deployed from Glawster/organiseMyProjects release 0.4 -- do not edit directly -->
+<!-- deployed from Glawster/myProjects release 0.4 -- do not edit directly -->
 # Agent Instructions
 
 Read and follow `.github/agent-instructions.md`.
@@ -215,7 +215,7 @@ Also read and follow `.github/additional-instructions.md` when it exists.
 python tests/agentCheck.py
 
 # Via package entry point
-python -m organiseMyProjects.agentCheck
+python -m myProjects.agentCheck
 
 # Optional strict mode for CI (warnings fail the run)
 python tests/agentCheck.py --strict
@@ -317,7 +317,7 @@ Before implementing Increment 1, verify the following in the repository:
 
 1. **GitHub Copilot Token Permissions**: Confirm that GitHub PATs used by `syncAgentInstructions.py` have sufficient `repo` permissions to create branches and pull requests for new shim paths (`CLAUDE.md`).
 2. **Pre-commit Compatibility**: Ensure adding `tests/agentCheck.py` as a pre-commit check does not cause circular dependencies or performance regressions in local git hooks.
-3. **Conda / Virtualenv Packaging**: Confirm `organiseMyProjects` editable installs (`pip install -e .`) correctly expose `organiseMyProjects.agentCheck` across consuming environments.
+3. **Conda / Virtualenv Packaging**: Confirm `myProjects` editable installs (`pip install -e .`) correctly expose `myProjects.agentCheck` across consuming environments.
 
 ---
 

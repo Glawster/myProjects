@@ -34,9 +34,9 @@ environment; PATH also includes the existing `wow` environment for Lua.
   189 passed, no skips, including generated Lua compilation with real `luac`.
 - `ruff check .`: passed.
 - `black --check --workers 1 .`: 73 files passed.
-- `python -m organiseMyProjects.runLinter .`: 73 files passed.
-- `python -m organiseMyProjects.runLinter --markup`: no remaining issues.
-- `python -m organiseMyProjects.agentCheck`: zero failures, zero warnings.
+- `python -m myProjects.runLinter .`: 73 files passed.
+- `python -m myProjects.runLinter --markup`: no remaining issues.
+- `python -m myProjects.agentCheck`: zero failures, zero warnings.
 - `git diff --check`: passed.
 - Full `python -m pytest -q -rs` outside the filesystem/terminal sandbox:
   684 passed, one failed, one skipped. The failing

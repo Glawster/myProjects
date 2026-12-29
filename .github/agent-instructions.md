@@ -1,4 +1,4 @@
-<!-- deployed from Glawster/organiseMyProjects release 0.5 -- do not edit directly -->
+<!-- deployed from Glawster/myProjects release 0.5 -- do not edit directly -->
 # Agent Instructions -- Master Development Guidelines (v2)
 
 ## Table of Contents
@@ -23,7 +23,7 @@
 
 These are master development guidelines for all projects.
 
-Before starting work, make sure the latest OMPR (organiseMyProjects) is installed.
+Before starting work, make sure the latest OMPR (myProjects) is installed.
 If the release in this file's `deployed from` header is older than the installed
 release, run `manageProject update` to preview the newer guidance and
 `manageProject update --confirm` to apply it.
@@ -33,6 +33,7 @@ Read `documentation/repositoryLayout.md` before adding or moving repository cont
 Read `documentation/testingProcess.md` before planning or reviewing tests.
 Read `documentation/howToRelease.md` before planning or reviewing releases.
 Read `documentation/agentImplementationWorkflow.md` before implementing or modifying agent logic.
+Read `documentation/listEditingInteraction.md` before implementing or reviewing a list or table interface.
 
 Project-specific details belong in:
 
@@ -278,7 +279,12 @@ The only exceptions are:
   `imdbId = data.get("imdb_id")`.
 
 When renaming a persisted key, keep reading the old key as a fallback, prefer the
-camelCase key when both exist, and write only the camelCase key.
+camelCase key when both exist, and write only the camelCase key. Record that
+exception in [project/legacyIdentifiers.md](../project/legacyIdentifiers.md).
+The rules and the `identifierPrefer` helper are in
+[legacy identifiers](../documentation/legacyIdentifiers.md). A comment
+`# ompr-legacy-id: identifier` is valid only when the register lists that
+identifier. The comment does not exempt a new project-defined name.
 
 ### Code Organisation & Function Naming Pattern
 
@@ -385,15 +391,15 @@ Rules:
 
 ### Shared Runtime Modules
 
-OMPR means organiseMyProjects; OMP means organiseMyPhotos. Canonical runtime
-sources stay in `organiseMyProjects/`; do not create a sibling runtime package
-in that repository. OMPR tooling imports `organiseMyProjects.logUtils`.
+OMPR means myProjects; OMP means organiseMyPhotos. Canonical runtime
+sources stay in `myProjects/`; do not create a sibling runtime package
+in that repository. OMPR tooling imports `myProjects.logUtils`.
 
-Consumer applications use the installed `organiseMyProjects` package by default.
+Consumer applications use the installed `myProjects` package by default.
 Install OMPR into the application's Conda environment with pip, and import the
 installed package:
 
-    from organiseMyProjects.logUtils import getLogger, setApplication
+    from myProjects.logUtils import getLogger, setApplication
 
 A local `ompr/` copy needs both of these: `.github/additional-instructions.md`
 states why that project needs one, and it is deployed through the `--runtime`
@@ -485,6 +491,7 @@ Options modify command behaviour.
 Examples:
 
     --confirm
+    -y
     --verbose
     --quiet
     --json
@@ -494,6 +501,7 @@ Examples:
 --help
 --version
 --confirm
+-y
 --verbose
 --quiet
 
@@ -537,15 +545,18 @@ All CLI applications should:
 - Exit with status code `0` on success and non-zero on failure
 - Initialise logging from the application entry point
 - Print a clear completion summary where appropriate
-- Support `--confirm` or `-y` for operations that modify data
-- Default to safe preview behaviour for mutating workflows; read-only commands need no confirmation
+- Accept both `--confirm` and its short form `-y` for operations that modify data. Either one alone applies the change
+- Leave workflow files unchanged until one of those flags is set. Read-only commands do not ask for confirmation
+- Reject `--yes`. The message names `--confirm` or `-y` and states that the default is a preview
+- Let a standard save in a TUI or Qt interface write without a CLI confirm flag. Delete, remove and move still ask in that interface
+- A preference write, such as a saved source override, may persist during a preview. Workflow files still stay unchanged
 
 ## Environment & Dependency Policy
 
 - Target Python 3.10+\
 - Use `pyproject.toml` as the authoritative packaged-Python dependency definition\
 - Use a project-specific camelCase Conda environment file and editable install\
-- Install OMPR (`organiseMyProjects`) into that Conda environment with pip, declared in `pyproject.toml`\
+- Install OMPR (`myProjects`) into that Conda environment with pip, declared in `pyproject.toml`\
 - Do not vendor a local `ompr/` runtime unless `.github/additional-instructions.md` states why that project needs a local copy and it is deployed through `--runtime`\
 - Do not make `requirements.txt` the primary dependency mechanism for new packaged projects\
 - Do not auto-install dependencies at runtime\
@@ -566,7 +577,7 @@ All CLI applications should:
 ### Logging Pattern (logUtils)
 
 Consumer applications and OMPR tooling use centralised logging from
-`organiseMyProjects.logUtils` by default. Opted-in local runtime consumers use
+`myProjects.logUtils` by default. Opted-in local runtime consumers use
 `ompr.logUtils` instead; adapt the following defaults to that explicit choice.
 Do not include "..." manually in log messages. logUtils owns prefixes/suffixes.
 
@@ -578,7 +589,7 @@ entry point (for example `<projectName>/__main__.py` or a declared CLI module).
 Use the project folder name unless there is a deliberate reason to override it:
 
     from pathlib import Path
-    from organiseMyProjects.logUtils import getLogger, setApplication
+    from myProjects.logUtils import getLogger, setApplication
 
     thisApplication = Path(__file__).parent.name
     setApplication(thisApplication)
@@ -597,7 +608,7 @@ Helper modules must not import `thisApplication` from the entry point and must n
 
 Use this pattern everywhere outside the entry point:
 
-    from organiseMyProjects.logUtils import getLogger
+    from myProjects.logUtils import getLogger
 
     logger = getLogger()
 
@@ -609,7 +620,7 @@ Initialise the application context before importing modules that rely on logging
 
 ``` python
 from pathlib import Path
-from organiseMyProjects.logUtils import getLogger, line, runStart, setApplication
+from myProjects.logUtils import getLogger, line, runStart, setApplication
 
 thisApplication = Path(__file__).parent.name
 setApplication(thisApplication)
@@ -651,7 +662,7 @@ def main() -> None:
 Use this in helper modules (do not use `setApplication()` in helper modules):
 
 ``` python
-from organiseMyProjects.logUtils import getLogger
+from myProjects.logUtils import getLogger
 
 logger = getLogger()
 ```
@@ -684,7 +695,7 @@ The public `line()` helper is an explicit exception to module-level domainAction
 naming. Only entry points establish application context; helpers reuse it.
 
 ```python
-from organiseMyProjects import logUtils
+from myProjects import logUtils
 
 logUtils.setApplication("example")
 logger = logUtils.getLogger(includeConsole=True)
@@ -710,6 +721,11 @@ Comments and strings do not count. Tests, ordinary helpers and dispatchers with
 no header output are excluded. These are static convention checks: arbitrary
 logger aliases, print-only headers, output delegated to helper functions, and
 Bash scripts are not analysed for section placement.
+
+An entry point that hands the screen to an interactive application does not
+need those separators. The linter recognises `Something().run()`, Qt
+`exec()` / `exec_()`, and `logUtils.interactiveEntry()`. A command-line branch
+in the same function still needs them. See the linter guide.
 
 #### Semantic log methods
 
@@ -780,7 +796,7 @@ External dependencies must fail fast. Never silently replace `logUtils`:
 ``` python
 # Do not do this
 try:
-    from organiseMyProjects.logUtils import getLogger, setApplication
+    from myProjects.logUtils import getLogger, setApplication
 except Exception:
     import logging
 ```
@@ -788,48 +804,85 @@ except Exception:
 Use this instead:
 
 ``` python
-from organiseMyProjects.logUtils import getLogger
+from myProjects.logUtils import getLogger
 ```
 
 If `setApplication()` has not been called before `getLogger()` is used without an explicit name, the program must raise a `RuntimeError`. This is intentional.
+
+A Bash script sources `logUtils.sh` with the standalone or project form in
+[Bash Logging (logUtils.sh)](#bash-logging-logutilssh). Under
+`set -euo pipefail`, a failed lookup prints one stderr line naming the missing
+interpreter, package, file, or local runtime, then exits non-zero. The script
+does not define local `log_*` functions in its place, and the lookup does not
+use `2>/dev/null`.
 
 Do not call `logging.basicConfig()` in application modules.
 
 #### `drawBox()` for prominent log entries
 
 ``` python
-from organiseMyProjects.logUtils import drawBox
+from myProjects.logUtils import drawBox
 
 drawBox("Sync complete\n3 updated, 0 failed", logger=logger)
 ```
 
 #### Bash Logging (logUtils.sh)
 
-Bash scripts must source the canonical `logUtils.sh` from the OMPR package
-installed in the Conda environment. Use the local `ompr/logUtils.sh` only in a
-project that meets both conditions for a local copy in
-[Shared Runtime Modules](#shared-runtime-modules). Standalone scripts need a
-configured installed-package interpreter or an explicit helper path; never
-silently fall back to a substitute logger.
+Two sourcing forms apply, and both are written for `set -euo pipefail`.
+
+A standalone script, such as one in `~/bin` outside an OMP project, sets
+`OMPR_PYTHON` to the absolute path of an interpreter that has
+`myProjects` installed. It asks that interpreter, through
+`importlib.resources`, for the package directory and sources `logUtils.sh`
+from there. The working directory and any active Conda environment are not
+part of the lookup.
+
+An OMP project that has opted into the local runtime sources
+`${applicationRoot}/ompr/logUtils.sh`. Use that form only when
+[Shared Runtime Modules](#shared-runtime-modules) allows a local copy.
+
+A failed lookup prints one stderr line naming the missing interpreter,
+package, file, or local runtime, then exits non-zero. The script does not
+define stub `log_*` functions, and the lookup does not use `2>/dev/null`.
 
 ##### Sourcing and initialisation
 
-With the installed package (the default):
+Standalone form:
 
 ``` bash
-if ! runtimeRoot="$(python -c 'from importlib.resources import files; print(files("organiseMyProjects"))')"; then
-    printf "%s\n" "missing OMPR: install organiseMyProjects in the active environment" >&2
+# Standalone form. OMPR_PYTHON is an absolute interpreter path.
+if [[ -z "${OMPR_PYTHON:-}" || ! -f "${OMPR_PYTHON}" || ! -x "${OMPR_PYTHON}" ]]; then
+    printf "%s\n" "missing OMPR interpreter: set OMPR_PYTHON to a Python with myProjects installed" >&2
+    exit 1
+fi
+if ! runtimeRoot="$("${OMPR_PYTHON}" -c 'import sys
+from importlib.resources import files
+try:
+    print(files("myProjects"))
+except ModuleNotFoundError:
+    sys.exit(1)
+')"; then
+    printf "%s\n" "missing OMPR package: myProjects is not installed for ${OMPR_PYTHON}" >&2
+    exit 1
+fi
+if [[ ! -r "${runtimeRoot}/logUtils.sh" ]]; then
+    printf "%s\n" "missing OMPR file: ${runtimeRoot}/logUtils.sh" >&2
     exit 1
 fi
 source "${runtimeRoot}/logUtils.sh"
 setApplication "myScript"
 ```
 
-With an approved local runtime:
+Project form, for an opted-in local runtime:
 
 ``` bash
-if [[ -z "${applicationRoot:-}" || ! -r "${applicationRoot}/ompr/logUtils.sh" ]]; then
-    printf "%s\n" "missing OMPR local runtime: configure applicationRoot" >&2
+# Project form. applicationRoot is the opted-in project root.
+if [[ -z "${applicationRoot:-}" ]]; then
+    printf "%s\n" "missing OMPR local runtime: set applicationRoot" >&2
+    exit 1
+fi
+if [[ ! -r "${applicationRoot}/ompr/logUtils.sh" ]]; then
+    printf "%s\n" "missing OMPR file: ${applicationRoot}/ompr/logUtils.sh" >&2
     exit 1
 fi
 source "${applicationRoot}/ompr/logUtils.sh"

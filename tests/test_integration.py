@@ -1,5 +1,5 @@
 """
-Integration tests for the entire organiseMyProjects package.
+Integration tests for the entire myProjects package.
 """
 
 import sys
@@ -15,13 +15,13 @@ class TestPackageInstallation:
 
     def testCreateProjectEntryPointExists(self):
         """Test that createProject entry point is properly configured."""
-        from organiseMyProjects.manageProject import main
+        from myProjects.manageProject import main
 
         assert callable(main)
 
     def testRunLinterEntryPointExists(self):
         """Test that runLinter entry point is properly configured."""
-        from organiseMyProjects.runLinter import main
+        from myProjects.runLinter import main
 
         assert callable(main)
 
@@ -35,9 +35,9 @@ class TestEndToEndWorkflow:
         projectPath = temp_dir / projectName
 
         # Step 1: Create a project
-        from organiseMyProjects.manageProject import createProject
+        from myProjects.manageProject import createProject
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath), includeUi=True)
 
         # Verify project was created
@@ -75,7 +75,7 @@ class TestFrame:
         testFrame.write_text(codeWithViolations)
 
         # Step 3: Lint the project
-        from organiseMyProjects.runLinter import main as lintMain
+        from myProjects.runLinter import main as lintMain
 
         # Mock sys.argv to simulate command line call
         testArgs = ["runLinter.py", str(projectPath)]
@@ -96,9 +96,9 @@ class TestFrame:
         projectPath = temp_dir / projectName
 
         # Create initial project
-        from organiseMyProjects.manageProject import createProject, updateProject
+        from myProjects.manageProject import createProject, updateProject
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         # Verify initial creation
@@ -109,7 +109,7 @@ class TestFrame:
         packageInit.write_text("# custom package\n")
 
         # Update the project
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         # Verify project-owned package files are not overwritten
@@ -123,15 +123,15 @@ class TestFrame:
         projectName = "testUpdateCustomMain"
         projectPath = temp_dir / projectName
 
-        from organiseMyProjects.manageProject import createProject, updateProject
+        from myProjects.manageProject import createProject, updateProject
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath), includeUi=True)
 
         customMain = "print('custom main')\n"
         (projectPath / "main.py").write_text(customMain)
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             updateProject(str(projectPath))
 
         assert (projectPath / "main.py").read_text() == customMain
@@ -141,9 +141,9 @@ class TestFrame:
         projectName = "testStructure"
         projectPath = temp_dir / projectName
 
-        from organiseMyProjects.manageProject import createProject
+        from myProjects.manageProject import createProject
 
-        with patch("organiseMyProjects.manageProject.subprocess.run"):
+        with patch("myProjects.manageProject.subprocess.run"):
             createProject(str(projectPath))
 
         # Define expected structure
@@ -196,7 +196,7 @@ class TestErrorHandling:
 
     def testCreateProjectInvalidPath(self, capsys):
         """Test creating project with invalid path."""
-        from organiseMyProjects.manageProject import createProject
+        from myProjects.manageProject import createProject
 
         # Try to create project in a path that can't be created (e.g., inside a file)
         invalidPath = "/dev/null/impossible_project"
@@ -223,7 +223,7 @@ class InvalidSyntax:
 """
         pythonFile.write_text(invalidContent)
 
-        from organiseMyProjects.guiNamingLinter import lintFile
+        from myProjects.guiNamingLinter import lintFile
 
         # Should handle syntax errors gracefully
         try:
@@ -240,7 +240,7 @@ class TestModuleImports:
 
     def testImportCreateProject(self):
         """Test importing createProject module."""
-        from organiseMyProjects import manageProject
+        from myProjects import manageProject
 
         assert hasattr(manageProject, "createProject")
         assert hasattr(manageProject, "updateProject")
@@ -248,7 +248,7 @@ class TestModuleImports:
 
     def testImportGuiNamingLinter(self):
         """Test importing guiNamingLinter module."""
-        from organiseMyProjects import guiNamingLinter
+        from myProjects import guiNamingLinter
 
         assert hasattr(guiNamingLinter, "GuiNamingVisitor")
         assert hasattr(guiNamingLinter, "lintFile")
@@ -256,7 +256,7 @@ class TestModuleImports:
 
     def testImportRunLinter(self):
         """Test importing runLinter module."""
-        from organiseMyProjects import runLinter
+        from myProjects import runLinter
 
         assert hasattr(runLinter, "main")
         assert hasattr(runLinter, "lintTargetsCollect")

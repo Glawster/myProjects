@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -43,3 +43,9 @@ Use parser, dry-run/no-write and confirmed-path tests plus scheduler migration r
 ## Change history
 
 - 2026-12-22: created from the 0.11 consumer-project consolidation review.
+- 2026-12-29: accepted in 0.11a21. Mutating commands preview unless
+  `--confirm` or `-y` is set. Either flag alone applies the change. `--yes` is
+  rejected with a message that names the replacement. Read-only commands
+  do not ask. Bash, Python and PHP fixtures show the preview and both
+  confirm flags. No crontab or service unit was edited. No new ownership
+  model, so no ADR.

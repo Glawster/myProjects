@@ -51,9 +51,9 @@ methods such as `Project.update()`, and rejected `_MAX_RETRIES`.
 
 ## Traceability
 
-- Implementation: `organiseMyProjects/guiNamingLinter.py`
+- Implementation: `myProjects/guiNamingLinter.py`
 - Tests: `tests/test_guiNamingLinter.py`
-- Documentation: `organiseMyProjects/HELP.md`, `.github/agent-instructions.md`
+- Documentation: `myProjects/HELP.md`, `.github/agent-instructions.md`
 
 ## Change history
 

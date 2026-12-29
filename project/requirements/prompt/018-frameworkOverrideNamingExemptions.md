@@ -13,7 +13,7 @@ Constraints:
 - Keep requirement 007's Textual behaviour unchanged.
 - Never exempt project-defined snake_case methods or module functions.
 
-Allowed files: `organiseMyProjects/guiNamingLinter.py`, its tests, and the linter guidance.
+Allowed files: `myProjects/guiNamingLinter.py`, its tests, and the linter guidance.
 
 Verification: run `pytest` in the `ompr` environment, `runLinter .` and
 `manageProject --check`, and hand off the evidence for each acceptance

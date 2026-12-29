@@ -74,7 +74,7 @@ Provider interfaces can evolve. Keep provider-specific acquisition and parsing b
 
 - Provider-owned authentication through installed CLIs; no direct credential
   extraction or model requests. `pyte` interprets the Claude terminal fallback.
-- Account acquisition and normalisation live in `organiseMyProjects/agentUsage.py`;
+- Account acquisition and normalisation live in `myProjects/agentUsage.py`;
   `agentSessions.py` owns argument parsing and command dispatch.
 - Claude uses a separate POSIX terminal to capture built-in `/usage` output when no
   suitable account quota protocol is available. Only explicitly labelled quota

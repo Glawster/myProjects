@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -42,3 +42,8 @@ Test documented exception boundaries, legacy/canonical inputs, interrupted migra
 ## Change history
 
 - 2026-12-22: created from the 0.11 consumer-project consolidation review.
+- 2026-12-28: accepted in 0.11a17. The managed guide requires one register entry
+  per legacy identifier. `identifierPrefer` keeps canonical precedence, and an
+  interrupted migration restores the backup. `ID-001` requires the register
+  entry. Onboarding leaves an existing register unchanged. No framework ADR:
+  projects link their own migration requirement or ADR from the register.

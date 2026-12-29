@@ -4,8 +4,8 @@
 
 Implement and verify [requirement 002](../features/002-runtimeInfrastructureSync.md)
 using [ADR-005](../../adr/005-deployedOmprRuntime.md). Canonical sources remain
-in `organiseMyProjects/`; consumers receive a managed `ompr/` runtime subset.
-OMP means organiseMyPhotos, not organiseMyProjects.
+in `myProjects/`; consumers receive a managed `ompr/` runtime subset.
+OMP means organiseMyPhotos, not myProjects.
 
 Apply the subsequent opt-in policy from
 [requirement 030](../features/030-optInLocalRuntime.md) and

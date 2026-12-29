@@ -9,14 +9,14 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import syncAgentInstructions as sync
-from organiseMyProjects import manageProject
-from organiseMyProjects.runtimeDeployment import runtimeFiles
-from organiseMyProjects.runtimePreference import (
+from myProjects import manageProject
+from myProjects.runtimeDeployment import runtimeFiles
+from myProjects.runtimePreference import (
     PREFERENCE_PATH,
     preferenceRead,
     runtimeReconcile,
 )
-from organiseMyProjects.runtimeSync import runtimeSync
+from myProjects.runtimeSync import runtimeSync
 
 
 def _snapshot(root):
@@ -42,9 +42,9 @@ def testCreateModeControlsImportsPackagingAndSavedChoice(tmp_path, enabled):
     assert preferenceRead((root / PREFERENCE_PATH).read_text()) is enabled
     assert ('"ompr"' in metadata) is enabled
     assert ('ompr = ["*.sh"]' in metadata) is enabled
-    expected = "ompr" if enabled else "organiseMyProjects"
+    expected = "ompr" if enabled else "myProjects"
     assert f"from {expected}.logUtils import" in entry
-    assert ('dependencies = ["organiseMyProjects"]' in metadata) is not enabled
+    assert ('dependencies = ["myProjects"]' in metadata) is not enabled
     assert f"`{expected}.logUtils`" in (root / "README.md").read_text()
 
 
@@ -189,7 +189,7 @@ def testConfigAndBackupSymlinksBlockBeforeCleanup(tmp_path, location):
 def testFailedBackupDoesNotRemoveAnyHelper(tmp_path, monkeypatch):
     _reconcile(tmp_path, True)
     monkeypatch.setattr(
-        "organiseMyProjects.runtimePreference.shutil.copy2",
+        "myProjects.runtimePreference.shutil.copy2",
         MagicMock(side_effect=OSError("backup failed")),
     )
     with pytest.raises(OSError, match="backup failed"):
@@ -376,7 +376,7 @@ def testDefaultWheelRunsWithDeclaredInstalledToolkit(tmp_path):
                 if name.endswith(".dist-info/METADATA")
             )
         ).decode()
-        assert "Requires-Dist: organiseMyProjects" in metadata
+        assert "Requires-Dist: myProjects" in metadata
     script = """
 import builtins, pathlib, runpy, sys
 sys.path.insert(0, sys.argv[1])
@@ -388,7 +388,7 @@ def dependencyImport(name, *args, **kwargs):
         raise ModuleNotFoundError(name)
     return originalImport(name, *args, **kwargs)
 builtins.__import__ = dependencyImport
-import organiseMyProjects.logUtils as logs
+import myProjects.logUtils as logs
 original = logs.setApplication
 logDirectory = pathlib.Path(sys.argv[2])
 logs.setApplication = lambda name: original(name, logDirectory)

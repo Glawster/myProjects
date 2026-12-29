@@ -2,7 +2,7 @@
 
 ## Status
 
-ToDo
+Completed
 
 ## Outcome
 
@@ -69,3 +69,6 @@ the linter on every commit.
 
 - 2026-11-26: created from organiseMyConda commit hook failures after the TUI
   launch was made quiet.
+- 2026-12-28: accepted in 0.11a13. A `Something().run()`, Qt `exec`/`exec_()`,
+  or `interactiveEntry()` call makes that region interactive. The command-line
+  branch of a mixed entry point still needs separators.
