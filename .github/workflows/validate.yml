@@ -26,6 +26,15 @@ jobs:
       - name: Install Lua for addon validation
         run: sudo apt-get update && sudo apt-get install -y lua5.4
 
+      - name: Install PHP and HTML formatters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli composer
+          composer global require friendsofphp/php-cs-fixer
+          npm install -g js-beautify
+          echo "$HOME/.config/composer/vendor/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.composer/vendor/bin" >> "$GITHUB_PATH"
+
       - name: Run tests
         run: pytest -rs
 
