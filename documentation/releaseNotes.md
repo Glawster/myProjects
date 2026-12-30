@@ -5,13 +5,21 @@
 - Final release of the 0.11 development builds. The installable package is
   `myProjects`. Requirement 025, the repository portfolio board, stays ToDo
   for 0.12.
+- `organiseMyProjects` remains an import alias of `myProjects`. Existing
+  imports and `python -m organiseMyProjects.<command>` load the same modules.
+  `logUtils.sh` is packaged under the former name for scripts that locate the
+  directory without importing. The distribution name is `myProjects`. A
+  dependency that still requires `organiseMyProjects`, including
+  `organiseMyProjects @ git+https://github.com/Glawster/myProjects.git`, has
+  to be changed to `myProjects`. Remove the alias once no consumer imports
+  the former name.
 - Release evidence has four parts: baseline failures, regressions, automated
   acceptance, and staging or clean-room results. A baseline failure stays
   visible until it is fixed or an explicit approved exception records why it
   remains. A skipped dependency test is reported by `pytest -rs` and is not
-  release evidence. `diagnosticRedact` replaces token-like assignment values
-  and `ghp_` or `github_pat_` tokens with `[redacted]` before a diagnostic
-  copy is written. Application logging stays unchanged.
+  release evidence. `diagnosticRedact` replaces token-like assignment values,
+  `Bearer` tokens, and `ghp_` or `github_pat_` tokens with `[redacted]`
+  before a diagnostic copy is written. Application logging stays unchanged.
 - Mutating commands preview unless `--confirm` or `-y` is set. Accept
   both `--confirm` and its short form `-y`. Either one alone applies the
   change. Read-only commands do not ask. `--yes` is rejected
@@ -26,10 +34,20 @@
   js-beautify. Python stays on Black and Ruff. A Python-only project and a
   WoW addon receive neither tool. The HTML hook is installed before the PHP
   hook, and the hook records the version read from the installed tool.
+  The HTML hook uses `types_or` when both HTML and PHP templates are present,
+  because pre-commit `types` requires every listed type on the same file.
+  An existing `.php-cs-fixer.dist.php` or `.jsbeautifyrc` with no deployment
+  marker is left unchanged. A linked Git worktree is detected from its
+  `.git` file, and untracked files there do not opt the repository in.
   `manageProject check` reports a missing `php`, `php-cs-fixer` or
   `js-beautify` and does not install the tool or edit sources. A bulk format
   stays in its own commit, recorded in the project-owned file
   `.git-blame-ignore-revs`.
+- Keyboard focus on a shared-theme button uses a pale amber surface, dark
+  text, and an outline. Hover keeps the lighter accent. The button stays one
+  row high.
+- Package discovery includes only `myProjects` and the `organiseMyProjects`
+  alias. A leftover `build/` directory is removed at the start of the build.
 - A standard save in the TUI or a Qt frame proceeds without a CLI
   `--confirm` flag. Delete, remove and move still ask in the interface.
   CLI `move`, `create` and `edit` stay a dry-run until `--confirm`.

@@ -837,11 +837,19 @@ def _projectRoleDetect(basePath: Path) -> str:
 
 
 def _projectIsCanonicalOmp(basePath: Path) -> bool:
-    """Return whether the target is the myProjects source repository."""
+    """Return whether the target is this source repository.
+
+    A checkout from before the 0.11 rename keeps the package directory
+    ``organiseMyProjects`` and that distribution name. Update must not scaffold
+    over either shape.
+    """
     pyproject = basePath / "pyproject.toml"
     packageManager = basePath / "myProjects" / "manageProject.py"
+    formerManager = basePath / "organiseMyProjects" / "manageProject.py"
     syncUtility = basePath / "syncAgentInstructions.py"
-    if not (pyproject.is_file() and packageManager.is_file() and syncUtility.is_file()):
+    if not pyproject.is_file() or not syncUtility.is_file():
+        return False
+    if not packageManager.is_file() and not formerManager.is_file():
         return False
 
     try:
@@ -851,7 +859,7 @@ def _projectIsCanonicalOmp(basePath: Path) -> bool:
 
     return bool(
         re.search(
-            r'^\s*name\s*=\s*["\']myProjects["\']\s*$',
+            r'^\s*name\s*=\s*["\'](?:myProjects|organiseMyProjects)["\']\s*$',
             content,
             re.IGNORECASE | re.MULTILINE,
         )

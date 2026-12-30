@@ -9,7 +9,10 @@ entry point. OMPR is the master source, not a consumer: never overwrite
 canonical files with downstream scaffolds.
 
 Use the root-level `myProjects/` package. The installed package is the
-default dependency of consumers. Local `ompr/` deployment is opt-in; see the
+default dependency of consumers. `organiseMyProjects` is an import alias for
+code that still uses the former name. A dependency must require `myProjects`;
+the alias does not satisfy a requirement on the former distribution name.
+Local `ompr/` deployment is opt-in; see the
 [runtime guide](../documentation/runtimeDeployment.md) and
 [ADR-006](../project/adr/006-optInLocalRuntime.md). The installed linter is
 authoritative; obsolete project-local copies are not part of new scaffolds.

@@ -109,9 +109,10 @@ startup so saved logs identify the implementation that produced them.
     Create/retrieve a named logger with a `FileHandler`
 - `getLogger(thisApplication, logDir, level, includeConsole)` - Convenience
     wrapper around `setupLogging`
-- `diagnosticRedact(text)` - Replace token-like assignment values and
-    `ghp_` or `github_pat_` tokens with `[redacted]` for a diagnostic copy.
-    Application log methods leave the original line unchanged
+- `diagnosticRedact(text)` - Replace token-like assignment values,
+    `Bearer` tokens, and `ghp_` or `github_pat_` tokens with `[redacted]`
+    for a diagnostic copy. Application log methods leave the original line
+    unchanged
 - `diagnosticCopyWrite(text, destination)` - Write that redacted copy.
     An existing directory is refused
 - `setLogLevel(level, targetLogger)` - Change the log level of a logger at

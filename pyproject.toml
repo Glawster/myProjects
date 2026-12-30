@@ -51,7 +51,8 @@ py-modules = ["syncAgentInstructions"]
 include-package-data = true
 
 [tool.setuptools.packages.find]
-exclude = ["tests", "tests.*"]
+include = ["myProjects*", "organiseMyProjects*"]
+exclude = ["tests", "tests.*", "build", "build.*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "myProjects.version.VERSION"}
@@ -79,3 +80,4 @@ filterwarnings = [
 
 [tool.setuptools.package-data]
 myProjects = ["*.css", "*.sh"]
+organiseMyProjects = ["*.sh"]

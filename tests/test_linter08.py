@@ -77,6 +77,33 @@ class TestLinter08Naming:
         assert names.isdisjoint({"handle_starttag", "handle_endtag", "handle_data"})
         assert "project_helper" in names
 
+    def testImportLoaderMethodsAreAccepted(self, temp_dir):
+        source = temp_dir / "alias.py"
+        source.write_text(
+            "from importlib.abc import Loader, MetaPathFinder\n"
+            "from importlib.machinery import ModuleSpec\n"
+            "from types import ModuleType\n\n\n"
+            "class AliasLoader(Loader):\n"
+            "    def create_module(self, spec: ModuleSpec):\n"
+            "        return None\n\n"
+            "    def exec_module(self, module: ModuleType):\n"
+            "        return None\n\n"
+            "    def get_code(self, fullname: str):\n"
+            "        return None\n\n"
+            "    def project_helper(self):\n"
+            "        return None\n\n\n"
+            "class AliasFinder(MetaPathFinder):\n"
+            "    def find_spec(self, fullname, path=None, target=None):\n"
+            "        return None\n",
+            encoding="utf-8",
+        )
+
+        names = {item[0] for item in fileCheck(str(source))}
+        assert names.isdisjoint(
+            {"create_module", "exec_module", "get_code", "find_spec"}
+        )
+        assert "project_helper" in names
+
     def testRequestHandlerVerbIsAccepted(self, temp_dir):
         source = temp_dir / "server.py"
         source.write_text(

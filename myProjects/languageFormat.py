@@ -7,13 +7,14 @@ tools. Check reports a missing tool and does not install it or edit sources.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
 import subprocess
 from pathlib import Path
 
-from myProjects.managedContent import PYTHON_DEPLOYMENT_COMMENT
+from myProjects.managedContent import MARKER_PREFIXES, PYTHON_DEPLOYMENT_COMMENT
 from myProjects.managedSources import FORMAT_SOURCES, sourcePath
 
 _SKIP_DIRS = frozenset(
@@ -61,11 +62,15 @@ def languagesDetect(root: Path) -> frozenset[str]:
 
 
 def trackedPaths(root: Path) -> list[str]:
-    """Return repo-relative files, preferring ``git ls-files`` when git exists."""
+    """Return repo-relative files, preferring ``git ls-files`` in a checkout.
+
+    A linked worktree stores ``.git`` as a file that points at the main
+    repository. That checkout still has a tracked file list.
+    """
     root = root.resolve()
     if not root.is_dir():
         return []
-    if (root / ".git").is_dir():
+    if (root / ".git").exists():
         result = subprocess.run(
             ["git", "ls-files", "-z"],
             cwd=root,
@@ -320,7 +325,16 @@ def _htmlTypes(detected: frozenset[str]) -> list[str]:
 
 
 def _htmlHook(version: str, types: list[str]) -> str:
-    listed = ", ".join(types)
+    """Select HTML files or PHP templates.
+
+    Pre-commit ``types`` matches a file only when it has every listed type.
+    ``types: [html, php]`` therefore matches nothing. One type stays on
+    ``types``. Two types use ``types_or``.
+    """
+    if len(types) == 1:
+        selector = f"types: [{types[0]}]"
+    else:
+        selector = "types_or: [" + ", ".join(types) + "]"
     return f"""  - repo: local
     hooks:
       - id: html-beautify
@@ -328,7 +342,7 @@ def _htmlHook(version: str, types: list[str]) -> str:
         entry: html-beautify --config .jsbeautifyrc --replace
         language: node
         additional_dependencies: ["js-beautify@{version}"]
-        types: [{listed}]"""
+        {selector}"""
 
 
 def _phpHook(version: str) -> str:
@@ -358,7 +372,16 @@ def _phpConfig() -> str:
 
 
 def _htmlConfig() -> str:
-    return _formatSource("myProjects/format/jsbeautifyrc").read_text(encoding="utf-8")
+    """Return the HTML formatter config with a deployment marker.
+
+    ``html-beautify`` parses the file as JSON, so the marker is a string
+    value rather than a comment. The formatter ignores the unknown key.
+    """
+    settings = json.loads(
+        _formatSource("myProjects/format/jsbeautifyrc").read_text(encoding="utf-8")
+    )
+    marked = {"_managed": PYTHON_DEPLOYMENT_COMMENT.strip(), **settings}
+    return json.dumps(marked, indent=2) + "\n"
 
 
 def _formatSource(relative: str) -> Path:
@@ -401,11 +424,34 @@ def _setKnown(fixer: str, name: str) -> bool:
     return result.returncode == 0 and "DEPRECATED" not in result.stdout[:400]
 
 
+def _carriesMarker(text: str) -> bool:
+    """Return whether text contains a deployment or sync marker.
+
+    The PHP config places the marker after ``<?php``. A leading-only check
+    would treat that managed copy as a project override.
+    """
+    return any(prefix in text for prefix in MARKER_PREFIXES)
+
+
 def _configDeploy(root: Path, name: str, text: str, dryRun: bool) -> None:
+    """Install a formatter config unless the project already owns that file.
+
+    A missing file becomes the managed copy. A file that carries a deployment
+    marker is refreshed when its body changes. A file with no marker is a
+    project override and is left unchanged.
+    """
     from myProjects.manageProject import _textFileUpdate, ownershipPolicy
 
+    destination = root / name
+    if destination.is_file():
+        try:
+            current = destination.read_text(encoding="utf-8")
+        except OSError:
+            current = ""
+        if not _carriesMarker(current):
+            return
     ownershipPolicy(name)
-    _textFileUpdate(root / name, text, dryRun)
+    _textFileUpdate(destination, text, dryRun)
 
 
 def _hooksMerge(root: Path, dryRun: bool) -> None:

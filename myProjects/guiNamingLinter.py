@@ -108,6 +108,11 @@ _PROTOCOL_METHODS: dict[tuple[str, str], frozenset[str] | re.Pattern[str]] = {
         {"handle_data", "handle_endtag", "handle_starttag"}
     ),
     ("JSONEncoder", "json"): frozenset({"default"}),
+    # get_code is how runpy executes a loader. The alias declares Loader.
+    ("Loader", "importlib.abc"): frozenset(
+        {"create_module", "exec_module", "get_code"}
+    ),
+    ("MetaPathFinder", "importlib.abc"): frozenset({"find_spec"}),
     ("NodeVisitor", "ast"): re.compile(r"^visit_[A-Za-z][A-Za-z0-9_]*$"),
     ("TestCase", "unittest"): frozenset(
         {"setUp", "setUpClass", "tearDown", "tearDownClass"}

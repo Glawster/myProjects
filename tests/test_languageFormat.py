@@ -1,5 +1,6 @@
 """Language detection, formatter hooks and report-only checks."""
 
+import json
 import subprocess
 from pathlib import Path
 from unittest.mock import patch
@@ -180,9 +181,13 @@ def testMixedUpdateIsIdempotentAndKeepsProjectHooks(tmp_path: Path):
     assert "'trailing_comma_in_multiline' => true" in phpConfig
     assert "vendor" in phpConfig
     assert "@PHP_TARGET_MIGRATION@" not in phpConfig
-    assert (root / ".jsbeautifyrc").read_text(encoding="utf-8") == (
-        ROOT / "myProjects" / "format" / "jsbeautifyrc"
-    ).read_text(encoding="utf-8")
+    assert "do not edit directly" in phpConfig
+    deployedHtml = json.loads((root / ".jsbeautifyrc").read_text(encoding="utf-8"))
+    templateHtml = json.loads(
+        (ROOT / "myProjects" / "format" / "jsbeautifyrc").read_text(encoding="utf-8")
+    )
+    assert deployedHtml["html"] == templateHtml["html"]
+    assert "do not edit directly" in deployedHtml["_managed"]
     assert (root / "README.md").read_text(encoding="utf-8") == "# Mine\n"
     assert (root / "library.php").read_bytes() == beforePhp
     assert not (root / ".git-blame-ignore-revs").exists()
@@ -260,3 +265,111 @@ def testDryRunLeavesSourcesUntouched(tmp_path: Path):
     updateProject(root, dryRun=True)
     assert _snapshot(root) == before
     assert not (root / ".jsbeautifyrc").exists()
+
+
+def _loadedHook(root: Path, hookId: str) -> dict:
+    from pre_commit.clientlib import load_config
+
+    config = load_config(str(root / ".pre-commit-config.yaml"))
+    return next(
+        hook
+        for repo in config["repos"]
+        for hook in repo["hooks"]
+        if hook["id"] == hookId
+    )
+
+
+def testPreCommitSelectsHtmlOrPhp(tmp_path: Path):
+    """The HTML hook runs on an HTML file and on a PHP template.
+
+    Pre-commit's own type filter is the execution check. ``types`` is a
+    conjunction, so listing html and php together selects no file.
+    """
+    from pre_commit.commands.run import Classifier
+
+    root = _repo(
+        tmp_path,
+        {
+            "page.html": HTML_MESSY,
+            "template.php": "<?php\n<p>Hello</p>\n",
+            "notes.py": "value = 1\n",
+        },
+    )
+    languageFormatEnsure(root)
+    hook = _loadedHook(root, "html-beautify")
+    assert hook["types_or"] == ["html", "php"]
+    assert hook["types"] == ["file"]
+    names = [str(root / name) for name in ("page.html", "template.php", "notes.py")]
+    selected = set(
+        Classifier(names).by_types(
+            names, hook["types"], hook["types_or"], hook["exclude_types"]
+        )
+    )
+    assert str(root / "page.html") in selected
+    assert str(root / "template.php") in selected
+    assert str(root / "notes.py") not in selected
+    conjunction = set(Classifier(names).by_types(names, ["html", "php"], [], []))
+    assert conjunction == set()
+    assert _loadedHook(root, "php-cs-fixer")["types"] == ["php"]
+
+
+def testSingleHtmlTypeStaysATypesFilter(tmp_path: Path):
+    root = _repo(tmp_path, {"page.html": HTML_MESSY, "notes.py": "value = 1\n"})
+    languageFormatEnsure(root)
+    hook = _loadedHook(root, "html-beautify")
+    assert hook["types"] == ["html"]
+    assert hook["types_or"] == []
+
+
+def testLinkedWorktreeIgnoresUntrackedFiles(tmp_path: Path):
+    """A linked worktree has a .git file. Detection still uses tracked files."""
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    _git(origin, "init")
+    (origin / "page.html").write_text("<p>Hi</p>\n", encoding="utf-8")
+    (origin / "notes.py").write_text("value = 1\n", encoding="utf-8")
+    _git(origin, "add", "-A")
+    _git(
+        origin,
+        "-c",
+        "user.email=release@example.com",
+        "-c",
+        "user.name=Release",
+        "commit",
+        "-m",
+        "init",
+    )
+    linked = tmp_path / "linked"
+    _git(origin, "worktree", "add", "--detach", str(linked), "HEAD")
+    assert (linked / ".git").is_file()
+    (linked / "untracked.php").write_text("<?php\n", encoding="utf-8")
+    assert languagesDetect(linked) == frozenset({"html"})
+
+
+def testUnmarkedFormatterConfigIsPreserved(tmp_path: Path):
+    """A project formatter file with no deployment marker is left unchanged."""
+    root = _repo(tmp_path, {"page.html": HTML_MESSY, "library.php": PHP_MESSY})
+    phpOverride = "<?php\nreturn 'project rules';\n"
+    htmlOverride = '{"html": {"indent_size": 2}}\n'
+    (root / ".php-cs-fixer.dist.php").write_text(phpOverride, encoding="utf-8")
+    (root / ".jsbeautifyrc").write_text(htmlOverride, encoding="utf-8")
+    updateProject(root)
+    assert (root / ".php-cs-fixer.dist.php").read_text(encoding="utf-8") == phpOverride
+    assert (root / ".jsbeautifyrc").read_text(encoding="utf-8") == htmlOverride
+
+    (root / ".php-cs-fixer.dist.php").unlink()
+    (root / ".jsbeautifyrc").unlink()
+    updateProject(root)
+    phpConfig = (root / ".php-cs-fixer.dist.php").read_text(encoding="utf-8")
+    htmlConfig = json.loads((root / ".jsbeautifyrc").read_text(encoding="utf-8"))
+    assert "do not edit directly" in phpConfig
+    assert "do not edit directly" in htmlConfig["_managed"]
+    stale = (
+        (root / ".jsbeautifyrc")
+        .read_text(encoding="utf-8")
+        .replace('"indent_size": 4', '"indent_size": 1')
+    )
+    (root / ".jsbeautifyrc").write_text(stale, encoding="utf-8")
+    updateProject(root)
+    refreshed = json.loads((root / ".jsbeautifyrc").read_text(encoding="utf-8"))
+    assert refreshed["html"]["indent_size"] == 4

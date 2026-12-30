@@ -43,6 +43,11 @@ _SENSITIVE_ASSIGNMENT_RE = re.compile(
 _BARE_TOKEN_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+)"
 )
+# A Bearer scheme plus its token. Run this before assignment redaction.
+# The assignment pattern stops at whitespace, so this pass removes the scheme
+# and the following token, including a token that is not a GitHub token.
+# The token stops before a quote or &.
+_BEARER_TOKEN_RE = re.compile(r"(?i)(?<![A-Za-z0-9])Bearer\s+[^\s\"'&]+")
 
 thisApplication: str | None = None
 _applicationLogDir: Path | None = None
@@ -256,9 +261,10 @@ def diagnosticRedact(text: str) -> str:
 
     Values assigned to token, password, secret or authorization, including a
     key that ends with one of those words after ``_`` or ``-``, become
-    ``[redacted]``. A quoted value stays quoted. A ``ghp_`` or ``github_pat_``
-    token is replaced the same way. Application log methods do not call this
-    helper, so a normal log line stays as it was written.
+    ``[redacted]``. A quoted value stays quoted. A ``Bearer`` token is replaced
+    first, including a token that is not a GitHub ``ghp_`` or ``github_pat_``
+    value. Application log methods do not call this helper, so a normal log
+    line stays as it was written.
     """
 
     def assignmentReplace(match: re.Match[str]) -> str:
@@ -272,7 +278,8 @@ def diagnosticRedact(text: str) -> str:
             f"{match.group('separator')}{redactedValue}"
         )
 
-    redacted = _SENSITIVE_ASSIGNMENT_RE.sub(assignmentReplace, text)
+    redacted = _BEARER_TOKEN_RE.sub("[redacted]", text)
+    redacted = _SENSITIVE_ASSIGNMENT_RE.sub(assignmentReplace, redacted)
     return _BARE_TOKEN_RE.sub("[redacted]", redacted)
 
 

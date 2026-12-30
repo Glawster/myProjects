@@ -21,7 +21,7 @@ def testThemePaletteUsesVariables():
     text = THEME.read_text()
     tokenBlock, rules = text.split("/* Shared OMP application theme.", 1)
     tokens = re.findall(r"^\$[\w-]+: #[0-9a-f]{6};$", tokenBlock, re.MULTILINE)
-    assert len(tokens) == 24
+    assert len(tokens) == 27
     assert re.search(r"#[0-9a-f]{6}", rules) is None
     assert "background: $surface;" in rules
     assert rules.count("border: solid $success-text;") == 3
@@ -208,5 +208,47 @@ def testPlainHorizontalButtonGaps(size):
             assert all(button.content_region.height == 1 for button in buttons)
             widths = [button.region.width for button in buttons]
             assert max(widths) - min(widths) <= 1
+
+    asyncio.run(verify())
+
+
+@REQUIRES_TEXTUAL
+def testKeyboardFocusContrastsWithHover():
+    """Keyboard focus uses the pale amber surface. Hover keeps the accent."""
+    from textual.app import App, ComposeResult
+    from textual.widgets import Button
+
+    class ThemeApp(App):
+        CSS_PATH = THEME
+
+        def compose(self) -> ComposeResult:
+            yield Button("Run", id="run")
+            yield Button("Cancel", id="cancel")
+
+    async def verify():
+        app = ThemeApp()
+        async with app.run_test(size=(40, 8)) as pilot:
+            run = app.query_one("#run", Button)
+            cancel = app.query_one("#cancel", Button)
+            # The pointer is on Cancel, which is not the focused button.
+            await pilot.hover("#cancel")
+            await pilot.pause()
+            hovered = cancel.styles.background
+            assert (hovered.r, hovered.g, hovered.b) == (86, 214, 176)
+            run.focus()
+            await pilot.pause()
+            focused = run.styles.background
+            assert (focused.r, focused.g, focused.b) == (255, 240, 173)
+            assert (
+                run.styles.color.r,
+                run.styles.color.g,
+                run.styles.color.b,
+            ) == (
+                20,
+                34,
+                46,
+            )
+            assert run.region.height == 1
+            assert cancel.region.height == 1
 
     asyncio.run(verify())

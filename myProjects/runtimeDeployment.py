@@ -61,7 +61,11 @@ def runtimeManaged(content: str) -> bool:
     if lines and lines[0].startswith("#!"):
         lines = lines[1:]
     return bool(
-        lines and lines[0].startswith("# OMPR-RUNTIME-MANAGED source=myProjects/")
+        lines
+        and (
+            lines[0].startswith("# OMPR-RUNTIME-MANAGED source=myProjects/")
+            or lines[0].startswith("# OMPR-RUNTIME-MANAGED source=organiseMyProjects/")
+        )
     )
 
 

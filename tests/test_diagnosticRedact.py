@@ -68,11 +68,23 @@ def testBareTokensAreRedacted():
 
 
 def testAuthorizationBearerTokenIsRedacted():
-    """The header value and a following token prefix are both removed."""
+    """A Bearer scheme and the token that follows it become one redaction."""
     redacted = diagnosticRedact(f"Authorization: Bearer {TOKEN}")
     assert TOKEN not in redacted
     assert "Bearer" not in redacted
-    assert redacted == "Authorization: [redacted] [redacted]"
+    assert redacted == "Authorization: [redacted]"
+
+
+def testNonGithubBearerTokenIsRedacted():
+    """A Bearer token that is not a GitHub token is still removed."""
+    token = "ya29.synthetic-bearer-token"
+    redacted = diagnosticRedact(f"Authorization: Bearer {token}")
+    assert token not in redacted
+    assert redacted == "Authorization: [redacted]"
+    quoted = diagnosticRedact(f'Authorization: "Bearer {token}"')
+    assert token not in quoted
+    assert quoted == 'Authorization: "[redacted]"'
+    assert diagnosticRedact(redacted) == redacted
 
 
 def testRedactionIsStable():

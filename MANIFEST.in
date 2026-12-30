@@ -12,6 +12,8 @@ include pyproject.toml
 include organiseMyProjectsEnvironment.yml
 include myProjects/logUtils.sh
 include myProjects/myStyles.css
+include organiseMyProjects/__init__.py
+include organiseMyProjects/logUtils.sh
 recursive-include myProjects/ui *.py
 recursive-include myProjects/qt *.py
 include documentation/tuiStyling.md
